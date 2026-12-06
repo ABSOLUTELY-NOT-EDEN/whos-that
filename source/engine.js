@@ -159,9 +159,9 @@ const worksOf=ids=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator=
 async function identify(text,p,whole){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
  // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
- let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad)throw Error('busy')}
+ let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')}} // Wikidata down: the fan wikis may still know them
  const{ids,sure}=r,e=ids.length?await ents(ids,'labels|descriptions|aliases|sitelinks'):{};
- const all=ids.filter(i=>e[i]?.labels).map((i,n)=>{const x=e[i],c={id:i,name:x.labels.en?.value||Object.values(x.labels)[0]?.value||i,desc:x.descriptions?.en?.value||'',
+ const all=ids.filter(i=>e[i]?.labels).map((i,n)=>{const x=e[i],c={id:i,name:x.labels.en?.value||Object.values(x.labels)[0]?.value||text,desc:x.descriptions?.en?.value||'',
    alias:(x.aliases?.en||[]).map(a=>a.value),wp:x.sitelinks?.enwiki?.title,fame:fameOf(x)};
   c.ok=sure.has(i)||CH.test(c.desc)&&!NOTCH.test(c.desc); // a fictional character?
   c.ns=Math.max(sim(text,c.name),...c.alias.map(a=>sim(text,a)*.97)); // how well the name matches
@@ -174,7 +174,7 @@ async function identify(text,p,whole){
   c.rank=c.ns*2-c.n*.02+Math.log1p(c.fame)*.03+(fromFranchise(c.desc)?.08:0)+c.hf*1.2}
  let cs=all.filter(c=>c.ok).sort((a,b)=>b.rank-a.rank).slice(0,10);
  // Wikidata has no good match? Ask AniList, which has many anime and manga characters Wikidata lacks.
- if(!cs.length||cs[0].ns<.85||hint&&cs[0].hf<1){const[a,f]=await Promise.all([alFind(text,hint),fdFind(text,hint).catch(()=>null)]);
+ if(!cs.length||cs[0].ns<.85||hint&&(cs[0].hf<1||cs[0].ns<.95)){ // also when they named a series and the name is only closeconst[a,f]=await Promise.all([alFind(text,hint),fdFind(text,hint).catch(()=>null)]);
   for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||x.ns>cs[0].ns||x.hf>(cs[0].hf||0))cs.unshift(x)}}
  // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
  if(hint&&!cs.some(c=>c.hf)&&!(cs[0]?.ns>=.85))return identify(full,p,1);
