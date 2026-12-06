@@ -594,8 +594,21 @@ touhou|Touhou|touhou
 violet-evergarden|Violet Evergarden|violet evergarden
 kaguyasama-wa-kokurasetai|Kaguya-sama: Love Is War|kaguya|love is war
 mahouka-koukou-no-rettousei|The Irregular at Magic High School|mahouka|irregular at magic high
-pooh|Winnie the Pooh|winnie|\\bpooh\\b|hundred acre`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
- FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors|servants?)$/i,
+pooh|Winnie the Pooh|winnie|\\bpooh\\b|hundred acre
+dota2|Dota 2|dota
+teamfortress|Team Fortress 2|team fortress|\\btf2\\b
+paladins|Paladins|paladins
+smite|Smite|\\bsmite\\b
+marvel-rivals|Marvel Rivals|marvel rivals
+rainbowsix|Rainbow Six Siege|rainbow (six|6)|\\br6\\b|\\bsiege\\b
+brawlstars|Brawl Stars|brawl ?stars
+heroesofthestorm|Heroes of the Storm|heroes of (the )?storm|\\bhots\\b
+mobile-legends|Mobile Legends|mobile legends|\\bmlbb\\b
+zenless-zone-zero|Zenless Zone Zero|zenless|\\bzzz\\b
+wutheringwaves|Wuthering Waves|wuthering
+honkaiimpact3|Honkai Impact 3rd|honkai impact
+warframe|Warframe|warframe`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
+ FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors|servants?|champions|brawlers|operators|operatives|survivors|killers|resonators|gods|mercenaries|legends)$/i,
  FDX=/galler|filmograph|disambig|quotes|items?\b|media|series|episodes|stories|articles and|images/i,
  FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|^([\w.'&:-]+ ){0,3}episodes$|^([\w.'&:-]+ ){0,3}games$|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
 async function fdFind(text,hint){
@@ -603,11 +616,13 @@ async function fdFind(text,hint){
  const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
  const hits=(await Promise.all(ws.map(async w=>{const u=`https://${w}.fandom.com/api.php?format=json&origin=*&`;
   try{const s=(await get(u+'action=query&list=search&srlimit=5&srprop=snippet&srsearch='+encodeURIComponent(text),6e3,0)).query.search
-     .filter(x=>!/\/(?!Legends$)/.test(x.title)&&(sim(text,x.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''))>=.85||norm(text).split(' ').every(y=>norm(x.snippet.replace(/<[^>]+>/g,'')).includes(y))));if(!s.length)return[]; // only check pages that could be them
-   const pg=(await get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max&titles='+encodeURIComponent(s.map(x=>x.title).join('|')),6e3,0)).query.pages;
+     .filter(x=>!/\/(?!Legends$)/.test(x.title)&&(sim(text,x.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''))>=.85||norm(text).split(' ').every(y=>norm(x.snippet.replace(/<[^>]+>/g,'')).includes(y))));
+   const rd=named.length&&!s.some(x=>norm(x.title)==norm(text));if(!s.length&&!rd)return[]; // only check pages that could be them; on a named wiki also try the name as a page title, following redirects ("Steve" -> "Player")
+   const q=(await get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max'+(rd?'&redirects=1':'')+'&titles='+encodeURIComponent([...s.map(x=>x.title),...rd?[text]:[]].join('|')),6e3,0)).query,pg=q.pages,
+    via=(q.redirects||[]).find(r=>norm(r.from)==norm(text));
    return Object.values(pg).map(g=>{const cats=(g.categories||[]).map(k=>k.title.replace(/^Category:/,''));
     if(!cats.some(k=>FDC.test(k)&&!FDX.test(k))||cats.some(k=>FDN.test(k))||/characters$|^list of/i.test(g.title))return null;
-    const clean=g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
+    const clean=via&&g.title==via.to?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
      snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
      work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
      ns=Math.max(sim(text,clean),inSnip?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:0;
