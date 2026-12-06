@@ -241,11 +241,11 @@ const AF={TV:'anime television series',TV_SHORT:'anime series',MOVIE:'anime film
 // A character found only there becomes a candidate with id "FD:<wiki>:<page>".
 // One line per wiki: subdomain|name|words in a hint that point at it. * = also searched when no franchise is named
 // (the big general ones); the rest only when the player names their franchise, so a miss stays cheap.
-const FW=Object.fromEntries(`*marvel|Marvel Comics|marvel|x-?men|avengers|spider|mcu|fantastic four|guardians of the galaxy
+const FW=Object.fromEntries(`*marvel|Marvel Comics|marvel|x[- ]?men|avengers|spider|mcu|fantastic four|guardians of the galaxy
 *dc|DC Comics|\\bdc\\b|batman|superman|justice league|gotham|wonder woman|teen titans
 *starwars|Star Wars|star ?wars|jedi|sith|mandalorian|clone wars|andor
 *disney|Disney|disney
-*pixar|Pixar|pixar|toy story|\\bcars\\b|monsters|incredibles|nemo|inside out|ratatouille|wall-?e|\\bup\\b|coco|brave|luca|elemental
+*pixar|Pixar|pixar|toy story|\\bcars\\b|monsters|incredibles|nemo|inside out|ratatouille|wall[- ]?e|\\bup\\b|coco|brave|luca|elemental
 *harrypotter|Harry Potter|harry potter|hogwarts|wizarding world|fantastic beasts
 *lotr|The Lord of the Rings|lord of the rings|\\blotr\\b|tolkien|hobbit|middle.?earth|silmarillion|rings of power
 *memory-alpha|Star Trek|star ?trek|enterprise|voyager|deep space nine|\\bds9\\b|next generation|\\btng\\b
@@ -290,7 +290,7 @@ kimetsu-no-yaiba|Demon Slayer|demon slayer|kimetsu
 jujutsu-kaisen|Jujutsu Kaisen|jujutsu
 attackontitan|Attack on Titan|attack on titan|shingeki
 myheroacademia|My Hero Academia|my hero academia|boku no hero|\\bmha\\b
-hunterxhunter|Hunter × Hunter|hunter ?x ?hunter|\\bhxh\\b
+hunterxhunter|Hunter × Hunter|hunter ?(x ?)?hunter|\\bhxh\\b
 avatar|Avatar: The Last Airbender|avatar|last airbender|legend of korra
 adventuretime|Adventure Time|adventure time
 gravityfalls|Gravity Falls|gravity falls
@@ -302,7 +302,7 @@ dreamworks|DreamWorks|dreamworks|shrek|kung fu panda|madagascar|how to train you
 jamesbond|James Bond|james bond|\\b007\\b
 stephenking|Stephen King|stephen king
 warhammer40k|Warhammer 40,000|warhammer|40k
-forgottenrealms|Dungeons & Dragons|dungeons|d&d|forgotten realms|baldur
+forgottenrealms|Dungeons & Dragons|dungeons|d ?d|forgotten realms|baldur
 discworld|Discworld|discworld|pratchett
 narnia|Narnia|narnia
 thehungergames|The Hunger Games|hunger games
@@ -312,7 +312,7 @@ breakingbad|Breaking Bad|breaking bad|better call saul
 walkingdead|The Walking Dead|walking dead
 supernatural|Supernatural|supernatural
 buffy|Buffy the Vampire Slayer|buffy|angel
-theoffice|The Office|the office
+theoffice|The Office|(the )?office
 warriors|Warriors (cats)|warriors|warrior cats|thunderclan|erin hunter
 redwall|Redwall|redwall|brian jacques
 wot|The Wheel of Time|wheel of time|\\bwot\\b
@@ -348,10 +348,10 @@ mortalkombat|Mortal Kombat|mortal kombat|\\bmk\\b
 tekken|Tekken|tekken
 devilmaycry|Devil May Cry|devil may cry|\\bdmc\\b
 godofwar|God of War|god of war
-assassinscreed|Assassin's Creed|assassin'?s creed
+assassinscreed|Assassin's Creed|assassin ?s creed
 bioshock|BioShock|bioshock|rapture
 borderlands|Borderlands|borderlands|pandora
-half-life|Half-Life|half-?life|black mesa
+half-life|Half-Life|half[- ]?life|black mesa
 bendy|Bendy|bendy
 cuphead|Cuphead|cuphead
 terraria|Terraria|terraria
@@ -380,7 +380,7 @@ gundam|Gundam|gundam
 cowboybebop|Cowboy Bebop|cowboy bebop|bebop
 tokyoghoul|Tokyo Ghoul|tokyo ghoul
 chainsaw-man|Chainsaw Man|chainsaw man
-spy-x-family|Spy × Family|spy ?x ?family
+spy-x-family|Spy × Family|spy ?(x ?)?family
 onepunchman|One-Punch Man|one ?punch
 mob-psycho-100|Mob Psycho 100|mob psycho
 berserk|Berserk|berserk
@@ -407,7 +407,7 @@ peanuts|Peanuts|peanuts|charlie brown|snoopy
 garfield|Garfield|garfield
 calvinandhobbes|Calvin and Hobbes|calvin and hobbes
 rickandmorty|Rick and Morty|rick and morty
-bobsburgers|Bob's Burgers|bob'?s burgers
+bobsburgers|Bob's Burgers|bob ?s burgers
 kingofthehill|King of the Hill|king of the hill
 archer|Archer|\\barcher\\b
 bojackhorseman|BoJack Horseman|bojack
@@ -422,7 +422,7 @@ heyarnold|Hey Arnold!|hey arnold
 rugrats|Rugrats|rugrats
 ben10|Ben 10|ben ?10
 powerpuffgirls|The Powerpuff Girls|powerpuff
-dexterslab|Dexter's Laboratory|dexter'?s lab
+dexterslab|Dexter's Laboratory|dexter ?s lab
 courage|Courage the Cowardly Dog|courage
 codelyoko|Code Lyoko|lyoko
 totaldrama|Total Drama|total drama
@@ -430,11 +430,11 @@ ninjago|Ninjago|ninjago
 miraculousladybug|Miraculous|miraculous|ladybug
 mlp|My Little Pony|my little pony|\\bmlp\\b|equestria
 bluey|Bluey|bluey
-ttte|Thomas & Friends|thomas the tank|thomas (and|&) friends
+ttte|Thomas & Friends|thomas (the tank|and |friends)|thomas friends|tank engine|sodor
 pawpatrol|PAW Patrol|paw patrol
 powerrangers|Power Rangers|power rangers
 gijoe|G.I. Joe|g ?i ?joe
-he-man|He-Man|he-?man|masters of the universe|she-?ra
+he-man|He-Man|he[- ]?man|masters of the universe|she[- ]?ra
 thundercats|ThunderCats|thundercats
 jurassicpark|Jurassic Park|jurassic
 avp|Alien vs Predator|\\balien\\b|predator|xenomorph
@@ -446,26 +446,26 @@ despicableme|Despicable Me|despicable me|minions
 iceage|Ice Age|ice age
 madagascar|Madagascar|madagascar
 bionicle|Bionicle|bionicle
-xmenmovies|X-Men films|x-?men
-theboys|The Boys|the boys
+xmenmovies|X-Men films|x[- ]?men
+theboys|The Boys|(the )?boys
 invincible|Invincible|invincible
-arrow|Arrowverse|arrowverse|\\barrow\\b|the flash|supergirl
+arrow|Arrowverse|arrowverse|\\barrow\\b|(the )?flash|supergirl
 smallville|Smallville|smallville
 lost|Lost|\\blost\\b
-x-files|The X-Files|x-?files
+x-files|The X-Files|x[- ]?files
 friends|Friends|\\bfriends\\b
 seinfeld|Seinfeld|seinfeld
-brooklyn99|Brooklyn Nine-Nine|brooklyn|nine-?nine
+brooklyn99|Brooklyn Nine-Nine|brooklyn|nine[- ]?nine
 community-sitcom|Community|community
 parksandrecreation|Parks and Recreation|parks and rec
 sopranos|The Sopranos|sopranos
 peakyblinders|Peaky Blinders|peaky
 vikings|Vikings|vikings
-thewire|The Wire|the wire
+thewire|The Wire|(the )?wire
 gossipgirl|Gossip Girl|gossip girl
 glee|Glee|\\bglee\\b
 dexter|Dexter|\\bdexter\\b
-greysanatomy|Grey's Anatomy|grey'?s anatomy
+greysanatomy|Grey's Anatomy|grey ?s anatomy
 house|House M.D.|\\bhouse\\b
 howimetyourmother|How I Met Your Mother|how i met your mother|himym
 bigbangtheory|The Big Bang Theory|big bang theory
