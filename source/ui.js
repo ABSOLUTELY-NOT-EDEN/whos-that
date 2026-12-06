@@ -293,4 +293,4 @@ function end(){
 $('#alt').insertAdjacentHTML('afterbegin',LV.map(l=>`<div class="t" style="bottom:${l[0]/5}%"><span>${l[1]}</span></div>`).join(''));
 $('#snd').onclick=()=>{SFX.toggle();sndIcon()};sndIcon();$('#home').onclick=home;
 syncDown();home();
-if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P}; // test hook, only with #dev in the address
+if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,FW}; // test hook, only with #dev in the address
