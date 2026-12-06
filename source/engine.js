@@ -1,0 +1,466 @@
+let OLD=0; // testing switch: 1 = checker without the extra sources and built-in knowledge
+// ===== Prompts =====
+// q: SPARQL pattern about ?c   k: [corpus, regex] text evidence   o: origin test   n: name test   y: era test on years
+// corpora: i = who they are, w = what they're from, f = family/lead text, g = gender
+const W='?c wdt:P1441|wdt:P4584|wdt:P1080 ?w .',
+WD=`{${W} ?w wdt:P577|wdt:P571|wdt:P580 ?d .} UNION {?c wdt:P571 ?d .}`,
+NH=c=>`?c wdt:P31 ?t . ?t wdt:P279* ?k . VALUES ?k {${c}} MINUS{?t wdt:P279* wd:Q15632617}`,
+M=(cls,wk)=>`{?c wdt:P31/wdt:P279* ?t . VALUES ?t {${cls}}} UNION {${W} ?w wdt:P31/wdt:P279* ?v . VALUES ?v {${wk}}}`,
+AN='dog|puppy|cat|kitten|bear|fox|rabbit|bunny|hare|mouse|mice|rat|duck|goose|bird|parrot|owl|penguin|chicken|rooster|pig|wolf|horse|pony|lion|tiger|leopard|panther|cheetah|monkey|ape|gorilla|chimpanzee|frog|toad|turtle|tortoise|fish|shark|whale|dolphin|octopus|crab|snake|lizard|crocodile|alligator|dinosaur|elephant|giraffe|zebra|hippo|rhino|kangaroo|koala|panda|raccoon|squirrel|hedgehog|badger|otter|beaver|skunk|deer|moose|goat|sheep|cow|bull|camel|bat|insect|bee|ant|spider|butterfly|caterpillar|worm|snail|pok[eé]mon|digimon|animal|creature|beast',
+R=s=>new RegExp('\\b(?:'+s+')(?:e?s)?\\b','i'),
+// Where the character is from inside their story (citizenship, birthplace, or "a German detective"), not where the work was made.
+NAT=(id,t,q,re)=>({id,g:'from',x:1,nat:re,t:`A character from ${t} (within their story)`,
+ q:`{?c wdt:P27|wdt:P172 wd:${q}} UNION {?c wdt:P19/wdt:P17 wd:${q}} UNION {?c wdt:P19 wd:${q}}`,k:['i',R(re)]}),
+P=[
+{id:'game',g:'m',t:'A video game character',q:M('wd:Q1569167','wd:Q7889'),k:['w',R('video ?game|videogame|game series|visual novel')]},
+{id:'anime',g:'m',t:'A character from anime or manga',q:M('wd:Q80447738 wd:Q87576284','wd:Q1107 wd:Q8274 wd:Q63952888 wd:Q21198342 wd:Q20650540'),k:['w',R('anime|manga|light novel')]},
+{id:'book',g:'m',t:'A character from a book',q:M('wd:Q3658341','wd:Q7725634'),k:['w',R('novel|book|literary|short stor\\w*|novella|fairy tale|poem|epic|myth|fable|play by|children\'s')]},
+{id:'film',g:'m',t:'A movie character',q:M('wd:Q15773347','wd:Q11424'),k:['w',R('film|movie|motion picture|feature')]},
+{id:'tv',g:'m',t:'A TV series character',q:M('wd:Q15773317','wd:Q5398426'),k:['w',R('television|tv|sitcom|soap opera|web series|animated series|cartoon series|anime series')]},
+{id:'comics',g:'m',t:'A comic book character',q:M('wd:Q1114461','wd:Q1004 wd:Q14406742 wd:Q838795'),k:['w',R('comic|graphic novel|manga|manhwa|manhua|bande dessin\\w*|webcomic|marvel|dc')]},
+{id:'female',g:'who',t:'A female character',q:'?c wdt:P21 wd:Q6581072 .',k:['g']},
+{id:'animal',g:'who',t:'An animal character',q:NH('wd:Q3542731'),k:['i',R(AN)]},
+{id:'nonhuman',g:'who',t:'A character who isn’t human',q:NH('wd:Q3542731 wd:Q18327510 wd:Q89050913 wd:Q1307329 wd:Q66481339 wd:Q30061294 wd:Q30170627 wd:Q27921916 wd:Q30017383'),
+ k:['i',R(AN+'|robot|android|cyborg|droid|mecha|alien|extraterrestrial|demon|devil|ghost|spirit|god|goddess|deity|monster|dragon|vampire|elf|dwarf|troll|ogre|goblin|orc|zombie|undead|artificial intelligence|\\bai\\b|computer program|youkai|y[oō]kai|angel|fairy|giant|titan|golem|kaiju|hollow|shinigami|slime|mermaid|centaur|werewolf|skeleton|toy|doll|puppet|machine|vehicle|car|train|plant|tree')]},
+{id:'monster',g:'who',t:'A monster',q:'?c wdt:P31/wdt:P279* wd:Q276453 .',k:['j',R('monster|kaiju|beast|ogre|troll|goblin|demon|yeti|ghoul|vampire|werewolf|zombie|dragon|cyclops|golem|minotaur|gorgon|hydra|sea serpent|bogeyman|boogeyman|creature')]},
+{id:'superpower',g:'who',t:'A character with superpowers',q:'{?c wdt:P2563 ?x} UNION {?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q188784 wd:Q3855553 wd:Q2248485}}',k:['j',R('super ?power|super ?hero|superhuman|mutant|metahuman|super-?strength|telekine\\w*|telepath\\w*|devil fruit|quirk|stand user|chakra|ki\\b|magic\\w*|sorcer\\w*|wizard|witch|psychic|esper|demigod|god\\b|immortal\\w*|shape-?shift\\w*|teleport\\w*|invisib\\w*|flight|powers|abilities')]},
+{id:'detective',g:'job',t:'A detective',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q842782 wd:Q19385508 wd:Q1058617 wd:Q3656924}',k:['j',R('detective|investigator|sleuth|inspector|private eye|gumshoe|consulting')]},
+{id:'student',g:'job',t:'A student',q:'?c wdt:P106 ?o . VALUES ?o {wd:Q15360275 wd:Q48282}',k:['j',R('student|pupil|schoolgirl|schoolboy|school ?kid|high[- ]schooler|freshman|sophomore|undergrad\\w*|apprentice|cadet|trainee|academy|attends|classmate')]},
+{id:'military',g:'job',t:'A soldier or military officer',q:'?c wdt:P106 ?o . VALUES ?o {wd:Q189290 wd:Q4991371 wd:Q47064 wd:Q1250916}',k:['j',R('soldier|military|army|navy|naval|admiral|general\\b|lieutenant|colonel|sergeant|corporal|major\\b|commander|marines?\\b|knight|samurai|warrior|mercenary|trooper|stormtrooper|veteran|officer|squad|captain of the guard|ninja|legion')]},
+{id:'pirate',g:'job',t:'A pirate',q:'?c wdt:P106 wd:Q10729326 .',k:['j',R('pirate|buccaneer|corsair|privateer|freebooter|sea ?rover|viking')]},
+{id:'magic',g:'job',t:'A wizard, witch or magician',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q148401 wd:Q16153191}',k:['j',R('wizard|witch|warlock|sorcer\\w*|mage\\b|magician|magus|enchant\\w*|necromancer|druid|shaman|spellcaster|conjurer|alchemist|magic\\w*|magical girl|mahou|occult|clow card|spell')]},
+{id:'criminal',g:'job',t:'A criminal, thief, gangster or pirate',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q2159907 wd:Q3562775 wd:Q46961 wd:Q1404030 wd:Q10729326}',
+ k:['j',R('criminal|gangster|mobster|mafia|yakuza|triad|cartel|thief|thieves|burglar|outlaw|bandit|pirate|smuggler|assassin|hit ?man|murderer|serial killer|con ?(man|artist)|swindler|drug (lord|dealer)|underworld|supervillain|terroris\\w*|kingpin|crook|robber|heist|fugitive|convict|gang\\b|racketeer|poacher|arsonist|kidnapper|hacker')]},
+{id:'sibling',g:'fam',t:'A character with a sibling',q:'?c wdt:P3373 ?x .',k:['f',R('brother|sister|sibling|twin|half-brother|half-sister')]},
+{id:'parent',g:'fam',t:'A character whose parent is also a character',q:'?c wdt:P22|wdt:P25 ?x .',k:['f',R('(son|daughter|child|heir|offspring) of|(his|her) (father|mother|dad|mom|mum|parents)')]},
+{id:'spouse',g:'fam',t:'A married character',q:'?c wdt:P26 ?x .',k:['f',R('wife|husband|married|spouse|widow|bride|groom')]},
+{id:'japan',g:'from',t:'A character who originated in Japan',o:k=>k.includes('Q17'),k:['w',R('japan|anime|manga|tokusatsu')]},
+NAT('uk','the UK','Q145','british|briton|english|englishman|englishwoman|scottish|scot|welsh|britain|england|scotland|wales|london|londoner'),
+{id:'elsewhere',g:'from',x:1,t:'A character who originated in the US',o:k=>k.includes('Q30'),k:['w',R('american|united states|hollywood|marvel comics|dc comics|disney|pixar|dreamworks|hanna-barbera|warner bros|cartoon network|nickelodeon|hbo|netflix|nbc|cbs|abc|fox')]},
+{id:'old',g:'era',t:'A character created before 1950',q:`${WD} FILTER(YEAR(?d)<1950)`,y:y=>y<1950},
+{id:'90s',g:'era',t:'A character from something released in the 1990s',q:`${WD} FILTER(YEAR(?d)>=1990&&YEAR(?d)<2000)`,y:y=>y>=1990&&y<2000},
+{id:'2010s',g:'era',t:'A character from something released in the 2010s',q:`${WD} FILTER(YEAR(?d)>=2010&&YEAR(?d)<2020)`,y:y=>y>=2010&&y<2020},
+{id:'one',g:'name',t:'A character known by a single name',n:s=>!/\s/.test(s.trim())},
+...'BCDGHKLMPRST'.split('').map(L=>({id:'L'+L,g:'name',t:`A character whose name starts with “${L}”`,n:s=>s.trim().toUpperCase().startsWith(L)}))
+];
+
+// ===== More prompts. APPEND ONLY: the daily schedule refers to prompts by their position in this list. =====
+const G_=(g,ids)=>`{${W} ?w wdt:P136/wdt:P279* ?ge . VALUES ?ge {${ids}}}`,
+ BR=ids=>`VALUES ?co {${ids}} {?c wdt:P123|wdt:P272|wdt:P1080/wdt:P123 ?co} UNION {${W} ?w wdt:P272|wdt:P750|wdt:P123|wdt:P178 ?co}`,
+ OC=ids=>`?c wdt:P106|wdt:P31 ?o . VALUES ?o {${ids}}`,
+ FROM=(q,t,re)=>NAT('from'+q,t,q,re),
+ DEC=(a,b,t)=>({id:'y'+a,g:'era',t,q:`${WD} FILTER(YEAR(?d)>=${a}&&YEAR(?d)<${b})`,y:y=>y>=a&&y<b});
+P.push(
+ {id:'cartoon',g:'m',t:'A cartoon character',q:M('wd:Q15711870','wd:Q202866 wd:Q581714 wd:Q17517379'),k:['w',R('animated|cartoon|animation')]},
+ {id:'fantasy',g:'genre',t:'A character from a fantasy story',q:G_(0,'wd:Q132311'),k:['w',R('fantasy|sword and sorcery|fairy tale')]},
+ {id:'scifi',g:'genre',t:'A character from science fiction',q:G_(0,'wd:Q24925'),k:['w',R('science fiction|sci-fi|space opera|cyberpunk|dystopian')]},
+ {id:'horror',g:'genre',t:'A character from a horror story',q:G_(0,'wd:Q200092 wd:Q193606'),k:['w',R('horror|slasher|zombie|haunted')]},
+ {id:'comedy',g:'genre',t:'A character from a comedy',q:G_(0,'wd:Q40831 wd:Q157443 wd:Q859369'),k:['w',R('comedy|sitcom|comedic|parody|satire')]},
+ {id:'disney',g:'brand',t:'A Disney or Pixar character',q:BR('wd:Q7414 wd:Q191224 wd:Q127552'),k:['w',R('disney|pixar')]},
+ {id:'nintendo',g:'brand',t:'A Nintendo character',q:BR('wd:Q8093'),k:['w',R('nintendo|pok[eé]mon|zelda|kirby|metroid|animal crossing|splatoon|fire emblem|xenoblade|mario')]},
+ {id:'marvel',g:'brand',t:'A Marvel character',q:BR('wd:Q173496'),k:['w',R('marvel')]},
+ {id:'dc',g:'brand',t:'A DC Comics character',q:BR('wd:Q2924461'),k:['w',R('dc comics|dc universe|batman|superman|wonder woman|justice league|green lantern')]},
+ {id:'ghibli',g:'brand',t:'A Studio Ghibli character',q:BR('wd:Q182950'),k:['w',R('ghibli|miyazaki')]},
+ {id:'cat',g:'who',t:'A cat',q:NH('wd:Q27120684'),k:['i',R('cat|kitten|feline|tomcat|catgirl')]},
+ {id:'dog',g:'who',t:'A dog',q:NH('wd:Q15720625'),k:['i',R('dog|puppy|hound|canine|beagle|poodle|terrier|bulldog|retriever|dalmatian')]},
+ {id:'alien',g:'who',t:'An alien',q:NH('wd:Q89050913 wd:Q1307329'),k:['i',R('alien|extraterrestrial|martian|from another planet')]},
+ {id:'robot',g:'who',t:'A robot or AI',q:NH('wd:Q18327510 wd:Q66481339'),k:['i',R('robot|android|cyborg|droid|artificial intelligence|\\bai\\b|automaton|mecha|computer')]},
+ {id:'dragon',g:'who',t:'A dragon',q:NH('wd:Q30170627'),k:['i',R('dragon|wyvern|drake')]},
+ {id:'kid',g:'who',t:'A child character',q:'?c wdt:P31/wdt:P279* wd:Q19324463 .',k:['j',R('child|kid|boy|girl|toddler|baby|infant|young son|young daughter|ten-year-old|eight-year-old|grade schooler|elementary')]},
+ {id:'royal',g:'who',t:'A king, queen, prince or princess',q:`{${OC('wd:Q116 wd:Q12097 wd:Q61928601 wd:Q28468092')}} UNION {?c wdt:P97 ?x}`,k:['j',R('king|queen|prince|princess|emperor|empress|monarch|royal|heir to the throne|sultan|pharaoh|tsar')]},
+ {id:'villain',g:'who',t:'A villain',k:['j',R('villain|supervillain|antagonist|nemesis|archenemy|arch-enemy|evil|dark lord|big bad|tyrant|mastermind')]},
+ {id:'ninja',g:'job',t:'A ninja or samurai',q:OC('wd:Q76451138 wd:Q38142'),k:['j',R('ninja|samurai|shinobi|ronin|kunoichi')]},
+ {id:'knight',g:'job',t:'A knight or swordfighter',q:OC('wd:Q102083 wd:Q11397897'),k:['j',R('knight|swordsman|swordswoman|swordfighter|paladin|squire|musketeer|fencer')]},
+ {id:'doctor',g:'job',t:'A doctor or scientist',q:OC('wd:Q39631 wd:Q901'),k:['j',R('doctor|physician|surgeon|scientist|professor|inventor|chemist|physicist|biologist|medic|nurse')]},
+ {id:'music',g:'job',t:'A musician or singer',q:OC('wd:Q639669 wd:Q177220'),k:['j',R('musician|singer|band|guitarist|drummer|pianist|rapper|idol|pop star|rock star|composer|bassist|violinist')]},
+ {id:'teacher',g:'job',t:'A teacher',q:OC('wd:Q37226'),k:['j',R('teacher|professor|headmaster|headmistress|sensei|instructor|tutor|mentor')]},
+ {id:'spy',g:'job',t:'A spy or secret agent',q:OC('wd:Q9352089'),k:['j',R('spy|secret agent|espionage|undercover|intelligence agent|mi6|cia')]},
+ {id:'athlete',g:'job',t:'An athlete or sports player',q:OC('wd:Q2066131'),k:['j',R('athlete|footballer|basketball|baseball|boxer|wrestler|racer|tennis|soccer|volleyball|swimmer|runner|skater|player on the')]},
+ {id:'cook',g:'job',t:'A cook or chef',q:OC('wd:Q156839 wd:Q3499072'),k:['j',R('cook|chef|baker|restaurant owner|culinary|pastry')]},
+ {id:'twin',g:'fam',t:'A twin',k:['f',R('twin|twins|identical twin|twin brother|twin sister')]},
+ {id:'orphan',g:'fam',t:'An orphan',q:'?c wdt:P31/wdt:P279* wd:Q122765569 .',k:['f',R('orphan|orphaned|parents (were|was) killed|parents died|raised by (his|her) (uncle|aunt|grandparents)')]},
+ FROM('Q142','France','french|frenchman|frenchwoman|france|paris|parisian|breton|gaul|gaulish'),FROM('Q884','South Korea','south korean|korean|korea|seoul|busan'),
+ FROM('Q183','Germany','german|germany|berlin|bavarian|bavaria|prussian|munich|hamburg'),FROM('Q148','China','chinese|china|beijing|shanghai|hong kong|cantonese'),FROM('Q16','Canada','canadian|canada|toronto|vancouver|montreal|quebec|québécois|ontario'),
+ DEC(1980,1990,'A character from something released in the 1980s'),DEC(2000,2010,'A character from something released in the 2000s'),
+ DEC(2020,2030,'A character from something released in the 2020s'),DEC(1950,1980,'A character from something released between 1950 and 1979'),
+ ...'AEFJNW'.split('').map(L=>({id:'L'+L,g:'name',t:`A character whose name starts with “${L}”`,n:s=>s.trim().toUpperCase().startsWith(L)})),
+ {id:'allit',g:'name',t:'A character with matching initials (like Peter Parker)',n:s=>{const w=s.trim().split(/\s+/).filter(x=>/^[a-z]/i.test(x));return w.length>1&&w.every(x=>x[0].toLowerCase()==w[0][0].toLowerCase())}},
+ {id:'long',g:'name',t:'A character with three or more words in their name',n:s=>s.trim().split(/\s+/).length>=3},
+ {id:'title',g:'name',t:'A character with a title in their name (Captain, Doctor, King…)',n:s=>/^(captain|capt\.?|doctor|dr\.?|king|queen|lord|lady|mr\.?|mrs\.?|miss|ms\.?|professor|prof\.?|sir|dame|prince|princess|general|agent|uncle|aunt|auntie|master|saint|st\.?|sergeant|sgt\.?|major|colonel|admiral|commander|count|countess|baron|duke|emperor|chief|officer|detective|nurse|madame|madam|mister|grandpa|grandma|old|little|big|baby|father|mother|sister|brother)\b/i.test(s.trim())},
+ {id:'short',g:'name',t:'A character whose name is four letters or fewer',n:s=>s.replace(/[^\p{L}]/gu,'').length<=4}
+);
+
+// ===== Wikidata / Wikipedia / Fandom =====
+const API='https://www.wikidata.org/w/api.php?format=json&origin=*&',SQ='https://query.wikidata.org/sparql?format=json&query=',
+sleep=m=>new Promise(r=>setTimeout(r,m)),
+get=async(u,ms=12e3,n=2)=>{for(let i=0;;i++){const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);
+ try{const r=await fetch(u,{signal:a.signal});if(r.ok)return await r.json();if(i>=n||r.status<429)throw Error(r.status)}
+ catch(e){if(i>=n)throw e}finally{clearTimeout(t)}await sleep(800*(i+1))}},
+sq=(q,ms=5e3)=>get(SQ+encodeURIComponent(q),ms,0),
+ents=async(ids,props,more='')=>ids.length?(await get(API+`action=wbgetentities&languages=en&props=${props}&ids=${ids.join('|')}${more}`)).entities||{}:{},
+id=u=>u.split('/').pop(),
+norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^the /,''),
+NOTWP=/^(commons|species|wikidata|meta|mediawiki|sources|outreach|wikimania|incubator)wiki$/,
+fameOf=e=>Object.keys(e.sitelinks||{}).filter(k=>/wiki$/.test(k)&&!NOTWP.test(k)).length;
+
+function ed(a,b){const m=a.length,n=b.length;let o=[],q=[...Array(n+1).keys()]; // edit distance; swapped letters count as one slip
+ for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(q[j]+1,c[j-1]+1,q[j-1]+(a[i-1]!=b[j-1]));
+  if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])c[j]=Math.min(c[j],o[j-2]+1)}o=q;q=c}
+ return 1-q[n]/Math.max(m,n,1)}
+// How close is what they typed to a name? Forgiving: whole name, best word-by-word match, and with spaces ignored.
+function sim(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a==b)return 1;
+ const aw=a.split(' '),bw=b.split(' '),words=aw.reduce((s,x)=>s+Math.max(...bw.map((y,j)=>ed(x,y)-(j&&aw.length<2?.03:0))),0)/aw.length;
+ return Math.max(ed(a,b),b.startsWith(a)?.9:bw.includes(a)?.88:0,words*.95,ed(a.replace(/ /g,''),b.replace(/ /g,''))*.98)}
+
+// Who could they mean? Name/alias search, plus character-only searches (exact and typo-tolerant), all at once.
+const CF=' haswbstatement:'+'95074 15632617 1569167 80447738 87576284 15773317 15773347 3658341 1114461 15711870 3542731 386208 3375722 18327510 27921916 20643955'.split(' ').map(q=>'P31=Q'+q).join('|'),
+ fail=o=>()=>(o.bad++,[]);
+async function candidates(text,hint){
+ const o={bad:0},cirrus=q=>get(API+'action=query&list=search&srnamespace=0&srlimit=15&srsearch='+encodeURIComponent(q)).then(j=>j.query.search.map(s=>s.title)).catch(fail(o)),
+  w=text.split(/\s+/).map(w=>w.replace(/[~"*]/g,'')).filter(Boolean),
+  wb=t=>get(API+'action=wbsearchentities&type=item&language=en&uselang=en&limit=30&search='+encodeURIComponent(t)).then(j=>(j.search||[]).map(s=>s.id)).catch(fail(o)),
+  // Wikipedia's "did you mean" fixes badly mangled spellings
+  fix=get('https://en.wikipedia.org/w/api.php?action=query&list=search&srinfo=suggestion&srlimit=1&format=json&origin=*&srsearch='+encodeURIComponent(text),6e3,0)
+   .then(j=>j.query.searchinfo?.suggestion).catch(()=>0).then(s=>s&&norm(s)!=norm(text)?Promise.all([cirrus(s+CF),wb(s)]):[[],[]]),
+  r=await Promise.all([cirrus(w.join(' ')+CF),cirrus(w.map(x=>x+'~').join(' ')+CF),
+   w.length>1?cirrus(w.map(x=>x+'~').join(' OR ')+CF):[], // any one word right is enough
+   cirrus(w.filter(x=>x.length>2).map(x=>x.slice(0,Math.max(3,Math.ceil(x.length*.6)))+'*').join(' ')+CF), // start of each word
+   wb(text),fix,hint?Promise.all([cirrus(w.join(' ')+' '+hint+CF),cirrus(w[0]+' '+hint+CF)]).then(x=>x.flat()):[]]), // "Temari from Naruto": also search name + franchise together
+  sure=new Set([...r[0],...r[1],...r[2],...r[3],...r[5][0],...r[6]]);
+ return{ids:[...new Set([r[0][0],r[4][0],r[6][0],r[1][0],...r.flat(2)].filter(Boolean))].slice(0,50),sure,bad:o.bad}}
+
+const CH=/fictional|character|protagonist|antagonist|villain|mascot|pok[eé]mon|digimon/i,
+ REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b/i;
+// Rank by name, then check only the closest few: one tiny query each, all at once.
+const ask=(c,p)=>sq(`ASK{${p.q.replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean);
+// "Temari Nara from Naruto", "Haku (Spirited Away)", "Luna - Harry Potter", "Ash, Pokemon": name plus where they're from.
+const SPLIT=/^(.+?)\s*(?:\(([^)]+)\)|\sfrom\s+(.+)|\s[-–—|\/]\s*(.+)|,\s*(.+))\s*$/i;
+function splitHint(t){const m=t.trim().match(SPLIT);return m&&m[1].length>1?{name:m[1],hint:(m[2]||m[3]||m[4]||m[5]).trim()}:{name:t,hint:''}}
+// Does this character come from the work they named? Checks the description, Wikipedia title and aliases, forgiving small typos.
+const part=(a,b)=>{a=norm(a).split(' ');b=norm(b).split(' ');const[x,y]=a.length<b.length?[a,b]:[b,a];return!!x[0]&&x.every(w=>y.includes(w))};
+// The works a character comes from, as titles: their description ("from the 2012 film Ted" -> "Ted"),
+// Wikipedia's (disambiguation), the works Wikidata links them to, and AniList's titles.
+const WK=/^(?:the |an? )?(?:\d{4} )?(?:(?:american|british|english|japanese|french|korean|chinese|canadian|animated|computer-animated|live-action|stop-motion|television|tv|web|video ?game|comic|novel|book|film|movie|anime|manga|cartoon|children's|science fiction|fantasy|horror|comedy|sitcom|drama|soap opera|musical|media|game|series|franchise|play|short|story)\s+)*(?:(?:series|franchise|universe|film|book|novel|manga|anime|game) (?:of |called )?)?/i;
+function titles(c){const t=[...(c.works||[]),...(c.w||[])],d=c.desc||'',m=d.match(/\b(?:from|in|of|on)\s+(.+)$/i);
+ if(m)t.push(m[1].replace(WK,'').replace(/\s+(?:series|franchise|universe|stories|books|films|saga|anime|manga)$/i,''));
+ const k=d.match(/^(.+?) (?:main |supporting |recurring |playable )?(?:character|protagonist|antagonist|villain)s?$/i);
+ if(k)t.push(k[1].replace(/\s+(?:animated |television |tv |video )?(?:series|film|franchise|game|anime|manga|comic)$/i,''));
+ const w=(c.wp||'').match(/\(([^)]+)\)/);if(w)t.push(w[1]);
+ return t.map(norm).filter(Boolean)}
+// Did they name the right work? 1 = a whole title matches ("Ted" is the film Ted); .5 = only words in it ("Ted" is in "Bill & Ted").
+function hintFit(c,h){const hn=norm(h||'');if(!hn)return 0;const ts=titles(c);
+ if(ts.some(x=>x==hn||ed(x,hn)>=.8||x.replace(/ /g,'')==hn.replace(/ /g,'')))return 1;
+ const d=' '+[...ts,norm(c.desc||'')].join(' ')+' ',hw=hn.split(' ').filter(x=>x.length>1);
+ return hw.length&&hw.every(x=>d.includes(' '+x+' ')||x.length>4&&d.split(' ').some(y=>ed(x,y)>.8))?.5:0}
+// Which works are these characters in? One small query, only when the player named a work.
+const worksOf=ids=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator="|") AS ?ls) WHERE{VALUES ?c {${ids.map(i=>'wd:'+i).join(' ')}}
+ ?c wdt:P1441|wdt:P4584|wdt:P8345|wdt:P1080|wdt:P179|wdt:P361 ?w . ?w rdfs:label ?l FILTER(LANG(?l)="en")}GROUP BY ?c`,6e3)
+ .then(j=>Object.fromEntries(j.results.bindings.map(b=>[id(b.c.value),b.ls.value.split('|')]))).catch(()=>({})):{};
+async function identify(text,p,whole){
+ const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
+ // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
+ let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad)throw Error('busy')}
+ const{ids,sure}=r,e=ids.length?await ents(ids,'labels|descriptions|aliases|sitelinks'):{};
+ const all=ids.filter(i=>e[i]?.labels).map((i,n)=>{const x=e[i],c={id:i,name:x.labels.en?.value||Object.values(x.labels)[0]?.value||i,desc:x.descriptions?.en?.value||'',
+   alias:(x.aliases?.en||[]).map(a=>a.value),wp:x.sitelinks?.enwiki?.title,fame:fameOf(x)};
+  c.ok=sure.has(i)||CH.test(c.desc)&&!NOTCH.test(c.desc); // a fictional character?
+  c.ns=Math.max(sim(text,c.name),...c.alias.map(a=>sim(text,a)*.97)); // how well the name matches
+  // ties between same-name characters go to the one from a well-known franchise
+  c.n=n;return c});
+ const wk=hint?await worksOf(all.filter(c=>c.ok).slice(0,40).map(c=>c.id)):{};
+ for(const c of all){c.works=wk[c.id]||[];
+  c.hf=hintFit(c,hint); // named the right work? that settles same-name and part-name ties
+  if(c.hf&&[c.name,...c.alias].some(a=>part(text,a)))c.ns=Math.max(c.ns,.9); // "Temari Nara" for "Temari"
+  c.rank=c.ns*2-c.n*.02+Math.log1p(c.fame)*.03+(fromFranchise(c.desc)?.08:0)+c.hf*1.2}
+ let cs=all.filter(c=>c.ok).sort((a,b)=>b.rank-a.rank).slice(0,10);
+ // Wikidata has no good match? Ask AniList, which has many anime and manga characters Wikidata lacks.
+ if(!cs.length||cs[0].ns<.85||hint&&cs[0].hf<1){const[a,f]=await Promise.all([alFind(text,hint),fdFind(text,hint).catch(()=>null)]);
+  for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||x.ns>cs[0].ns||x.hf>(cs[0].hf||0))cs.unshift(x)}}
+ // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
+ if(hint&&!cs.some(c=>c.hf)&&!(cs[0]?.ns>=.85))return identify(full,p,1);
+ // An exact real person beats a loose fictional match ("Taylor Swift" isn't "Tom Swift"): say so, so new players learn the rule.
+ const real=all.filter(c=>!c.ok&&c.ns>=.95&&REAL.test(c.desc)).sort((a,b)=>b.rank-a.rank)[0];
+ if(real&&(!cs.length||cs[0].ns<.85)||!cs.length){const o=[];o.real=real||all.sort((a,b)=>b.rank-a.rank).find(c=>c.ns>.85);return o}
+ for(const c of cs.slice(0,3))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
+ if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
+ for(const c of cs)c.fame=Math.max(...cs.filter(o=>norm(o.name)==norm(c.name)).map(o=>o.fame)); // no farming duplicate entries
+ if(cs[0])cs[0].rp=rarity(cs[0],p); // start scoring the likely pick now, so lock-in is instant
+ return cs}
+
+// Gather everything written about a character, from four places at once:
+//  Wikidata (linked items), Wikipedia (lead + category tags), Fandom (lead + category tags), AniList (anime/manga character database).
+const LINK_I=['P31','P106','P39','P463','P2563','P1303','P101','P27'],LINK_W=['P1441','P4584','P1080','P179','P361'],
+ WPQ='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts|categories&exintro=1&explaintext=1&clshow=!hidden&cllimit=max&titles=',
+ // "Fictional pirates" -> "pirates"; skips tags like "Fictional characters who can teleport" that describe one power, not what they are
+ HEAD=k=>/^fictional /i.test(k)&&!/\b(who|with|that|from|by|introduced|in fiction)\b/i.test(k)?k.slice(10).replace(/ (in|of|on) .*$/,''):'';
+async function evidence(c){return c.evp||=gather(c).catch(e=>{c.evp=null;throw e})} // a failed lookup isn't remembered
+async function gather(c){
+ const x=c.al?{}:(await ents([c.id],'claims'))[c.id]?.claims||{},
+  vals=ps=>ps.flatMap(p=>(x[p]||[]).map(s=>s.mainsnak.datavalue?.value?.id).filter(Boolean)),
+  vi=vals(LINK_I),vw=vals(LINK_W),fd=c.fd||(x.P6262||[]).map(s=>s.mainsnak.datavalue?.value).filter(Boolean)[0],
+  gender=(x.P21||[]).map(s=>s.mainsnak.datavalue?.value?.id),none={t:'',c:[]};
+ const[le,wp,fa,al]=await Promise.all([
+  ents([...new Set([...vi,...vw])].slice(0,50),'labels|descriptions').catch(()=>({})),
+  c.wp?get(WPQ+encodeURIComponent(c.wp),8e3,0).then(j=>{const g=Object.values(j.query.pages)[0];
+   return{t:(g.extract||'').slice(0,3000),c:(g.categories||[]).map(k=>k.title.replace(/^Category:/,''))}}).catch(()=>none):none,
+  fd?fandom(fd):none,
+  OLD?null:anilist(c)]);
+ const T=ids=>ids.map(i=>le[i]?`${le[i].labels?.en?.value||''} (${le[i].descriptions?.en?.value||''})`:'').join('; '),
+  sn=(s,n)=>s.split(/(?<=[a-z\)\]"]\.)\s+/).slice(0,n).join(' '),one=s=>sn(s,1),
+  lead=(wp.t+' '+fa.t).trim(),first=one(wp.t)+' '+one(fa.t),
+  nm=new RegExp([c.name,...c.alias].filter(Boolean).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')||'^$','gi'),cl=s=>s.replace(nm,' '),
+  cats=OLD?[]:[...wp.c,...fa.c],heads=cats.map(HEAD).filter(Boolean).concat(fa.c.filter(k=>k.split(' ').length<3&&!/character|appearance|image|article|stub/i.test(k))).join('; '),
+  // AniList only counts if one of its works matches what Wikidata/Wikipedia say they're from.
+  // (w has their own name blanked out so it can't count as evidence; wr keeps it, since "Arsène Lupin" is also the franchise.)
+  ctx=norm(`${c.desc} ${T(vw)} ${one(wp.t)}`),A=al&&al.find(a=>a.w.some(t=>t.length>2&&ctx.includes(t))||!ctx&&a.exact),
+  ad=A?A.d:'',aw=A?A.wt:'';
+ if(A&&!gender.length&&A.g)gender.push(A.g=='Female'?'Q6581072':A.g=='Male'?'Q6581097':'');
+ return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
+  w:cl(`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`,
+  f:cl(`${c.desc}; ${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),lead:lead+' '+ad,gender,co:A?.co}}
+
+async function fandom(v){
+ const[w,...t]=v.split(':'),pg=encodeURIComponent(t.join(':')),u=`https://${w}.fandom.com/api.php?format=json&origin=*&redirects=1&`;if(!w||!t.length)return{t:'',c:[]};
+ const[s,c]=await Promise.all([
+  get(u+'action=parse&prop=wikitext&section=0&page='+pg,8e3,0).then(j=>{let s=j.parse.wikitext['*'];for(let i=0;i<6;i++)s=s.replace(/\{\{[^{}]*\}\}/g,'');
+   return s.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<[^>]+>/g,'').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g,'$1').replace(/\[https?:\S+ ([^\]]*)\]/g,'$1').replace(/'{2,}|^[\s*:#|!].*$/gm,'').replace(/\s+/g,' ').trim().slice(0,1500)}).catch(()=>''),
+  OLD?[]:get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max&titles='+pg,8e3,0).then(j=>(Object.values(j.query.pages)[0].categories||[]).map(k=>k.title.replace(/^Category:/,''))).catch(()=>[])]);
+ return{t:s,c}}
+
+// AniList: a large anime and manga character database (free, no key). Gives gender, a written description, and what they appear in.
+const AF={TV:'anime television series',TV_SHORT:'anime series',MOVIE:'anime film',OVA:'anime',ONA:'anime web series',SPECIAL:'anime',MUSIC:'anime',MANGA:'manga',NOVEL:'light novel',ONE_SHOT:'manga'},
+ AC={JP:'Japanese',KR:'South Korean manhwa',CN:'Chinese manhua',TW:'Taiwanese'};
+// Big-franchise wikis on Fandom: tens of thousands of characters Wikidata doesn't have (every Marvel, DC, Star Wars,
+// Disney and Pixar side character). Only searched when Wikidata finds nobody good, so it costs nothing on normal guesses.
+// A character found only there becomes a candidate with id "FD:<wiki>:<page>".
+// One line per wiki: subdomain|name|words in a hint that point at it. * = also searched when no franchise is named
+// (the big general ones); the rest only when the player names their franchise, so a miss stays cheap.
+const FW=Object.fromEntries(`*marvel|Marvel Comics|marvel|x-?men|avengers|spider|mcu|fantastic four|guardians of the galaxy
+*dc|DC Comics|\\bdc\\b|batman|superman|justice league|gotham|wonder woman|teen titans
+*starwars|Star Wars|star ?wars|jedi|sith|mandalorian|clone wars|andor
+*disney|Disney|disney
+*pixar|Pixar|pixar|toy story|\\bcars\\b|monsters|incredibles|nemo|inside out|ratatouille|wall-?e|\\bup\\b|coco|brave|luca|elemental
+*harrypotter|Harry Potter|harry potter|hogwarts|wizarding world|fantastic beasts
+*lotr|The Lord of the Rings|lord of the rings|\\blotr\\b|tolkien|hobbit|middle.?earth|silmarillion|rings of power
+*memory-alpha|Star Trek|star ?trek|enterprise|voyager|deep space nine|\\bds9\\b|next generation|\\btng\\b
+*tardis|Doctor Who|doctor who|torchwood|tardis
+gameofthrones|Game of Thrones|game of thrones|\\bgot\\b|song of ice and fire|westeros|house of the dragon
+*simpsons|The Simpsons|simpsons|springfield
+futurama|Futurama|futurama
+familyguy|Family Guy|family guy|quahog
+southpark|South Park|south ?park
+*spongebob|SpongeBob SquarePants|spongebob|bikini bottom
+*transformers|Transformers|transformers|autobot|decepticon
+tmnt|Teenage Mutant Ninja Turtles|tmnt|ninja turtles|teenage mutant
+witcher|The Witcher|witcher
+*zelda|The Legend of Zelda|zelda|hyrule
+*mario|Super Mario|mario|luigi|bowser|yoshi|donkey kong|wario|peach
+sonic|Sonic the Hedgehog|sonic
+*pokemon|Pokémon|pok[eé]mon
+residentevil|Resident Evil|resident evil|biohazard
+finalfantasy|Final Fantasy|final fantasy|\\bff\\s?\\d|\\bffx
+kingdomhearts|Kingdom Hearts|kingdom hearts
+elderscrolls|The Elder Scrolls|elder scrolls|skyrim|oblivion|morrowind
+fallout|Fallout|fallout
+halo|Halo|\\bhalo\\b
+masseffect|Mass Effect|mass effect
+*gta|Grand Theft Auto|gta|grand theft auto
+fireemblem|Fire Emblem|fire emblem
+metalgear|Metal Gear|metal gear
+overwatch|Overwatch|overwatch
+leagueoflegends|League of Legends|league of legends|\\blol\\b|arcane
+darksouls|Dark Souls|dark souls
+eldenring|Elden Ring|elden ring
+minecraft|Minecraft|minecraft
+fnaf|Five Nights at Freddy's|fnaf|five nights
+undertale|Undertale|undertale|deltarune
+hollowknight|Hollow Knight|hollow knight
+onepiece|One Piece|one piece
+naruto|Naruto|naruto|boruto
+dragonball|Dragon Ball|dragon ?ball
+bleach|Bleach|bleach
+jojo|JoJo's Bizarre Adventure|jojo
+kimetsu-no-yaiba|Demon Slayer|demon slayer|kimetsu
+jujutsu-kaisen|Jujutsu Kaisen|jujutsu
+attackontitan|Attack on Titan|attack on titan|shingeki
+myheroacademia|My Hero Academia|my hero academia|boku no hero|\\bmha\\b
+hunterxhunter|Hunter × Hunter|hunter ?x ?hunter|\\bhxh\\b
+avatar|Avatar: The Last Airbender|avatar|last airbender|legend of korra
+adventuretime|Adventure Time|adventure time
+gravityfalls|Gravity Falls|gravity falls
+stevenuniverse|Steven Universe|steven universe
+scoobydoo|Scooby-Doo|scooby
+looneytunes|Looney Tunes|looney tunes|merrie melodies
+muppet|The Muppets|muppet|sesame street
+dreamworks|DreamWorks|dreamworks|shrek|kung fu panda|madagascar|how to train your dragon
+jamesbond|James Bond|james bond|\\b007\\b
+stephenking|Stephen King|stephen king
+warhammer40k|Warhammer 40,000|warhammer|40k
+forgottenrealms|Dungeons & Dragons|dungeons|d&d|forgotten realms|baldur
+discworld|Discworld|discworld|pratchett
+narnia|Narnia|narnia
+thehungergames|The Hunger Games|hunger games
+riordan|Percy Jackson|percy jackson|riordan|camp half
+strangerthings|Stranger Things|stranger things
+breakingbad|Breaking Bad|breaking bad|better call saul
+walkingdead|The Walking Dead|walking dead
+supernatural|Supernatural|supernatural
+buffy|Buffy the Vampire Slayer|buffy|angel
+theoffice|The Office|the office`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
+ FDC=/\bcharacters?\b|\bindividuals\b|^(males|females|humans|inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family)$/i,
+ FDX=/galler|filmograph|disambig|quotes|items?\b|media|series|episodes|stories|articles and|images/i,
+ FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|episodes|\bgames\b|\bfilms\b|\bbooks\b|songs|weapons|vehicles|\bspecies\b|disambig/i;
+async function fdFind(text,hint){
+ if(norm(text).length<3)return null;
+ const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
+ const hits=(await Promise.all(ws.map(async w=>{const u=`https://${w}.fandom.com/api.php?format=json&origin=*&`;
+  try{const s=(await get(u+'action=query&list=search&srlimit=5&srprop=snippet&srsearch='+encodeURIComponent(text),6e3,0)).query.search
+     .filter(x=>!/\/(?!Legends$)/.test(x.title)&&(sim(text,x.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''))>=.85||norm(text).split(' ').every(y=>norm(x.snippet.replace(/<[^>]+>/g,'')).includes(y))));if(!s.length)return[]; // only check pages that could be them
+   const pg=(await get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max&titles='+encodeURIComponent(s.map(x=>x.title).join('|')),6e3,0)).query.pages;
+   return Object.values(pg).map(g=>{const cats=(g.categories||[]).map(k=>k.title.replace(/^Category:/,''));
+    if(!cats.some(k=>FDC.test(k)&&!FDX.test(k))||cats.some(k=>FDN.test(k))||/characters$|^list of/i.test(g.title))return null;
+    const clean=g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
+     snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
+     work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
+     ns=Math.max(sim(text,clean),inSnip?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:0;
+    return{id:`FD:${w}:${g.title}`,name:clean,alias:inSnip&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
+     desc:`fictional character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
+     hf:hint?Math.max(hintFit({desc:`from ${work}`,works:[work,FW[w][0]]},hint),FW[w][1].test(h)?.9:0):0}}).filter(Boolean)}catch{return[]}}))).flat();
+ return hits.filter(x=>x.ns>=.85).sort((a,b)=>b.hf-a.hf||b.rank-a.rank)[0]||null}
+
+// A character found only on AniList becomes a candidate with id "AL<number>".
+async function alFind(text,hint){
+ const r=await anilist({name:text},1);const x=r&&(hint?[...r].sort((a,b)=>hintFit(b,hint)-hintFit(a,hint))[0]:r[0]);if(!x||x.ns<.85)return null;
+ return{id:'AL'+x.id,name:x.name,alias:x.alt,desc:`fictional character from ${x.from}`,fame:Math.min(120,Math.round(x.fav/100)),ns:x.ns,rank:x.ns*2,ok:true,al:1,hf:hintFit(x,hint)}}
+async function anilist(c,find){
+ const a=new AbortController(),t=setTimeout(()=>a.abort(),6e3);
+ try{const j=await fetch('https://graphql.anilist.co',{method:'POST',signal:a.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
+   body:JSON.stringify({query:'query($s:String){Page(perPage:4){characters(search:$s,sort:SEARCH_MATCH){id favourites name{full alternative}gender description media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}format countryOfOrigin startDate{year}genres}}}}}',variables:{s:c.name}})}).then(r=>r.json());
+  return j.data.Page.characters.map(x=>(x.ns=Math.max(sim(c.name,x.name.full||''),...(x.name.alternative||[]).map(n=>sim(c.name,n))),x)).filter(x=>x.ns>.85).map(x=>{const m=x.media.nodes;
+   return{id:x.id,fav:x.favourites||0,ns:x.ns,name:x.name.full,alt:(x.name.alternative||[]).filter(Boolean),from:m[0]?.title.english||m[0]?.title.romaji||'anime',
+    g:x.gender,exact:norm(x.name.full||'')==norm(c.name),co:m[0]?.countryOfOrigin,
+    d:(x.description||'').replace(/~![\s\S]*?!~/g,'').replace(/<[^>]+>|__|\*\*|[_*#>]|\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim().slice(0,1500),
+    w:m.flatMap(n=>[n.title.english,n.title.romaji]).filter(Boolean).map(norm),
+    wt:m.map(n=>`${n.title.english||n.title.romaji} (${AC[n.countryOfOrigin]||''} ${AF[n.format]||''}, ${n.startDate?.year||''}, ${n.genres.join(' ')})`).join('; ')}})}
+ catch{return null}finally{clearTimeout(t)}}
+
+// Country of origin: the character's own, else first appearance, else earliest work.
+async function originOf(i){
+ const r=(await sq(`SELECT ?s ?k ?d WHERE{{wd:${i} wdt:P495 ?k BIND(1 AS ?s)}UNION{wd:${i} wdt:P4584 ?w . ?w wdt:P495 ?k BIND(2 AS ?s)}UNION{wd:${i} wdt:P1441|wdt:P1080 ?w . ?w wdt:P495 ?k BIND(3 AS ?s) OPTIONAL{?w wdt:P577|wdt:P571 ?d}}}`)).results.bindings
+  .map(b=>({s:+b.s.value,k:id(b.k.value),d:b.d?.value}));
+ for(const s of[1,2]){const x=r.filter(o=>o.s==s);if(x.length)return x.map(o=>o.k)}
+ const d=r.filter(o=>o.d).sort((a,b)=>a.d<b.d?-1:1);return(d.length?r.filter(o=>o.d?.slice(0,4)==d[0].d.slice(0,4)):r).map(o=>o.k)}
+
+// ===== Built-in knowledge (db.js): famous answers and franchises the checker must never get wrong =====
+// Matched on whole words of the name or its aliases:
+//  "jack sparrow" - all those words appear;  "luffy" - one word: the whole name, or its first/last word ("Monkey D. Luffy")
+//  "^king" - only as the first word ("King Dedede");  "$dog" - only as the last word ("Huckleberry Hound")
+// db.js loads in the background; until it arrives these simply return false and the other checks carry on.
+let KN={},FRX;
+const known=(c,p)=>{const D=self.WT_DB;if(!D)return false;
+ const names=[c.name,...c.alias].map(norm).filter(Boolean).map(n=>n.split(' '));
+ return[p.id,...(D.I[p.id]||'').split(' ')].some(i=>(KN[i]||=(D.K[i]||'').split('|').filter(Boolean).map(e=>[e[0],norm(e).split(' ')])).some(([m,e])=>names.some(w=>
+  m=='^'?w[0]==e[0]:m=='$'?w.at(-1)==e[0]:e.length>1?e.every(x=>w.includes(x)):w.join(' ')==e[0]||w.length<=4&&(w[0]==e[0]||w.at(-1)==e[0]))))};
+const frx=()=>FRX||=self.WT_DB.F.split('\n').map(l=>{const[r,ids]=l.split('>');return[new RegExp('\\b(?:'+r+')(?=\\W|$)','i'),ids.split(' ')]}),
+ fromFranchise=t=>!!self.WT_DB&&frx().some(([r,ids])=>!ids.every(i=>/^(fantasy|scifi|horror|comedy)$/.test(i))&&r.test(t));
+const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
+ return frx().some(([r,ids])=>ids.includes(p.id)&&r.test(t))};
+
+// Final verdict, cheapest and surest first:
+//  1. corrections from reviewed player reports   2. name rules   3. built-in famous answers and franchises
+//  4. Wikidata's structured data   5. everything written about them (Wikipedia, Fandom, AniList, category tags)
+// Corrections learned from player reports, after review. 'promptId|Qid': true = counts, false = doesn't.
+// Add entries here when reports show the checker got it wrong; they override every other rule.
+const FIX={},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
+async function fits(c,p){
+ const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
+ if(p.n)return[c.name,...c.alias].some(p.n);
+ if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
+ if(c.sf==null&&p.q&&!c.al)c.sf=await(c.sfp||ask(c,p)).catch(()=>null);
+ if(c.sf)return true;
+ const ev=await evidence(c);
+ if(!OLD&&!p.x&&franchise(ev.wr,p))return true;
+ if(p.nat)return R(p.nat).test(ev.i.replace(new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' '));
+ if(p.o){const k=c.al?[]:await originOf(c.id).catch(()=>[]);if(k.length)return p.o(k);if(ev.co)return p.o([ORIG[ev.co]||ev.co])}
+ if(p.k?.[0]=='g'){if(ev.gender.length)return ev.gender.includes('Q6581072');
+  const t=' '+ev.lead.toLowerCase()+' ',f=(t.match(/\b(she|her|hers|herself)\b/g)||[]).length,m=(t.match(/\b(he|him|his|himself)\b/g)||[]).length;
+  return f>m&&f>1||R('woman|girl|female|princess|queen|heroine|lady|actress|mother|daughter|sister|wife|witch|goddess|empress|duchess').test(c.desc)}
+ if(p.y){const ys=(ev.w.match(/\b(1[5-9]\d\d|20[0-2]\d)\b/g)||[]).map(Number),intro=(ev.w.match(/introduced in (\d{4})/i)||[])[1];
+  if(intro&&!OLD)return p.y(+intro)||ys.some(p.y)&&p.id!='old';
+  return ys.length>0&&p.y(Math.min(...ys))||ys.some(p.y)&&p.id!='old'}
+ return!!p.k&&p.k[1].test(ev[p.k[0]])}
+
+// ===== Rarity: how unlikely is anyone else to think of this character for this prompt? =====
+// Four ingredients, each from 0 (obvious) to 1 (rare); obscurity (fame) weighs most.
+// The total is snapped to a rank: Rookie 10, Skilled 30, Pro 50, Veteran 75, God 100.
+//  fame  - how many Wikipedias have an article on the character (0 = none, 120+ = everywhere)
+//  role  - lead or side character? Leads are named in titles, described as protagonists, appear in many works, are heavily documented
+//  work  - how famous their most famous work is (a side character from a hit film is still easier to think of than one from a cult comic)
+//  theme - for trait prompts (monster, pirate, wizard...): is the work itself ABOUT that trait? A monster from Monsters, Inc. is on-theme;
+//          a monster in a comedy cartoon is off-theme, which is rarer thinking.
+const TIERS=[[10,'Rookie'],[30,'Skilled'],[50,'Pro'],[75,'Veteran'],[100,'God']],
+ lg=n=>Math.min(1,Math.log1p(n)/Math.log1p(120)),
+ LEAD=/\b(protagonist|main character|title character|titular|eponymous|lead character|mascot)\b/i;
+async function rarity(c,p){
+ const themed=(p.g=='who'||p.g=='job')&&p.k&&p.k[0]!='g',
+  fame=1-lg(c.fame),out={fame,name:c.name};
+ try{if(c.al)throw 0; // not on Wikidata (AniList / Fandom finds): nothing to look up there
+  const r=(await sq(`SELECT ?st ?w ?wl ?wd ?sl (GROUP_CONCAT(DISTINCT ?gl;separator=", ") AS ?g) WHERE{wd:${c.id} wikibase:statements ?st .
+   OPTIONAL{wd:${c.id} wdt:P1441|wdt:P4584|wdt:P179 ?w . ?w wikibase:sitelinks ?sl . OPTIONAL{?w rdfs:label ?wl FILTER(LANG(?wl)="en")}
+   OPTIONAL{?w schema:description ?wd FILTER(LANG(?wd)="en")} OPTIONAL{?w wdt:P136 ?gn . ?gn rdfs:label ?gl FILTER(LANG(?gl)="en")}}}GROUP BY ?st ?w ?wl ?wd ?sl`)).results.bindings,
+   works=r.filter(b=>b.w).map(b=>({n:b.wl?.value||(b.wd?.value||'').replace(/ (directed|by|from) .*/,'')||'',t:`${b.wl?.value||''} ${b.wd?.value||''} ${b.g?.value||''}`,sl:+b.sl.value})).sort((a,b)=>b.sl-a.sl),
+   home=works[0],st=+(r[0]?.st.value||0),
+   names=[c.name,...c.alias].flatMap(n=>n.split(/[\s.]+/)).filter(w=>w.length>3).map(w=>w.toLowerCase()),
+   titled=works.some(w=>names.some(n=>w.n.toLowerCase().includes(n))),
+   lead=titled||LEAD.test(c.desc),spread=Math.min(1,(works.length-1)/10),doc=Math.min(1,st/80);
+  Object.assign(out,{role:1-Math.max(lead?1:0,(spread+doc)/2),lead,works:works.length,home:home?.n,work:home?1-lg(home.sl):1,homeLangs:home?.sl||0});
+  if(themed)out.theme=home&&p.k[1].test(home.t)?0:1;
+ }catch{out.role=out.work=c.al?.8:.5} // not on Wikidata at all: a deep cut
+ // Obscurity counts most. Weights: fame, role, work, theme.
+ const w=out.theme==null?[.65,.2,.15,0]:[.55,.2,.1,.15];
+ out.R=w[0]*fame+w[1]*out.role+w[2]*out.work+w[3]*(out.theme||0);
+ out.raw=10+90*out.R; // 10..100, then snapped to the nearest rank
+ const t=TIERS.reduce((b,x)=>Math.abs(x[0]-out.raw)<Math.abs(b[0]-out.raw)?x:b);
+ out.pts=t[0];out.tier=t[1];
+ // Household names: surface-level answers are always easy, whatever the prompt. "Darth Vader" for a villain is Rookie,
+ // even though Star Wars isn't "about" villains. Measured by how widely and how often people read about the character:
+ // pop = languages/60 + monthly English Wikipedia readers/40,000. 0.85+ = Rookie, 0.5+ = Skilled at most.
+ try{const v=await views(c);out.views=v;out.pop=Math.min(c.fame||0,150)/60+v/4e4;
+  const cap=out.pop>=.85?TIERS[0]:out.pop>=.5?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
+ return out}
+// Average monthly readers of the character's English Wikipedia article over the last year (0 if none). Cached per character.
+const PV={};
+async function views(c){if(c.al||!/^Q\d+$/.test(c.id))return 0;if(c.id in PV)return PV[c.id];
+ let t=c.wp;if(t==null){const e=(await ents([c.id],'sitelinks','&sitefilter=enwiki'))[c.id];t=c.wp=e?.sitelinks?.enwiki?.title||''}
+ if(!t)return PV[c.id]=0;
+ const d=new Date(),m=x=>x.toISOString().slice(0,7).replace('-','')+'0100',b=new Date(d.getFullYear()-1,d.getMonth(),1),e=new Date(d.getFullYear(),d.getMonth(),0);
+ const j=await Promise.race([fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(t.replace(/ /g,'_'))}/monthly/${m(b)}/${m(e)}`).then(r=>r.ok?r.json():{items:[]}),sleep(4000).then(()=>null)]);if(!j)throw Error('slow');
+ const v=(j.items||[]).map(i=>i.views);return PV[c.id]=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0}
+
+// ===== Answer review: example answers for a question, from obvious (Rookie) to rarest (God) =====
+// Pulls characters that fit the question straight from Wikidata, picks a spread from famous to obscure,
+// and scores each one with the same rarity() the game uses, so the tiers shown are the real ones.
+const EXT='VALUES ?ty {wd:Q15632617 wd:Q95074 wd:Q1569167 wd:Q15773347 wd:Q15773317 wd:Q80447738 wd:Q87576284 wd:Q1114461 wd:Q3658341} ?c wdt:P31 ?ty .',
+ EXQ={japan:`${W} ?w wdt:P495 wd:Q17 .`,elsewhere:`${W} ?w wdt:P495 wd:Q30 .`};
+// Pre-worked examples ship in ex.js (built once, loaded only when someone opens a review); live lookup is the fallback.
+const exFile=()=>self.WT_EX?Promise.resolve():new Promise(r=>{const t=document.createElement('script');t.src='ex.js';t.onload=t.onerror=r;document.head.append(t)});
+async function examples(p,onStep){
+ await exFile();const pre=(self.WT_EX?.[p.id]||[]).map(x=>({name:x.n,id:x.i,pts:x.p,tier:x.t,desc:''}));if(pre.length>=5)return pre;
+ try{const r=await examplesLive(p,onStep);return r.length>pre.length?r:pre}catch{return pre}}
+async function examplesLive(p,onStep){
+ const key='whos-that:ex:'+p.id,old=(()=>{try{return JSON.parse(localStorage.getItem(key))}catch{}})();
+ if(old&&Date.now()-old.t<7*864e5)return old.r;
+ const pat=p.q||EXQ[p.id]||EXT,
+  rows=(await sq(`SELECT ?c ?l ?d ?sl WHERE{${pat} MINUS{?c wdt:P31 wd:Q5} ?c wikibase:sitelinks ?sl . FILTER(?sl>0)
+   ?c rdfs:label ?l FILTER(LANG(?l)="en") OPTIONAL{?c schema:description ?d FILTER(LANG(?d)="en")}} LIMIT ${p.q||EXQ[p.id]?600:4000}`,15e3)).results.bindings;
+ let pool=rows.map(b=>({id:id(b.c.value),name:b.l.value,desc:b.d?.value||'',fame:+b.sl.value,alias:[]}))
+  .filter(c=>!/^Q\d+$/.test(c.name)&&!REAL.test(c.desc)&&!NOTCH.test(c.desc));
+ if(!p.q&&!EXQ[p.id])pool=pool.filter(c=>p.n?p.n(c.name):p.k&&p.k[1].test(c.desc)); // name rules, or words in the description
+ pool=[...new Map(pool.map(c=>[c.id,c])).values()].sort((a,b)=>b.fame-a.fame);
+ // a spread: a few household names, a middle band, and plenty of deep cuts (that's where God answers live)
+ const n=pool.length,at=f=>pool[Math.min(n-1,Math.floor(f*(n-1)))],picks=[...new Set([0,.02,.05,.1,.2,.3,.45,.6,.7,.8,.88,.94,1].map(at))].filter(Boolean);
+ const out=[];
+ for(const c of picks){try{const r=await rarity(c,p);out.push({name:c.name,desc:c.desc,id:c.id,pts:r.pts,tier:r.tier});onStep?.(out)}catch{}await sleep(250)}
+ out.sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
+ try{localStorage.setItem(key,JSON.stringify({t:Date.now(),r:out}))}catch{}
+ return out}
