@@ -510,7 +510,7 @@ arcane|Arcane|arcane|piltover|zaun
 cyberpunk|Cyberpunk|cyberpunk|night city
 thelastofus|The Last of Us|last of us
 uncharted|Uncharted|uncharted|nathan drake
-horizon|Horizon|horizon zero dawn|forbidden west|aloy|\bhorizon\b
+horizon|Horizon|horizon zero dawn|forbidden west|aloy|\\bhorizon\\b
 reddeadredemption|Red Dead Redemption|red dead
 ghostoftsushima|Ghost of Tsushima|tsushima
 injustice|Injustice|injustice
@@ -572,10 +572,32 @@ solo-leveling|Solo Leveling|solo leveling
 towerofgod|Tower of God|tower of god
 noblesse|Noblesse|noblesse
 lookism|Lookism|lookism
-omniscient-readers-viewpoint|Omniscient Reader|omniscient reader`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
- FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors)$/i,
+omniscient-readers-viewpoint|Omniscient Reader|omniscient reader
+arkham|Batman: Arkham|arkham
+bakemonogatari|Monogatari|monogatari
+black-mirror|Black Mirror|black mirror|bandersnatch|san junipero
+celestegame|Celeste|\\bceleste\\b
+inbetweeners|The Inbetweeners|inbetweeners
+jigokuraku|Hell's Paradise|jigokuraku|hell ?s paradise
+kaiju-no-8|Kaiju No. 8|kaiju no ?8|kaiju number 8
+luckystar|Lucky Star|lucky ?star
+madoka|Madoka Magica|madoka|puella magi
+ouran|Ouran High School Host Club|ouran
+paddingtonbear|Paddington|paddington
+shameless|Shameless|shameless
+shigatsu-wa-kimi-no-uso|Your Lie in April|your lie in april|shigatsu
+shovelknight|Shovel Knight|shovel knight
+souleater|Soul Eater|soul eater
+steins-gate|Steins;Gate|steins ?gate
+thepromisedneverland|The Promised Neverland|promised neverland|yakusoku
+touhou|Touhou|touhou
+violet-evergarden|Violet Evergarden|violet evergarden
+kaguyasama-wa-kokurasetai|Kaguya-sama: Love Is War|kaguya|love is war
+mahouka-koukou-no-rettousei|The Irregular at Magic High School|mahouka|irregular at magic high
+pooh|Winnie the Pooh|winnie|\\bpooh\\b|hundred acre`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
+ FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors|servants?)$/i,
  FDX=/galler|filmograph|disambig|quotes|items?\b|media|series|episodes|stories|articles and|images/i,
- FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|episodes|\bgames\b|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
+ FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|^([\w.'&:-]+ ){0,3}episodes$|^([\w.'&:-]+ ){0,3}games$|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
 async function fdFind(text,hint){
  if(norm(text).length<3)return null;
  const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
