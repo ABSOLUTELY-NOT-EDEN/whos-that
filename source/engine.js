@@ -310,10 +310,171 @@ breakingbad|Breaking Bad|breaking bad|better call saul
 walkingdead|The Walking Dead|walking dead
 supernatural|Supernatural|supernatural
 buffy|Buffy the Vampire Slayer|buffy|angel
-theoffice|The Office|the office`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
- FDC=/\bcharacters?\b|\bindividuals\b|^(males|females|humans|inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family)$/i,
+theoffice|The Office|the office
+warriors|Warriors (cats)|warriors|warrior cats|thunderclan|erin hunter
+redwall|Redwall|redwall|brian jacques
+wot|The Wheel of Time|wheel of time|\\bwot\\b
+dune|Dune|\\bdune\\b|arrakis
+twilightsaga|Twilight|twilight
+shadowhunters|Shadowhunters|shadowhunters|mortal instruments
+roalddahl|Roald Dahl|roald dahl|charlie and the chocolate|matilda|\\bbfg\\b
+agathachristie|Agatha Christie|agatha christie|poirot|marple
+bakerstreet|Sherlock Holmes|sherlock|baker street|conan doyle
+snicket|A Series of Unfortunate Events|unfortunate events|snicket|baudelaire
+wimpykid|Diary of a Wimpy Kid|wimpy kid
+captainunderpants|Captain Underpants|captain underpants|dog man
+goosebumps|Goosebumps|goosebumps
+wowpedia|Warcraft|warcraft|world of warcraft|\\bwow\\b|hearthstone
+starcraft|StarCraft|starcraft
+apexlegends|Apex Legends|apex
+fortnite|Fortnite|fortnite
+valorant|Valorant|valorant
+genshin-impact|Genshin Impact|genshin
+honkai-star-rail|Honkai: Star Rail|star rail|honkai
+megamitensei|Persona / Shin Megami Tensei|persona|megami tensei|\\bsmt\\b
+dragonquest|Dragon Quest|dragon quest
+kirby|Kirby|kirby|dream land
+metroid|Metroid|metroid|samus
+splatoon|Splatoon|splatoon
+animalcrossing|Animal Crossing|animal crossing
+supersmashbros|Super Smash Bros.|smash bros|\\bsmash\\b
+xenoblade|Xenoblade Chronicles|xenoblade
+castlevania|Castlevania|castlevania
+megaman|Mega Man|mega ?man|rockman
+streetfighter|Street Fighter|street fighter
+mortalkombat|Mortal Kombat|mortal kombat|\\bmk\\b
+tekken|Tekken|tekken
+devilmaycry|Devil May Cry|devil may cry|\\bdmc\\b
+godofwar|God of War|god of war
+assassinscreed|Assassin's Creed|assassin'?s creed
+bioshock|BioShock|bioshock|rapture
+borderlands|Borderlands|borderlands|pandora
+half-life|Half-Life|half-?life|black mesa
+bendy|Bendy|bendy
+cuphead|Cuphead|cuphead
+terraria|Terraria|terraria
+stardewvalley|Stardew Valley|stardew
+rwby|RWBY|rwby
+crashbandicoot|Crash Bandicoot|crash bandicoot
+spyro|Spyro|spyro
+banjokazooie|Banjo-Kazooie|banjo
+slycooper|Sly Cooper|sly cooper
+ratchetandclank|Ratchet & Clank|ratchet|clank
+jakanddaxter|Jak and Daxter|jak and daxter|daxter
+danganronpa|Danganronpa|danganronpa
+aceattorney|Ace Attorney|ace attorney|phoenix wright
+deltarune|Deltarune|deltarune
+omori|Omori|omori
+skylanders|Skylanders|skylanders
+haikyuu|Haikyu!!|haikyu
+blackclover|Black Clover|black clover
+fairytail|Fairy Tail|fairy tail
+swordartonline|Sword Art Online|sword art|\\bsao\\b
+deathnote|Death Note|death note
+codegeass|Code Geass|code geass
+gintama|Gintama|gintama
+evangelion|Neon Genesis Evangelion|evangelion|\\beva\\b
+gundam|Gundam|gundam
+cowboybebop|Cowboy Bebop|cowboy bebop|bebop
+tokyoghoul|Tokyo Ghoul|tokyo ghoul
+chainsaw-man|Chainsaw Man|chainsaw man
+spy-x-family|Spy × Family|spy ?x ?family
+onepunchman|One-Punch Man|one ?punch
+mob-psycho-100|Mob Psycho 100|mob psycho
+berserk|Berserk|berserk
+vinlandsaga|Vinland Saga|vinland
+frieren|Frieren|frieren
+dandadan|Dandadan|dandadan
+bluelock|Blue Lock|blue lock
+rezero|Re:Zero|re ?zero
+konosuba|KonoSuba|konosuba
+overlordmaruyama|Overlord|overlord
+mushokutensei|Mushoku Tensei|mushoku
+fullmetal-alchemist|Fullmetal Alchemist|fullmetal|\\bfma\\b
+yugioh|Yu-Gi-Oh!|yu ?gi ?oh
+digimon|Digimon|digimon
+sailormoon|Sailor Moon|sailor moon
+inuyasha|Inuyasha|inuyasha
+yuyuhakusho|Yu Yu Hakusho|yu yu hakusho
+shamanking|Shaman King|shaman king
+soulcalibur|Soulcalibur|soul ?calibur
+smurfs|The Smurfs|smurf
+asterix|Asterix|asterix|obelix
+tintin|Tintin|tintin
+peanuts|Peanuts|peanuts|charlie brown|snoopy
+garfield|Garfield|garfield
+calvinandhobbes|Calvin and Hobbes|calvin and hobbes
+rickandmorty|Rick and Morty|rick and morty
+bobsburgers|Bob's Burgers|bob'?s burgers
+kingofthehill|King of the Hill|king of the hill
+archer|Archer|\\barcher\\b
+bojackhorseman|BoJack Horseman|bojack
+theamazingworldofgumball|The Amazing World of Gumball|gumball
+regularshow|Regular Show|regular show
+phineasandferb|Phineas and Ferb|phineas|ferb
+kimpossible|Kim Possible|kim possible
+dannyphantom|Danny Phantom|danny phantom
+fairlyoddparents|The Fairly OddParents|fairly odd ?parents
+jimmyneutron|Jimmy Neutron|jimmy neutron
+heyarnold|Hey Arnold!|hey arnold
+rugrats|Rugrats|rugrats
+ben10|Ben 10|ben ?10
+powerpuffgirls|The Powerpuff Girls|powerpuff
+dexterslab|Dexter's Laboratory|dexter'?s lab
+courage|Courage the Cowardly Dog|courage
+codelyoko|Code Lyoko|lyoko
+totaldrama|Total Drama|total drama
+ninjago|Ninjago|ninjago
+miraculousladybug|Miraculous|miraculous|ladybug
+mlp|My Little Pony|my little pony|\\bmlp\\b|equestria
+bluey|Bluey|bluey
+ttte|Thomas & Friends|thomas the tank|thomas (and|&) friends
+pawpatrol|PAW Patrol|paw patrol
+powerrangers|Power Rangers|power rangers
+gijoe|G.I. Joe|g ?i ?joe
+he-man|He-Man|he-?man|masters of the universe|she-?ra
+thundercats|ThunderCats|thundercats
+jurassicpark|Jurassic Park|jurassic
+avp|Alien vs Predator|\\balien\\b|predator|xenomorph
+ghostbusters|Ghostbusters|ghostbusters
+backtothefuture|Back to the Future|back to the future
+indianajones|Indiana Jones|indiana jones
+pirates|Pirates of the Caribbean|pirates of the caribbean
+despicableme|Despicable Me|despicable me|minions
+iceage|Ice Age|ice age
+madagascar|Madagascar|madagascar
+bionicle|Bionicle|bionicle
+xmenmovies|X-Men films|x-?men
+theboys|The Boys|the boys
+invincible|Invincible|invincible
+arrow|Arrowverse|arrowverse|\\barrow\\b|the flash|supergirl
+smallville|Smallville|smallville
+lost|Lost|\\blost\\b
+x-files|The X-Files|x-?files
+friends|Friends|\\bfriends\\b
+seinfeld|Seinfeld|seinfeld
+brooklyn99|Brooklyn Nine-Nine|brooklyn|nine-?nine
+community-sitcom|Community|community
+parksandrecreation|Parks and Recreation|parks and rec
+sopranos|The Sopranos|sopranos
+peakyblinders|Peaky Blinders|peaky
+vikings|Vikings|vikings
+thewire|The Wire|the wire
+gossipgirl|Gossip Girl|gossip girl
+glee|Glee|\\bglee\\b
+dexter|Dexter|\\bdexter\\b
+greysanatomy|Grey's Anatomy|grey'?s anatomy
+house|House M.D.|\\bhouse\\b
+howimetyourmother|How I Met Your Mother|how i met your mother|himym
+bigbangtheory|The Big Bang Theory|big bang theory
+twinpeaks|Twin Peaks|twin peaks
+mrrobot|Mr. Robot|mr\\.? robot
+squidgame|Squid Game|squid game
+wednesday|Wednesday / Addams Family|wednesday|addams
+riverdale|Riverdale|riverdale|archie`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
+ FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors)$/i,
  FDX=/galler|filmograph|disambig|quotes|items?\b|media|series|episodes|stories|articles and|images/i,
- FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|episodes|\bgames\b|\bfilms\b|\bbooks\b|songs|weapons|vehicles|\bspecies\b|disambig/i;
+ FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|episodes|\bgames\b|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
 async function fdFind(text,hint){
  if(norm(text).length<3)return null;
  const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
