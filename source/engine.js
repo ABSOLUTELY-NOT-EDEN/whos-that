@@ -72,7 +72,7 @@ P.push(
  {id:'ninja',g:'job',t:'A ninja or samurai',q:OC('wd:Q76451138 wd:Q38142'),k:['j',R('ninja|samurai|shinobi|ronin|kunoichi')]},
  {id:'knight',g:'job',t:'A knight or swordfighter',q:OC('wd:Q102083 wd:Q11397897'),k:['j',R('knight|swordsman|swordswoman|swordfighter|paladin|squire|musketeer|fencer')]},
  {id:'doctor',g:'job',t:'A doctor or scientist',q:OC('wd:Q39631 wd:Q901'),k:['j',R('doctor|physician|surgeon|scientist|professor|inventor|chemist|physicist|biologist|medic|nurse')]},
- {id:'music',g:'job',t:'A musician or singer',q:OC('wd:Q639669 wd:Q177220'),k:['j',R('musician|singer|band|guitarist|drummer|pianist|rapper|idol|pop star|rock star|composer|bassist|violinist')]},
+ {id:'music',g:'job',t:'A musician or singer',q:OC('wd:Q639669 wd:Q177220'),k:['j',R('musician|singer|band|guitarist|drummer|pianist|rapper|idol|pop star|rock star|composer|bassist|violinist|bard|minstrel|troubadour|lute player|songwriter|vocalist|dj')]},
  {id:'teacher',g:'job',t:'A teacher',q:OC('wd:Q37226'),k:['j',R('teacher|professor|headmaster|headmistress|sensei|instructor|tutor|mentor')]},
  {id:'spy',g:'job',t:'A spy or secret agent',q:OC('wd:Q9352089'),k:['j',R('spy|secret agent|espionage|undercover|intelligence agent|mi6|cia')]},
  {id:'athlete',g:'job',t:'An athlete or sports player',q:OC('wd:Q2066131'),k:['j',R('athlete|footballer|basketball|baseball|boxer|wrestler|racer|tennis|soccer|volleyball|swimmer|runner|skater|player on the')]},
@@ -217,6 +217,7 @@ async function gather(c){
   ctx=norm(`${c.desc} ${T(vw)} ${one(wp.t)}`),A=al&&al.find(a=>a.w.some(t=>t.length>2&&ctx.includes(t))||!ctx&&a.exact),
   ad=A?A.d:'',aw=A?A.wt:'';
  if(A&&!gender.length&&A.g)gender.push(A.g=='Female'?'Q6581072':A.g=='Male'?'Q6581097':'');
+ if(!gender.length){const k=fa.c.join('; ');if(/\bfemales?\b|female characters/i.test(k))gender.push('Q6581072');else if(/\bmales?\b|male characters/i.test(k))gender.push('Q6581097')} // fan wikis file characters under Males/Females
  return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
   w:cl(`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`,
   f:cl(`${c.desc}; ${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),lead:lead+' '+ad,gender,co:A?.co}}
@@ -224,8 +225,9 @@ async function gather(c){
 async function fandom(v){
  const[w,...t]=v.split(':'),pg=encodeURIComponent(t.join(':')),u=`https://${w}.fandom.com/api.php?format=json&origin=*&redirects=1&`;if(!w||!t.length)return{t:'',c:[]};
  const[s,c]=await Promise.all([
-  get(u+'action=parse&prop=wikitext&section=0&page='+pg,8e3,0).then(j=>{let s=j.parse.wikitext['*'];for(let i=0;i<6;i++)s=s.replace(/\{\{[^{}]*\}\}/g,'');
-   return s.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<[^>]+>/g,'').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g,'$1').replace(/\[https?:\S+ ([^\]]*)\]/g,'$1').replace(/'{2,}|^[\s*:#|!].*$/gm,'').replace(/\s+/g,' ').trim().slice(0,1500)}).catch(()=>''),
+  get(u+'action=parse&prop=text&section=0&disabletoc=1&page='+pg,8e3,0).then(j=>j.parse.text['*'] // first section as shown on the page, minus infobox/tables
+   .replace(/<aside[\s\S]*?<\/aside>|<table[\s\S]*?<\/table>|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<sup[\s\S]*?<\/sup>|<figure[\s\S]*?<\/figure>/g,'')
+   .replace(/<[^>]+>/g,' ').replace(/&#?\w+;/g,' ').replace(/\s+/g,' ').trim().slice(0,1500)).catch(()=>''),
   OLD?[]:get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max&titles='+pg,8e3,0).then(j=>(Object.values(j.query.pages)[0].categories||[]).map(k=>k.title.replace(/^Category:/,''))).catch(()=>[])]);
  return{t:s,c}}
 
