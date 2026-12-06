@@ -197,7 +197,9 @@ async function evidence(c){return c.evp||=gather(c).catch(e=>{c.evp=null;throw e
 async function gather(c){
  const x=c.al?{}:(await ents([c.id],'claims'))[c.id]?.claims||{},
   vals=ps=>ps.flatMap(p=>(x[p]||[]).map(s=>s.mainsnak.datavalue?.value?.id).filter(Boolean)),
-  vi=vals(LINK_I),vw=vals(LINK_W),fd=c.fd||(x.P6262||[]).map(s=>s.mainsnak.datavalue?.value).filter(Boolean)[0],
+  vi=vals(LINK_I),vw=vals(LINK_W),
+  // their fan-wiki page: Wikidata's link if it has one, else the franchise wiki their description points at
+  fd=c.fd||(x.P6262||[]).map(s=>s.mainsnak.datavalue?.value).filter(Boolean)[0]||(w=>w&&w+':'+c.name.replace(/ /g,'_'))(Object.keys(FW).find(w=>FW[w][1].test(norm(c.desc||'')))),
   gender=(x.P21||[]).map(s=>s.mainsnak.datavalue?.value?.id),none={t:'',c:[]};
  const[le,wp,fa,al]=await Promise.all([
   ents([...new Set([...vi,...vw])].slice(0,50),'labels|descriptions').catch(()=>({})),

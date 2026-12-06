@@ -194,7 +194,7 @@ async function guess(text){
 // the question at once and pick the first that fits and isn't used yet, so autocorrect lands on the one that counts.
 async function best(cs,p){
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
-  near=cs.filter(c=>c.ns>=cs[0].ns-.03).slice(0,4);
+  near=cs.filter(c=>c.ns>=cs[0].ns-.03).slice(0,4).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first
  if(near.length<2&&!used(cs[0]))return{c:cs[0]};
  const ok=await Promise.all(near.map(c=>lim(fits(c,p).catch(()=>null),9e3)));
  const i=near.findIndex((c,k)=>ok[k]&&!used(c));return i>=0?{c:near[i],ok:true}:{c:cs[0],ok:ok[0]===false?false:undefined}}
