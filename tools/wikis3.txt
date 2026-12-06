@@ -1,0 +1,135 @@
+hobbit|The Hobbit films|hobbit
+eragon|Inheritance Cycle|eragon|inheritance cycle
+artemisfowl|Artemis Fowl|artemis fowl
+alexrider|Alex Rider|alex rider
+hitchhikers|The Hitchhiker's Guide|hitchhiker
+pern|Pern|pern|dragonriders
+mistborn|Mistborn|mistborn|cosmere|stormlight
+throneofglass|Throne of Glass|throne of glass|sarah j maas|acotar
+divergent|Divergent|divergent
+mazerunner|The Maze Runner|maze runner
+gallagher|Gallagher Girls|gallagher girls
+nancydrew|Nancy Drew|nancy drew
+hardyboys|Hardy Boys|hardy boys
+babysittersclub|The Baby-Sitters Club|baby sitters club
+paddington|Paddington|paddington
+peterrabbit|Peter Rabbit|peter rabbit|beatrix potter
+winniethepooh|Winnie the Pooh|winnie|pooh|hundred acre
+wizardofoz|Oz|wizard of oz|\boz\b
+alice|Alice in Wonderland|alice in wonderland|wonderland
+peterpan|Peter Pan|peter pan|neverland
+torchwood|Torchwood|torchwood
+blakes7|Blake's 7|blake ?s 7
+reddwarf|Red Dwarf|red dwarf
+blackadder|Blackadder|blackadder
+fawltytowers|Fawlty Towers|fawlty
+onlyfoolsandhorses|Only Fools and Horses|only fools|del boy
+eastenders|EastEnders|eastenders|walford
+coronationstreet|Coronation Street|coronation street|corrie
+emmerdale|Emmerdale|emmerdale
+hollyoaks|Hollyoaks|hollyoaks
+neighbours|Neighbours|neighbours|ramsay street
+thecrown|The Crown|the crown
+downtonabbey|Downton Abbey|downton
+skins|Skins|\bskins\b
+misfits|Misfits|misfits
+theinbetweeners|The Inbetweeners|inbetweeners
+heartstopper|Heartstopper|heartstopper
+blackmirror|Black Mirror|black mirror
+goodomens|Good Omens|good omens
+sandman|The Sandman|sandman
+locke-and-key|Locke & Key|locke
+arcane|Arcane|arcane|piltover|zaun
+cyberpunk|Cyberpunk|cyberpunk|night city
+thelastofus|The Last of Us|last of us
+uncharted|Uncharted|uncharted|nathan drake
+horizon|Horizon|horizon zero dawn|forbidden west|aloy
+reddeadredemption|Red Dead Redemption|red dead
+ghostoftsushima|Ghost of Tsushima|tsushima
+batman-arkham|Batman: Arkham|arkham
+injustice|Injustice|injustice
+dishonored|Dishonored|dishonored
+prey|Prey|\bprey\b
+deadspace|Dead Space|dead space
+silenthill|Silent Hill|silent hill
+deadbydaylight|Dead by Daylight|dead by daylight|\bdbd\b
+amongus|Among Us|among us
+roblox|Roblox|roblox|doors|piggy
+poppyplaytime|Poppy Playtime|poppy playtime|huggy wuggy
+helltaker|Helltaker|helltaker
+celeste|Celeste|celeste
+hades|Hades|\bhades\b|supergiant
+bindingofisaac|The Binding of Isaac|binding of isaac
+shovelknight|Shovel Knight|shovel knight
+octopathtraveler|Octopath Traveler|octopath
+bravelydefault|Bravely Default|bravely
+taleseries|Tales series|tales of
+nier|NieR|nier
+bayonetta|Bayonetta|bayonetta
+monsterhunter|Monster Hunter|monster hunter
+pikmin|Pikmin|pikmin
+starfox|Star Fox|star ?fox
+earthbound|EarthBound|earthbound|mother 3
+kidicarus|Kid Icarus|kid icarus
+donkeykong|Donkey Kong|donkey kong
+wario|Wario|wario|warioware
+yoshi|Yoshi|yoshi
+fzero|F-Zero|f ?zero
+picross|Picross|picross
+layton|Professor Layton|layton
+yokaiwatch|Yo-kai Watch|yo ?kai
+inazuma-eleven|Inazuma Eleven|inazuma
+beyblade|Beyblade|beyblade
+bakugan|Bakugan|bakugan
+cardcaptorsakura|Cardcaptor Sakura|cardcaptor
+madokamagica|Puella Magi Madoka Magica|madoka
+lovelive|Love Live!|love live
+idolmaster|The Idolmaster|idolmaster
+hololive|Hololive|hololive|vtuber
+vocaloid|Vocaloid|vocaloid|hatsune miku
+touhou|Touhou|touhou
+fategrandorder|Fate|fate grand order|\bfgo\b|fate stay night|\bfate\b
+monogatari|Monogatari|monogatari
+steinsgate|Steins;Gate|steins
+toradora|Toradora!|toradora
+clannad|Clannad|clannad
+kanon|Kanon|\bkanon\b
+nichijou|Nichijou|nichijou
+lucky-star|Lucky Star|lucky star
+k-on|K-On!|k ?on
+haruhi|Haruhi Suzumiya|haruhi
+oregairu|My Teen Romantic Comedy|oregairu
+kaguyasama|Kaguya-sama|kaguya
+horimiya|Horimiya|horimiya
+fruitsbasket|Fruits Basket|fruits basket
+ouranhighschoolhostclub|Ouran High School Host Club|ouran
+nana|Nana|\bnana\b
+yourlieinapril|Your Lie in April|lie in april
+anohana|Anohana|anohana
+violetevergarden|Violet Evergarden|violet evergarden
+assassinationclassroom|Assassination Classroom|assassination classroom
+promised-neverland|The Promised Neverland|promised neverland
+mahouka|The Irregular at Magic High School|mahouka|irregular at magic
+tensura|That Time I Got Reincarnated as a Slime|slime|tensura|rimuru
+shield-hero|The Rising of the Shield Hero|shield hero
+dr-stone|Dr. Stone|dr stone
+fireforce|Fire Force|fire force
+soul-eater|Soul Eater|soul eater
+blueexorcist|Blue Exorcist|blue exorcist
+dgrayman|D.Gray-man|gray man
+noragami|Noragami|noragami
+durarara|Durarara!!|durarara
+bungostraydogs|Bungo Stray Dogs|bungo|stray dogs
+tokyorevengers|Tokyo Revengers|tokyo revengers
+kaijuno8|Kaiju No. 8|kaiju
+sakamoto-days|Sakamoto Days|sakamoto
+undead-unluck|Undead Unluck|undead unluck
+hellsparadise|Hell's Paradise|hell ?s paradise|jigokuraku
+oshinoko|Oshi no Ko|oshi no ko
+bocchi-the-rock|Bocchi the Rock!|bocchi
+solo-leveling|Solo Leveling|solo leveling
+towerofgod|Tower of God|tower of god
+noblesse|Noblesse|noblesse
+lookism|Lookism|lookism
+omniscient-readers-viewpoint|Omniscient Reader|omniscient reader
+thebeginningaftertheend|The Beginning After the End|beginning after the end

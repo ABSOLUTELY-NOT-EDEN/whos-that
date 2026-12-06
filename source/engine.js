@@ -473,7 +473,106 @@ twinpeaks|Twin Peaks|twin peaks
 mrrobot|Mr. Robot|mr\\.? robot
 squidgame|Squid Game|squid game
 wednesday|Wednesday / Addams Family|wednesday|addams
-riverdale|Riverdale|riverdale|archie`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
+riverdale|Riverdale|riverdale|archie
+eragon|Inheritance Cycle|eragon|inheritance cycle
+artemisfowl|Artemis Fowl|artemis fowl
+alexrider|Alex Rider|alex rider
+hitchhikers|The Hitchhiker's Guide|hitchhiker
+mistborn|Mistborn|mistborn|cosmere|stormlight
+throneofglass|Throne of Glass|throne of glass|sarah j maas|acotar
+divergent|Divergent|divergent
+mazerunner|The Maze Runner|maze runner
+nancydrew|Nancy Drew|nancy drew
+hardyboys|Hardy Boys|hardy boys
+babysittersclub|The Baby-Sitters Club|baby sitters club
+wizardofoz|Oz|wizard of oz|\\boz\\b
+alice|Alice in Wonderland|alice in wonderland|wonderland
+peterpan|Peter Pan|peter pan|neverland
+blakes7|Blake's 7|blake ?s 7
+reddwarf|Red Dwarf|red dwarf
+blackadder|Blackadder|blackadder
+fawltytowers|Fawlty Towers|fawlty
+onlyfoolsandhorses|Only Fools and Horses|only fools|del boy
+eastenders|EastEnders|eastenders|walford
+coronationstreet|Coronation Street|coronation street|corrie
+emmerdale|Emmerdale|emmerdale
+hollyoaks|Hollyoaks|hollyoaks
+neighbours|Neighbours|neighbours|ramsay street
+thecrown|The Crown|(the )?crown
+downtonabbey|Downton Abbey|downton
+skins|Skins|\\bskins\\b
+misfits|Misfits|misfits
+heartstopper|Heartstopper|heartstopper
+goodomens|Good Omens|good omens
+sandman|The Sandman|sandman
+locke-and-key|Locke & Key|locke
+arcane|Arcane|arcane|piltover|zaun
+cyberpunk|Cyberpunk|cyberpunk|night city
+thelastofus|The Last of Us|last of us
+uncharted|Uncharted|uncharted|nathan drake
+horizon|Horizon|horizon zero dawn|forbidden west|aloy|\bhorizon\b
+reddeadredemption|Red Dead Redemption|red dead
+ghostoftsushima|Ghost of Tsushima|tsushima
+injustice|Injustice|injustice
+dishonored|Dishonored|dishonored
+prey|Prey|\\bprey\\b
+deadspace|Dead Space|dead space
+silenthill|Silent Hill|silent hill
+deadbydaylight|Dead by Daylight|dead by daylight|\\bdbd\\b
+poppyplaytime|Poppy Playtime|poppy playtime|huggy wuggy
+helltaker|Helltaker|helltaker
+hades|Hades|\\bhades\\b|supergiant
+bindingofisaac|The Binding of Isaac|binding of isaac
+octopathtraveler|Octopath Traveler|octopath
+bravelydefault|Bravely Default|bravely
+nier|NieR|nier
+bayonetta|Bayonetta|bayonetta
+pikmin|Pikmin|pikmin
+starfox|Star Fox|star ?fox
+earthbound|EarthBound|earthbound|mother 3
+kidicarus|Kid Icarus|kid icarus
+donkeykong|Donkey Kong|donkey kong
+wario|Wario|wario|warioware
+yoshi|Yoshi|yoshi
+fzero|F-Zero|f ?zero
+layton|Professor Layton|layton
+yokaiwatch|Yo-kai Watch|yo ?kai
+inazuma-eleven|Inazuma Eleven|inazuma
+beyblade|Beyblade|beyblade
+bakugan|Bakugan|bakugan
+cardcaptorsakura|Cardcaptor Sakura|cardcaptor
+lovelive|Love Live!|love live
+idolmaster|The Idolmaster|idolmaster
+fategrandorder|Fate|fate grand order|\\bfgo\\b|fate stay night|\\bfate\\b
+clannad|Clannad|clannad
+kanon|Kanon|\\bkanon\\b
+nichijou|Nichijou|nichijou
+k-on|K-On!|k ?on
+haruhi|Haruhi Suzumiya|haruhi
+oregairu|My Teen Romantic Comedy|oregairu|my teen romantic comedy|snafu
+horimiya|Horimiya|horimiya
+fruitsbasket|Fruits Basket|fruits basket
+nana|Nana|\\bnana\\b
+anohana|Anohana|anohana
+tensura|That Time I Got Reincarnated as a Slime|slime|tensura|rimuru
+shield-hero|The Rising of the Shield Hero|shield hero
+dr-stone|Dr. Stone|dr stone
+fireforce|Fire Force|fire force
+blueexorcist|Blue Exorcist|blue exorcist
+dgrayman|D.Gray-man|gray man
+noragami|Noragami|noragami
+durarara|Durarara!!|durarara
+bungostraydogs|Bungo Stray Dogs|bungo|stray dogs
+tokyorevengers|Tokyo Revengers|tokyo revengers
+sakamoto-days|Sakamoto Days|sakamoto
+undead-unluck|Undead Unluck|undead unluck
+oshinoko|Oshi no Ko|oshi no ko
+bocchi-the-rock|Bocchi the Rock!|bocchi
+solo-leveling|Solo Leveling|solo leveling
+towerofgod|Tower of God|tower of god
+noblesse|Noblesse|noblesse
+lookism|Lookism|lookism
+omniscient-readers-viewpoint|Omniscient Reader|omniscient reader`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
  FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors)$/i,
  FDX=/galler|filmograph|disambig|quotes|items?\b|media|series|episodes|stories|articles and|images/i,
  FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|episodes|\bgames\b|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
