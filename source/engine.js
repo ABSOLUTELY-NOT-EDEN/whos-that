@@ -424,7 +424,7 @@ goosebumps|Goosebumps|goosebumps
 wowpedia|Warcraft|warcraft|world of warcraft|\\bwow\\b|hearthstone
 starcraft|StarCraft|starcraft
 apexlegends|Apex Legends|apex
-fortnite|Fortnite|fortnite
+*fortnite|Fortnite|fortnite
 valorant|Valorant|valorant
 genshin-impact|Genshin Impact|genshin
 honkai-star-rail|Honkai: Star Rail|star rail|honkai
@@ -696,7 +696,7 @@ paladins|Paladins|paladins
 smite|Smite|\\bsmite\\b
 marvel-rivals|Marvel Rivals|marvel rivals
 rainbowsix|Rainbow Six Siege|rainbow (six|6)|\\br6\\b|\\bsiege\\b
-brawlstars|Brawl Stars|brawl ?stars
+*brawlstars|Brawl Stars|brawl ?stars
 heroesofthestorm|Heroes of the Storm|heroes of (the )?storm|\\bhots\\b
 mobile-legends|Mobile Legends|mobile legends|\\bmlbb\\b
 zenless-zone-zero|Zenless Zone Zero|zenless|\\bzzz\\b
