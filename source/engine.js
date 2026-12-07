@@ -260,7 +260,7 @@ async function identify(text,p,whole){
  // (Family Guy's Hitler, Space Jam's Michael Jordan). It counts, but scores 0 under its own rank. Niche real people aren't affected.
  // A lone surname or first name is enough for the very famous (100+ Wikipedias): "Hitler", "Lincoln", "Einstein".
  const tok=c=>c.fame>=100&&norm(c.name).split(' ').includes(norm(text)),
-  fc=all.filter(c=>!c.ok&&(c.ns>=.95||tok(c))&&c.fame>=60&&REAL.test(c.desc)).sort((a,b)=>b.fame-a.fame).slice(0,3),
+  fc=all.filter(c=>!c.ok&&(c.ns>=.95||tok(c))&&c.fame>=60).sort((a,b)=>b.fame-a.fame).slice(0,3),
   hum=await Promise.all(fc.map(c=>get(API+'action=wbgetclaims&property=P31&entity='+c.id,5e3,0).then(j=>(j.claims?.P31||[]).some(x=>x.mainsnak.datavalue?.value?.id=='Q5')).catch(()=>false))),
   famed=fc.find((c,i)=>hum[i]); // must really be a person, not a film called "Spider-Man"
  if(famed){const fn=[famed.name,...famed.alias,...tok(famed)?[text]:[]];
