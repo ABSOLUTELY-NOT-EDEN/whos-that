@@ -13,7 +13,7 @@ M=(cls,wk)=>`{?c wdt:P31/wdt:P279* ?t . VALUES ?t {${cls}}} UNION {${W} ?w wdt:P
 AN='dog|puppy|cat|kitten|bear|fox|rabbit|bunny|hare|mouse|mice|rat|duck|goose|bird|parrot|owl|penguin|chicken|rooster|pig|wolf|horse|pony|lion|tiger|leopard|panther|cheetah|monkey|ape|gorilla|chimpanzee|frog|toad|turtle|tortoise|fish|shark|whale|dolphin|octopus|crab|snake|lizard|crocodile|alligator|dinosaur|elephant|giraffe|zebra|hippo|rhino|kangaroo|koala|panda|raccoon|squirrel|hedgehog|badger|otter|beaver|skunk|deer|moose|goat|sheep|cow|bull|camel|bat|insect|bee|ant|spider|butterfly|caterpillar|worm|snail|pok[eé]mon|digimon|animal|creature|beast',
 R=s=>new RegExp('\\b(?:'+s+')(?:e?s)?\\b','i'),
 // Where the character is from inside their story (citizenship, birthplace, or "a German detective"), not where the work was made.
-NAT=(id,t,q,re)=>({id,g:'from',x:1,nat:re,t:`A character from ${t} (within their story)`,
+NAT=(id,t,q,re)=>({id,g:'from',x:1,nat:re,natq:q,t:`A character from ${t} (within their story)`,
  q:`{?c wdt:P27|wdt:P172 wd:${q}} UNION {?c wdt:P19/wdt:P17 wd:${q}} UNION {?c wdt:P19 wd:${q}}`,k:['i',R(re)]}),
 P=[
 {id:'game',g:'m',t:'A video game character',q:M('wd:Q1569167','wd:Q7889'),k:['w',R('video ?game|videogame|game series|visual novel')]},
@@ -32,7 +32,7 @@ P=[
 {id:'student',g:'job',t:'A student',q:'?c wdt:P106 ?o . VALUES ?o {wd:Q15360275 wd:Q48282}',k:['j',R('student|pupil|schoolgirl|schoolboy|school ?kid|high[- ]schooler|freshman|sophomore|undergrad\\w*|apprentice|cadet|trainee|academy|attends|classmate')]},
 {id:'military',g:'job',t:'A soldier or military officer',q:'?c wdt:P106 ?o . VALUES ?o {wd:Q189290 wd:Q4991371 wd:Q47064 wd:Q1250916}',k:['j',R('soldier|military|army|navy|naval|admiral|general\\b|lieutenant|colonel|sergeant|corporal|major\\b|commander|marines?\\b|knight|samurai|warrior|mercenary|trooper|stormtrooper|veteran|officer|squad|captain of the guard|ninja|legion')]},
 {id:'pirate',g:'job',t:'A pirate',q:'?c wdt:P106 wd:Q10729326 .',k:['j',R('pirate|buccaneer|corsair|privateer|freebooter|sea ?rover|viking')]},
-{id:'magic',g:'job',t:'A wizard, witch or magician',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q148401 wd:Q16153191}',k:['j',R('wizard|witch|warlock|sorcer\\w*|mage\\b|magician|magus|enchant\\w*|necromancer|druid|shaman|spellcaster|conjurer|alchemist|magic\\w*|magical girl|mahou|occult|clow card|spell')]},
+{id:'magic',g:'job',t:'A wizard, witch or magician',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q148401 wd:Q16153191}',k:['j',R('wizard|witch|warlock|sorcer\\w*|mage\\b|magician|magus|enchant\\w*|necromancer|druid|shaman|spellcaster|conjurer|alchemist|magic\\w*|magical girl|mahou|occult|clow card|spell|magikoopa|wand|hex|curse caster')]},
 {id:'criminal',g:'job',t:'A criminal, thief, gangster or pirate',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q2159907 wd:Q3562775 wd:Q46961 wd:Q1404030 wd:Q10729326}',
  k:['j',R('criminal|gangster|mobster|mafia|yakuza|triad|cartel|thief|thieves|burglar|outlaw|bandit|pirate|smuggler|assassin|hit ?man|murderer|serial killer|con ?(man|artist)|swindler|drug (lord|dealer)|underworld|supervillain|terroris\\w*|kingpin|crook|robber|heist|fugitive|convict|gang\\b|racketeer|poacher|arsonist|kidnapper|hacker')]},
 {id:'sibling',g:'fam',t:'A character with a sibling',q:'?c wdt:P3373 ?x .',k:['f',R('brother|sister|sibling|twin|half-brother|half-sister')]},
@@ -827,7 +827,11 @@ async function fits(c,p){
  if(c.sf)return true;
  const ev=await evidence(c);
  if(!OLD&&!p.x&&franchise(ev.wr,p))return true;
- if(p.nat)return R(p.nat).test(ev.i.replace(new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' '));
+ if(p.nat){if(R(p.nat).test(ev.i.replace(new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' '));return true;
+  // Nothing in their story says where they're from? Then the work's own country stands in (Peppa Pig: UK, Totoro: Japan),
+  // unless the text names another country for them.
+  if(c.al||R(P.filter(x=>x.nat&&x.nat!=p.nat).map(x=>x.nat).join('|')).test(ev.i))return false;
+  const k=await originOf(c.id).catch(()=>[]);return k.includes(p.natq)}
  if(p.o){const k=c.al?[]:await originOf(c.id).catch(()=>[]);if(k.length)return p.o(k);if(ev.co)return p.o([ORIG[ev.co]||ev.co])}
  if(p.k?.[0]=='g'){if(ev.gender.length)return ev.gender.includes('Q6581072');
   const t=' '+ev.lead.toLowerCase()+' ',f=(t.match(/\b(she|her|hers|herself)\b/g)||[]).length,m=(t.match(/\b(he|him|his|himself)\b/g)||[]).length;
