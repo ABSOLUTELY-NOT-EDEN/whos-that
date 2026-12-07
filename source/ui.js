@@ -42,14 +42,14 @@ const $=s=>document.querySelector(s),
  esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),
  wdl=i=>i.startsWith('FD:')?(([,w,...t])=>`<a href="https://${w}.fandom.com/wiki/${encodeURIComponent(t.join(':').replace(/ /g,'_'))}" target="_blank" rel="noopener">Fandom</a>`)(i.split(':')):i[0]=='A'?`<a href="https://anilist.co/character/${i.slice(2)}" target="_blank" rel="noopener">AniList</a>`:`<a href="https://www.wikidata.org/wiki/${i}" target="_blank" rel="noopener">Wikidata</a>`,
  sum=a=>a.reduce((s,x)=>s+(x?.pts||0),0),
- RK={Rookie:['r1','★'],Skilled:['r2','★★'],Pro:['r3','★★★'],Veteran:['r4','★★★★'],God:['r5','✦']},
- EMO={Rookie:'🟫',Skilled:'🟩',Pro:'🟦',Veteran:'🟪',God:'🌟'},
+ RK={'Too smart':['r0','🧠'],Rookie:['r1','★'],Skilled:['r2','★★'],Pro:['r3','★★★'],Veteran:['r4','★★★★'],God:['r5','✦']},
+ EMO={'Too smart':'🧠',Rookie:'🟫',Skilled:'🟩',Pro:'🟦',Veteran:'🟪',God:'🌟'},
  sq5=a=>a.map(x=>!x||x.skip||x.to?'⬛':EMO[x.tier]||'🟫').join(''),
  badge=a=>{const k=RK[a.tier]||RK.Rookie;return`<div class="rank ${k[0]}"><div class="em">${k[1]}</div><div><b>${a.tier||'Rookie'} answer</b><span>+${a.pts} points</span></div></div>`},
  tag=a=>`<em class="tg ${(RK[a.tier]||RK.Rookie)[0]}">${a.tier||'Rookie'}</em>`,
  chip=(good,t)=>`<span class="${good?'g':'b'}">${t}</span>`,
  langs=r=>Math.round(Math.expm1((1-r.fame)*Math.log1p(120))),
- why=r=>[chip(r.fame>.5,r.fame>.99?'No Wikipedia article anywhere':`Wikipedia in ${langs(r)} language${langs(r)==1?'':'s'}`),
+ why=r=>r.smart?chip(0,`That’s really ${esc(r.smart)}, a real person. Fictional versions of famous real people score 0`):[r.links!=null?chip(r.fame>.5,`Only on fan wikis (${r.links>=1e3?'1000+':r.links} pages mention them)`):chip(r.fame>.5,r.fame>.99?'No Wikipedia article anywhere':`Wikipedia in ${langs(r)} language${langs(r)==1?'':'s'}`),
   r.lead!=null&&chip(!r.lead&&r.role>.5,r.lead?'Main character':r.role>.5?'Side character':'Well-known supporting role'),
   'home' in r&&chip(r.work>.4,r.home?`From ${esc(r.home)}${r.work<.4?' (very famous)':r.work<.7?' (well known)':' (niche)'}`:'Barely documented'),
   r.theme!=null&&!r.famous&&chip(r.theme,r.theme?'Unexpected for this prompt':'Obvious for this prompt'),
@@ -88,7 +88,7 @@ function home(){
  <button class="alt" id="b4">Stats<small>${st.streak?`🔥 ${st.streak}-day streak`:`${st.played} played`}</small></button></div></div>
  <ul class="how"><li><b>5 questions</b> a day, <b>${TIME} seconds</b> each. New questions every day at midnight.</li>
  <li><b>Fictional characters only</b> — from games, anime, films, TV, books or comics. Real people don’t count.</li>
- <li>Answers rank <b>Rookie</b> 10 · <b>Skilled</b> 30 · <b>Pro</b> 50 · <b>Veteran</b> 75 · <b>God</b> 100. Obscure side characters from unexpected places score highest.</li></ul>
+ <li>Answers rank <b>Rookie</b> 10 · <b>Skilled</b> 30 · <b>Pro</b> 50 · <b>Veteran</b> 75 · <b>God</b> 100. Obscure side characters from unexpected places score highest.</li><li>Fictional versions of famous real people (Family Guy’s Hitler, Space Jam’s Michael Jordan) are <b>Too smart</b>: they count, but score 0.</li></ul>
  <div class="foot"><button class="link" id="hw">How to play</button><span id="tour">Now passing: Inner core</span><span class="tg2"><button class="link" id="mo">${ls('whos-that:still')?'Animation: off':'Animation: on'}</button> · <button class="link" id="sn">${ls('whos-that:mute')?'Sound: off':'Sound: on'}</button></span></div>`;
  $('#b1').onclick=()=>intro(()=>daily(TODAY));$('#b2').onclick=()=>intro(unlimited);$('#hw').onclick=()=>intro(home,1);$('#b3').onclick=archive;$('#b4').onclick=statsView;
  $('#mo').onclick=()=>{ls('whos-that:still',ls('whos-that:still')?0:1);home()};$('#sn').onclick=()=>{SFX.toggle();home()}}
@@ -230,7 +230,7 @@ async function show(c,text,known){
  const q=$('#q'),hn=(text.match(/\(([^)]+)\)\s*$/)||[])[1];if(q){q.value=c.name+(hn?` (${hn})`:'');pick={p:p.id,v:norm(q.value),c}} // autocorrect: the box now shows who they meant (keeping the series they named), no "did you mean" list
  $('#res').innerHTML=`<div class="m ${ok&&!used?'yes':'no'}"><div class="nm">${esc(c.name)}</div>
   <div class="ds">${esc(c.desc||'fictional character')} · ${wdl(c.id)}</div>
-  ${used?`<p class="bad">Already used ${G.mode=='u'?'this set':'today'}.</p>`:ok===null?'<p class="bad">Couldn’t finish checking — the character database is busy.</p><button id="again">Check again</button>':ok?'<button id="lock">Lock in <kbd>Enter</kbd></button>':
+  ${used?`<p class="bad">Already used ${G.mode=='u'?'this set':'today'}.</p>`:ok===null?'<p class="bad">Couldn’t finish checking — the character database is busy.</p><button id="again">Check again</button>':ok?(c.smart?`<p class="bad">🧠 Too smart: that’s ${esc(c.smart)}, a real person. It counts, but scores 0.</p>`:'')+'<button id="lock">Lock in <kbd>Enter</kbd></button>':
    `<p class="bad">Doesn’t fit “${esc(p.t)}” as far as Wikidata, Wikipedia, Fandom and AniList can tell.</p>`}
   ${ok===null?'':repLink(c,p,ok)}
   </div>`;

@@ -3,7 +3,11 @@ let OLD=0; // testing switch: 1 = checker without the extra sources and built-in
 // q: SPARQL pattern about ?c   k: [corpus, regex] text evidence   o: origin test   n: name test   y: era test on years
 // corpora: i = who they are, w = what they're from, f = family/lead text, g = gender
 const W='?c wdt:P1441|wdt:P4584|wdt:P1080 ?w .',
-WD=`{${W} ?w wdt:P577|wdt:P571|wdt:P580 ?d .} UNION {?c wdt:P571 ?d .}`,
+// When a character debuted. Era questions check, in order: Wikidata's first appearance / creation date (WD), a
+// "first appeared in ... (1989)" line in their article, then the earliest work they're in (WD2) as a last resort.
+// So Jubilee counts from 1989 (her first comic), not from X-Men's start in 1963.
+WD=`{SELECT (MIN(?a) AS ?d) WHERE{{?c wdt:P4584/wdt:P577 ?a} UNION {?c wdt:P4584/wdt:P571 ?a} UNION {?c wdt:P571 ?a}}}`,
+WD2=`{SELECT (MIN(?b) AS ?d) WHERE{?c wdt:P1441|wdt:P4584|wdt:P1080 ?w . ?w wdt:P577|wdt:P571|wdt:P580 ?b}}`,
 NH=c=>`?c wdt:P31 ?t . ?t wdt:P279* ?k . VALUES ?k {${c}} MINUS{?t wdt:P279* wd:Q15632617}`,
 M=(cls,wk)=>`{?c wdt:P31/wdt:P279* ?t . VALUES ?t {${cls}}} UNION {${W} ?w wdt:P31/wdt:P279* ?v . VALUES ?v {${wk}}}`,
 AN='dog|puppy|cat|kitten|bear|fox|rabbit|bunny|hare|mouse|mice|rat|duck|goose|bird|parrot|owl|penguin|chicken|rooster|pig|wolf|horse|pony|lion|tiger|leopard|panther|cheetah|monkey|ape|gorilla|chimpanzee|frog|toad|turtle|tortoise|fish|shark|whale|dolphin|octopus|crab|snake|lizard|crocodile|alligator|dinosaur|elephant|giraffe|zebra|hippo|rhino|kangaroo|koala|panda|raccoon|squirrel|hedgehog|badger|otter|beaver|skunk|deer|moose|goat|sheep|cow|bull|camel|bat|insect|bee|ant|spider|butterfly|caterpillar|worm|snail|pok[eé]mon|digimon|animal|creature|beast',
@@ -242,6 +246,10 @@ async function identify(text,p,whole){
  // An exact real person beats a loose fictional match ("Taylor Swift" isn't "Tom Swift"): say so, so new players learn the rule.
  const real=all.filter(c=>!c.ok&&c.ns>=.95&&REAL.test(c.desc)).sort((a,b)=>b.rank-a.rank)[0];
  if(real&&(!cs.length||cs[0].ns<.85)||!cs.length){const o=[];o.real=real||all.sort((a,b)=>b.rank-a.rank).find(c=>c.ns>.85);return o}
+ // "Too smart": the name is really a famous real person (60+ Wikipedias), and what matched is a fictional version of them
+ // (Family Guy's Hitler, Space Jam's Michael Jordan). It counts, but scores 0 under its own rank. Niche real people aren't affected.
+ const famed=all.filter(c=>!c.ok&&c.ns>=.95&&c.fame>=60&&REAL.test(c.desc)).sort((a,b)=>b.fame-a.fame)[0];
+ if(famed)for(const c of cs)if(c.ns>=.9&&[c.name,...(c.alias||[])].some(n=>sim(n,famed.name)>=.85||[famed.name,...famed.alias].some(m=>sim(n,m)>=.95)))c.smart=famed.name;
  for(const c of cs.slice(0,3))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
  // No farming duplicate entries of the same character (a film version, a comics version): they share the best-known one's fame.
@@ -670,11 +678,56 @@ mobile-legends|Mobile Legends|mobile legends|\\bmlbb\\b
 zenless-zone-zero|Zenless Zone Zero|zenless|\\bzzz\\b
 wutheringwaves|Wuthering Waves|wuthering
 honkaiimpact3|Honkai Impact 3rd|honkai impact
-warframe|Warframe|warframe`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
+warframe|Warframe|warframe
+acecombat|Ace Combat|ace combat
+alanwake|Alan Wake|alan wake
+angrybirds|Angry Birds|angry birds
+armoredcore|Armored Core|armored core
+aselia|Tales of series|\\btales of\\b
+blazblue|BlazBlue|blazblue
+bloodborne|Bloodborne|bloodborne
+bluearchive|Blue Archive|blue archive
+callofduty|Call of Duty|call of duty|\\bcod\\b
+clashofclans|Clash of Clans|clash of clans
+clashroyale|Clash Royale|clash royale
+control|Control|\\bcontrol\\b
+cookierun|Cookie Run|cookie run
+cultofthelamb|Cult of the Lamb|cult of the lamb
+destiny|Destiny|\\bdestiny\\b
+dragonage|Dragon Age|dragon age
+ensemblestars|Ensemble Stars|ensemble stars|\\benstars\\b
+fable|Fable|\\bfable\\b
+farcry|Far Cry|far ?cry
+gearsofwar|Gears of War|gears of war
+ghosttrick|Ghost Trick|ghost trick
+guiltygear|Guilty Gear|guilty gear
+hitman|Hitman|\\bhitman\\b
+left4dead|Left 4 Dead|left (4|for) dead
+metalslug|Metal Slug|metal slug
+ori|Ori|\\bori and\\b|^ori$
+outlast|Outlast|outlast
+pacman|Pac-Man|pac[- ]?man
+payday|Payday|payday
+plantsvszombies|Plants vs. Zombies|plants vs\\.? zombies|\\bpvz\\b
+projectsekai|Project Sekai|project sekai|\\bpjsk\\b
+psychonauts|Psychonauts|psychonauts
+sekiro|Sekiro|sekiro
+sims|The Sims|\\bsims\\b
+snk|SNK / King of Fighters|king of fighters|\\bkof\\b|fatal fury|samurai shodown
+splintercell|Splinter Cell|splinter cell
+streetsofrage|Streets of Rage|streets of rage
+tombraider|Tomb Raider|tomb raider
+umamusume|Uma Musume|uma musume
+watchdogs|Watch Dogs|watch ?dogs
+yakuza|Yakuza / Like a Dragon|yakuza|like a dragon
+doom|Doom|\\bdoom\\b
+wolfenstein|Wolfenstein|wolfenstein
+princeofpersia|Prince of Persia|prince of persia`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
  FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors|servants?|champions|brawlers|operators|operatives|survivors|killers|resonators|gods|mercenaries|legends)$/i,
  FDX=/galler|filmograph|disambig|quotes|items?\b|media|series|episodes|stories|articles and|images/i,
  FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|^([\w.'&:-]+ ){0,3}episodes$|^([\w.'&:-]+ ){0,3}games$|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
-const FG=new Set('zelda mario sonic pokemon residentevil finalfantasy kingdomhearts elderscrolls fallout halo masseffect gta fireemblem metalgear overwatch leagueoflegends darksouls eldenring minecraft fnaf undertale hollowknight wowpedia starcraft apexlegends fortnite valorant genshin-impact honkai-star-rail megamitensei dragonquest kirby metroid splatoon animalcrossing supersmashbros xenoblade castlevania megaman streetfighter mortalkombat tekken devilmaycry godofwar assassinscreed bioshock borderlands half-life bendy cuphead terraria stardewvalley crashbandicoot spyro banjokazooie slycooper ratchetandclank jakanddaxter danganronpa aceattorney deltarune omori skylanders soulcalibur thelastofus uncharted horizon reddeadredemption ghostoftsushima injustice dishonored prey deadspace silenthill deadbydaylight poppyplaytime helltaker hades bindingofisaac octopathtraveler bravelydefault nier bayonetta pikmin starfox earthbound kidicarus donkeykong wario yoshi fzero layton yokaiwatch inazuma-eleven idolmaster fategrandorder clannad kanon touhou celestegame shovelknight arkham dota2 teamfortress paladins smite marvel-rivals rainbowsix brawlstars heroesofthestorm mobile-legends zenless-zone-zero wutheringwaves honkaiimpact3 warframe witcher'.split(' ')); // wikis whose series started as video games
+const SKIN={fortnite:/^outfits$|\boutfits$/i,angrybirds:/\b(birds|pigs)$/i,clashroyale:/^troop cards$/i,sims:/\bsims$/i,plantsvszombies:/^(plants|zombies)$/i}; // games whose playable skins are characters
+const FG=new Set('acecombat alanwake angrybirds armoredcore aselia blazblue bloodborne bluearchive callofduty clashofclans clashroyale control cookierun cultofthelamb destiny dragonage ensemblestars fable farcry gearsofwar ghosttrick guiltygear hitman left4dead metalslug ori outlast pacman payday plantsvszombies projectsekai psychonauts sekiro sims snk splintercell streetsofrage tombraider umamusume watchdogs yakuza doom wolfenstein princeofpersia zelda mario sonic pokemon residentevil finalfantasy kingdomhearts elderscrolls fallout halo masseffect gta fireemblem metalgear overwatch leagueoflegends darksouls eldenring minecraft fnaf undertale hollowknight wowpedia starcraft apexlegends fortnite valorant genshin-impact honkai-star-rail megamitensei dragonquest kirby metroid splatoon animalcrossing supersmashbros xenoblade castlevania megaman streetfighter mortalkombat tekken devilmaycry godofwar assassinscreed bioshock borderlands half-life bendy cuphead terraria stardewvalley crashbandicoot spyro banjokazooie slycooper ratchetandclank jakanddaxter danganronpa aceattorney deltarune omori skylanders soulcalibur thelastofus uncharted horizon reddeadredemption ghostoftsushima injustice dishonored prey deadspace silenthill deadbydaylight poppyplaytime helltaker hades bindingofisaac octopathtraveler bravelydefault nier bayonetta pikmin starfox earthbound kidicarus donkeykong wario yoshi fzero layton yokaiwatch inazuma-eleven idolmaster fategrandorder clannad kanon touhou celestegame shovelknight arkham dota2 teamfortress paladins smite marvel-rivals rainbowsix brawlstars heroesofthestorm mobile-legends zenless-zone-zero wutheringwaves honkaiimpact3 warframe witcher'.split(' ')); // wikis whose series started as video games
 async function fdFind(text,hint){
  if(norm(text).length<3)return null;
  const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
@@ -685,7 +738,7 @@ async function fdFind(text,hint){
    const q=(await get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max'+(rd?'&redirects=1':'')+'&titles='+encodeURIComponent([...s.map(x=>x.title),...rd?[text]:[]].join('|')),6e3,0)).query,pg=q.pages,
     via=(q.redirects||[]).find(r=>norm(r.from)==norm(text));
    return Object.values(pg).map(g=>{const cats=(g.categories||[]).map(k=>k.title.replace(/^Category:/,''));
-    if(!cats.some(k=>FDC.test(k)&&!FDX.test(k))||cats.some(k=>FDN.test(k))||/characters$|^list of/i.test(g.title))return null;
+    if(!cats.some(k=>(FDC.test(k)||SKIN[w]?.test(k))&&!FDX.test(k))||cats.some(k=>FDN.test(k))||/characters$|^list of/i.test(g.title))return null;
     const clean=via&&g.title==via.to?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
      snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
      work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
@@ -753,9 +806,11 @@ async function fits(c,p){
   const t=' '+ev.lead.toLowerCase()+' ',f=(t.match(/\b(she|her|hers|herself)\b/g)||[]).length,m=(t.match(/\b(he|him|his|himself)\b/g)||[]).length;
   return f>m&&f>1||R('woman|girl|female|princess|queen|heroine|lady|actress|mother|daughter|sister|wife|witch|goddess|empress|duchess').test(c.desc)}
  if(p.y){const ys=(ev.w.match(/\b(1[5-9]\d\d|20[0-2]\d)\b/g)||[]).map(Number),intro=(ev.w.match(/introduced in (\d{4})/i)||[])[1];
-  const early=p.id=='old'||p.id=='pre1900';
-  if(intro&&!OLD)return p.y(+intro)||ys.some(p.y)&&!early;
-  return ys.length>0&&p.y(Math.min(...ys))||ys.some(p.y)&&!early}
+  const deb=(ev.lead.match(/(?:first (?:appear\w*|seen|published|introduced)|introduced|debut\w*|created)[^.;]{0,70}?\b(1[5-9]\d\d|20[0-2]\d)\b/i)||[])[1];
+  if(intro&&!OLD)return p.y(+intro); // judged by when the character first appeared, not by any year in their story
+  if(deb)return p.y(+deb);
+  if(p.q&&!c.al){const v=await sq(`ASK{${p.q.replace(WD,WD2).replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean).catch(()=>null);if(v!=null)return v}
+  return ys.length>0&&p.y(Math.min(...ys))}
  return!!p.k&&p.k[1].test(ev[p.k[0]])}
 
 // ===== Rarity: how unlikely is anyone else to think of this character for this prompt? =====
@@ -770,6 +825,7 @@ const TIERS=[[10,'Rookie'],[30,'Skilled'],[50,'Pro'],[75,'Veteran'],[100,'God']]
  lg=n=>Math.min(1,Math.log1p(n)/Math.log1p(120)),
  LEAD=/\b(protagonist|main character|title character|titular|eponymous|lead character|mascot)\b/i;
 async function rarity(c,p){
+ if(c.smart)return{pts:0,tier:'Too smart',smart:c.smart,fame:1,name:c.name};
  const themed=(p.g=='who'||p.g=='job')&&p.k&&p.k[0]!='g',
   fame=1-lg(c.fame),out={fame,name:c.name};
  try{if(c.al)throw 0; // not on Wikidata (AniList / Fandom finds): nothing to look up there
@@ -783,10 +839,11 @@ async function rarity(c,p){
    lead=titled||LEAD.test(c.desc),spread=Math.min(1,(works.length-1)/10),doc=Math.min(1,st/80);
   Object.assign(out,{role:1-Math.max(lead?1:0,(spread+doc)/2),lead,works:works.length,home:home?.n,work:home?1-lg(home.sl):1,homeLangs:home?.sl||0});
   if(themed)out.theme=home&&p.k[1].test(home.t)?0:1;
- }catch{out.role=out.work=c.al?.8:.5} // not on Wikidata at all: a deep cut
+ }catch{out.role=out.work=c.al?.8:.5; // not on Wikidata at all: a deep cut, unless their fan wiki says otherwise
+  if(c.fd){const l=await fdLinks(c.fd).catch(()=>null);if(l!=null){const f=Math.log1p(l)/Math.log1p(1000);out.links=l;out.fame=out.role=out.work=1-.7*f*f}}}
  // Obscurity counts most. Weights: fame, role, work, theme.
  const w=out.theme==null?[.65,.2,.15,0]:[.55,.2,.1,.15];
- out.R=w[0]*fame+w[1]*out.role+w[2]*out.work+w[3]*(out.theme||0);
+ out.R=w[0]*out.fame+w[1]*out.role+w[2]*out.work+w[3]*(out.theme||0);
  out.raw=10+90*out.R; // 10..100, then snapped to the nearest rank
  const t=TIERS.reduce((b,x)=>Math.abs(x[0]-out.raw)<Math.abs(b[0]-out.raw)?x:b);
  out.pts=t[0];out.tier=t[1];
@@ -798,6 +855,13 @@ async function rarity(c,p){
   const cap=out.pop>=1.6?TIERS[0]:out.pop>=.9?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
  return out}
 // Average monthly readers of the character's English Wikipedia article over the last year (0 if none). Cached per character.
+// Fan-wiki-only finds: how many of the wiki's articles link to them (up to 1000), as a stand-in for how well known they
+// are there. ~10 links = God-tier deep cut, ~300 (Peely) = Pro, 1000+ (a main character) = Skilled.
+const FL={};
+async function fdLinks(fd){if(fd in FL)return FL[fd];const i=fd.indexOf(':'),w=fd.slice(0,i),t=fd.slice(i+1).replace(/_/g,' ');let n=0,k='';
+ for(let r=0;r<2;r++){const j=await get(`https://${w}.fandom.com/api.php?format=json&origin=*&action=query&list=backlinks&bllimit=500&blnamespace=0&blfilterredir=nonredirects&bltitle=${encodeURIComponent(t)}${k?'&blcontinue='+encodeURIComponent(k):''}`,6e3,0);
+  n+=j.query.backlinks.length;k=j.continue?.blcontinue;if(!k)break}
+ return FL[fd]=n}
 const PV={};
 // A-listers whose readers are split across several articles ("Flash" readers mostly land on the mantle's page, not Barry Allen's).
 const ALIST=new Set(['Q2258938']);

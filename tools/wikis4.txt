@@ -1,0 +1,59 @@
+fallguys|Fall Guys|fall guys|Big Yeetus
+clashroyale|Clash Royale|clash royale|Mega Knight
+clashofclans|Clash of Clans|clash of clans|Barbarian King
+angrybirds|Angry Birds|angry birds|Red
+plantsvszombies|Plants vs. Zombies|plants vs\.? zombies|\bpvz\b|Crazy Dave
+cookierun|Cookie Run|cookie run|GingerBrave
+yakuza|Yakuza / Like a Dragon|yakuza|like a dragon|Kazuma Kiryu
+tombraider|Tomb Raider|tomb raider|Lara Croft
+rayman|Rayman|rayman|Globox
+starfox|Star Fox|star ?fox|Slippy Toad
+bloodborne|Bloodborne|bloodborne|Lady Maria of the Astral Clocktower
+sekiro|Sekiro|sekiro|Isshin Ashina
+snk|SNK / King of Fighters|king of fighters|\bkof\b|fatal fury|samurai shodown|Terry Bogard
+guiltygear|Guilty Gear|guilty gear|Sol Badguy
+blazblue|BlazBlue|blazblue|Ragna the Bloodedge
+aselia|Tales series|\btales of\b|Yuri Lowell
+ghosttrick|Ghost Trick|ghost trick|Sissel
+destiny|Destiny|\bdestiny\b|Cayde-6
+left4dead|Left 4 Dead|left (4|for) dead|Zoey
+payday|Payday|payday|Dallas
+dragonage|Dragon Age|dragon age|Morrigan
+fable|Fable|\bfable\b|Theresa
+callofduty|Call of Duty|call of duty|\bcod\b|Soap MacTavish
+gearsofwar|Gears of War|gears of war|Marcus Fenix
+doom|Doom|\bdoom\b|Doomguy
+wolfenstein|Wolfenstein|wolfenstein|B.J. Blazkowicz
+metalslug|Metal Slug|metal slug|Marco Rossi
+acecombat|Ace Combat|ace combat|Mobius 1
+armoredcore|Armored Core|armored core|Handler Walter
+hellouneighbor|Hello Neighbor|hello neighbou?r|The Neighbor
+cultofthelamb|Cult of the Lamb|cult of the lamb|Narinder
+ori|Ori|\bori and\b|Ku
+azurlane|Azur Lane|azur lane|Enterprise
+bluearchive|Blue Archive|blue archive|Shiroko Sunaookami
+umamusume|Uma Musume|uma musume|Special Week
+projectsekai|Project Sekai|project sekai|\bpjsk\b|Ichika Hoshino
+ensemblestars|Ensemble Stars|ensemble stars|\benstars\b|Eichi Tenshouin
+ty|Ty the Tasmanian Tiger|\bty the\b|tasmanian tiger|Ty
+psychonauts|Psychonauts|psychonauts|Razputin Aquato
+spyro|Spyro|spyro|Hunter
+pacman|Pac-Man|pac[- ]?man|Inky
+streetsofrage|Streets of Rage|streets of rage|Axel Stone
+persona|Persona|\bpersona\b|Joker
+kingdomcome|Kingdom Come|kingdom come|Henry of Skalitz
+reddead|Red Dead|red dead|Dutch van der Linde
+watchdogs|Watch Dogs|watch ?dogs|Aiden Pearce
+farcry|Far Cry|far ?cry|Vaas Montenegro
+hitman|Hitman|\bhitman\b|Diana Burnwood
+dishonored|Dishonored|dishonored|Corvo Attano
+outlast|Outlast|outlast|Miles Upshur
+alanwake|Alan Wake|alan wake|Alice Wake
+control|Control|\bcontrol\b|Jesse Faden
+splintercell|Splinter Cell|splinter cell|Sam Fisher
+princeofpersia|Prince of Persia|prince of persia|Farah
+sims|The Sims|\bsims\b|Bella Goth
+stardewvalleywiki|Stardew|stardew|Abigail
+undertale|Undertale|undertale|Sans
+fireemblem|Fire Emblem|fire emblem|Byleth
+kirby|Kirby|kirby|Magolor
