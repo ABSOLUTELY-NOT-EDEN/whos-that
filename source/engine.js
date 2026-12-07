@@ -133,7 +133,7 @@ P.push(
  {id:'sports',g:'genre',t:'A character from a sports story',k:['w',R('sports|baseball|basketball|football|soccer|volleyball|boxing|racing|tennis|wrestling|sports anime|sports manga|sports film|hockey|golf|swimming|skating')]},
  {id:'musical',g:'genre',t:'A character from a musical or opera',k:['w',R('musical|broadway|opera|operetta|west end|musical film|rock opera|stage musical')]},
  {id:'haschild',g:'fam',t:'A character with a child who is also a character',q:'?c wdt:P40 ?x .',k:['f',R('his son|her son|his daughter|her daughter|their son|their daughter|father of|mother of|his children|her children')]},
- {id:'adopted',g:'fam',t:'An adopted or foster child',k:['f',R('adopted|adoptive|foster|adopts|was raised by|taken in by')]},
+ {id:'adopted',g:'fam',t:'An adopted or foster child',k:['b',R('adopted|adoptive|foster|adopts|was raised by|raised as (their|his|her) own|taken in by|found and raised')]},
  FROM('Q145','the UK','british|english|england|scottish|scotland|welsh|wales|london|londoner|northern irish|cockney|yorkshire|liverpool|manchester'),
  FROM('Q38','Italy','italian|italy|rome|roman|venetian|venice|sicilian|sicily|milan|naples|neapolitan|florence|florentine'),
  FROM('Q17','Japan','japanese|japan|tokyo|osaka|kyoto|hokkaido|okinawa|edo'),
@@ -877,6 +877,9 @@ async function rarity(c,p){
  // 0.9+ = Skilled at most (Two-Face, Jason Todd, Robin, Thor). Being from a big franchise alone isn't enough.
  try{const v=await views(c);out.views=v;out.pop=Math.max(Math.min(c.fame||0,150)/60+v/4e4,ALIST.has(c.id)?1.6:0);
   const cap=out.pop>=1.6?TIERS[0]:out.pop>=.9?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
+ // The lead of a very widely known work is a household name even when readers go to the work's article, not theirs
+ // (Garfield, Simba, Moana): Skilled at most.
+ if(out.lead&&out.homeLangs>=60&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.star=1}
  if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
  return out}
 // Average monthly readers of the character's English Wikipedia article over the last year (0 if none). Cached per character.

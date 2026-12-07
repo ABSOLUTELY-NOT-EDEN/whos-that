@@ -64,6 +64,7 @@ const $=s=>document.querySelector(s),
   r.lead!=null&&chip(!r.lead&&r.role>.5,r.lead?'Main character':r.role>.5?'Side character':'Well-known supporting role'),
   'home' in r&&chip(r.work>.4,r.home?`From ${esc(r.home)}${r.work<.4?' (very famous)':r.work<.7?' (well known)':' (niche)'}`:'Barely documented'),
   r.theme!=null&&!r.famous&&chip(r.theme,r.theme?'Unexpected for this prompt':'Obvious for this prompt'),
+  r.star&&!r.famous&&chip(0,`Star of ${r.home?esc(r.home):'a very famous work'}`),
   r.amb&&chip(0,`${r.amb}+ characters share that name: add their series in brackets to score higher`),
   r.famous&&chip(0,`Household name (${r.views>=1e3?Math.round(r.views/1e3)+'k':r.views} readers a month)`)].filter(Boolean).join(''),
  link=()=>/^https?:/.test(location.href)?'\n'+location.href.split(/[?#]/)[0]:'';
