@@ -202,7 +202,7 @@ function ask_(){
  <div id="st" class="st"></div><div id="res"></div>
  <div class="row"><button class="ghost" id="skip">Skip</button></div>`;
  const q=$('#q');q.focus();
- q.oninput=()=>{clearTimeout(typeT);const v=q.value.trim();if(v.length>2)typeT=setTimeout(()=>look(v,p).catch(()=>0),350)}; // start looking while they type
+ q.oninput=()=>{clearTimeout(typeT);const v=q.value.trim();if(v.length>3&&(v.match(/\(/g)||[]).length==(v.match(/\)/g)||[]).length&&!/[\s(\-–—,:]$/.test(v))typeT=setTimeout(()=>look(v,p).catch(()=>0),650)}; // start looking once they pause on a whole name (not mid-bracket), to spare the databases
  $('#f').onsubmit=e=>{e.preventDefault();q.value.trim()&&guess(q.value.trim())};
  $('#skip').onclick=()=>finish({skip:1,pts:0});
  clock(G.mode=='d'&&G.S.t!=null?G.S.t:TIME)}
