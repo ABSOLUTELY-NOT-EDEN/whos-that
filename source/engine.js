@@ -248,8 +248,13 @@ async function identify(text,p,whole){
  if(real&&(!cs.length||cs[0].ns<.85)||!cs.length){const o=[];o.real=real||all.sort((a,b)=>b.rank-a.rank).find(c=>c.ns>.85);return o}
  // "Too smart": the name is really a famous real person (60+ Wikipedias), and what matched is a fictional version of them
  // (Family Guy's Hitler, Space Jam's Michael Jordan). It counts, but scores 0 under its own rank. Niche real people aren't affected.
- const famed=all.filter(c=>!c.ok&&c.ns>=.95&&c.fame>=60&&REAL.test(c.desc)).sort((a,b)=>b.fame-a.fame)[0];
- if(famed)for(const c of cs)if(c.ns>=.9&&[c.name,...(c.alias||[])].some(n=>sim(n,famed.name)>=.85||[famed.name,...famed.alias].some(m=>sim(n,m)>=.95)))c.smart=famed.name;
+ // A lone surname or first name is enough for the very famous (100+ Wikipedias): "Hitler", "Lincoln", "Einstein".
+ const tok=c=>c.fame>=100&&norm(c.name).split(' ').includes(norm(text)),
+  famed=all.filter(c=>!c.ok&&(c.ns>=.95||tok(c))&&c.fame>=60&&REAL.test(c.desc)).sort((a,b)=>b.fame-a.fame)[0];
+ if(famed){const fn=[famed.name,...famed.alias,...tok(famed)?[text]:[]];
+  // The fictional one must be named like them in full, or described as them ("Adolf Hitler as depicted in Family Guy"),
+  // so Animal Farm's Napoleon (a pig) and Lincoln Loud stay ordinary characters.
+  for(const c of cs)if(c.ns>=.9&&(norm(c.desc).includes(norm(famed.name))||[c.name,...(c.alias||[])].some(n=>sim(n,famed.name)>=.85||!tok(famed)&&fn.some(m=>sim(n,m)>=.95))))c.smart=famed.name}
  for(const c of cs.slice(0,3))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
  // No farming duplicate entries of the same character (a film version, a comics version): they share the best-known one's fame.
