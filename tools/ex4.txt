@@ -1,0 +1,28 @@
+LI>Isabel~Q18845142~100;Indigo~Q6024751~75;Ifemelu~Q142276711~100;Ingrid Gasili~Q135962418~100
+LV>Valentina~Q7910842~75;Valerie Perez~Q4007839~75;Varus~Q100255096~75;Vulcan~Q7943462~100
+LY>Yin~Q18577707~100;Yuumi~Q100255113~75;Yugo Ogami~Q122487617~100;Yoshiyuki Mutsunokami~Q47543285~100
+LZ>Zeimeet~Q63472508~100;Zachary Zatara~Q4023609~75;Zbygniew Prlwytzkofsky~Q1865455~75;Zed~Q44801092~100
+vowelend>Chyler Silva~Q12813135~100;Taneatua~Q106816049~100;Fist of Justice~Q5455333~100;Honebami Tōshirō~Q48613643~100
+double>Nightfall~Q7033791~75;Witness~Q8028382~100;Egg Fu~Q5347806~75
+vampire>Nimrod~Q7037761~100;Quentin Travers~Q15217428~75;Shinma~Q7497658~75
+fairy>Jasper Bombix~Q3641982~75
+number>Brainiac 4~Q4955898~75;Black Zero~Q3544061~75;Shelter Nr. 7 Girl~Q63443410~100;E-100 Alpha~Q3717061~75
+toy>Yukinosuke~Q50870779~75;Abla Fahita~Q15584574~75;Leonardo Angel Silverys~Q50870776~75;Dottie McStuffins~Q142273676~75
+immortal>Man of Miracles~Q6746400~100
+police>Ray Carling~Q7297298~75;Luke French~Q6701981~100;Mr. Plod~Q6929103~100;Bob~Q2907557~75
+reporter>Floyd Robertson~Q5462524~100
+dino>Malm Tatsuno~Q6171461~75;Seth~Q6126303~75;Rex Owen~Q6107308~75;Dr. Reese Drake~Q6103392~75
+servant>Owen Red Hanrahan~Q7114605~100
+assassin>Wesley Gibson~Q123180126~75;Jubal Early~Q47498273~100;Nikolai Orelov~Q3876923~75
+inventor>Otto Titzling~Q7109852~100
+archer>Techno Destructo~Q16887654~100;Charles Gurney Seymour~Q5078492~100
+boss>Ethan Carter~Q139658990~75
+lawyer>Judge Griffin~Q6302529~100;Ben Matlock~Q55605195~100;Chopper~Q5104850~75;Maxine Shaw~Q142273284~100
+farmer>Mongo~Q16227877~100
+mystery>John Stillman~Q6259214~75;John Blackwood Ryan~Q5437610~75;Inspector Lewis~Q6038439~100
+western>Mongo~Q16227877~100;Cochise~Q3681950~75
+adopted>Rongomai~Q106816103~100;Boyboy~Q107036335~100
+fromQ159>Yuri Killian~Q12743960~75;Yuri Gadyukin~Q124681275~100;Evgeny Rebic~Q112892482~75;Liliya Romanova~Q117201234~75
+cn>Heatblast~Q3798498~75;Wilfrid~Q106811267~100
+nick>Max Thunderman~Q18326783~75;Jazz Fenton~Q21193742~100;Man Ray~Q63912818~75
+wb>Cosmo G. Spacely~Q108394065~100

@@ -282,7 +282,7 @@ function review(g){view('arch');
  <div class="row"><button class="ghost" id="bk">← Back to results</button><button class="ghost" id="hm">Home</button></div>`;
  $('#hm').onclick=home;$('#bk').onclick=()=>{G=g;view('game');end()};
  const show=(k,r,done)=>{const e=$('#rv'+k);if(!e)return;const by=t=>r.filter(x=>x.tier==t);
-  e.innerHTML=TORDER.filter(t=>done||by(t).length).map(t=>`<div class="rvt"><em class="tg ${RK[t][0]}">${t}</em> ${by(t).length?by(t).map(x=>`<span title="${esc(x.desc||'')}">${esc(x.name)}</span>`).join(', '):`<span class="ds">${t=='Rookie'?'None. Even the most obvious answers score higher on this one':'No examples yet'}</span>`}</div>`).join('')+(done?'':'<span class="spin"></span>')||'<span class="spin"></span>'};
+  e.innerHTML=TORDER.filter(t=>done||by(t).length).map(t=>`<div class="rvt"><em class="tg ${RK[t][0]}">${t}</em> ${by(t).length?by(t).map(x=>`<span title="${esc(x.desc||'')}">${esc(x.name)}</span>`).join(', '):`<span class="ds">${t=='Rookie'?'None. Even the most obvious answers score higher on this one':t=='God'?'Any truly obscure character who fits lands here':'No examples yet'}</span>`}</div>`).join('')+(done?'':'<span class="spin"></span>')||'<span class="spin"></span>'};
  (async()=>{for(let k=0;k<g.Q.length;k++){try{const r=await examples(g.Q[k],r=>show(k,[...r].sort((a,b)=>b.pts-a.pts),0));
    r.length?show(k,r,1):($('#rv'+k).textContent='No examples found for this one.')}catch{const e=$('#rv'+k);e&&(e.textContent='Couldn’t load examples right now — try again later.')}}})()}
 
