@@ -316,7 +316,8 @@ async function gather(c){
  return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
   w:cl(`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`,
   f:cl(`${c.desc}; ${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
-  b:`${c.desc}; ${T(vw)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")lead:lead+' '+ad,gender,co:A?.co}}
+  b:`${c.desc}; ${T(vw)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")
+  lead:lead+' '+ad,gender,co:A?.co}}
 
 async function fandom(v){
  const[w,...t]=v.split(':'),pg=encodeURIComponent(t.join(':')),u=`https://${w}.fandom.com/api.php?format=json&origin=*&redirects=1&`;if(!w||!t.length)return{t:'',c:[]};

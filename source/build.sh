@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds dist/index.html (minified) from src/
-set -e
+set -eo pipefail
 cd "$(dirname "$0")"
 mkdir -p dist
 # Hidden gems: each daily question's secret answer is drawn from its Veteran examples (God if none).
