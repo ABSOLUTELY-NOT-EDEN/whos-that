@@ -54,7 +54,8 @@ const $=s=>document.querySelector(s),
  sum=a=>a.reduce((s,x)=>s+(x?.pts||0),0),
  RK={'Too smart':['r0','🧠'],Rookie:['r1','★'],Skilled:['r2','★★'],Pro:['r3','★★★'],Veteran:['r4','★★★★'],God:['r5','✦']},
  EMO={'Too smart':'🧠',Rookie:'🟫',Skilled:'🟩',Pro:'🟦',Veteran:'🟪',God:'🌟'},
- sq5=a=>a.map(x=>!x||x.skip||x.to?'⬛':EMO[x.tier]||'🟫').join(''),
+ sq5=a=>a.map(x=>!x||x.skip||x.to?'⬛':x.gem?'💎':EMO[x.tier]||'🟫').join(''),
+ gemOf=(d,pid)=>{const L=GEMS[pid];return L?.length?L[rng('whos-that:gem:'+d+':'+pid)()*L.length|0]:null}, // each daily question's hidden answer
  badge=a=>{const k=RK[a.tier]||RK.Rookie;return`<div class="rank ${k[0]}"><div class="em">${k[1]}</div><div><b>${a.tier||'Rookie'} answer</b><span>+${a.pts} points</span></div></div>`},
  tag=a=>`<em class="tg ${(RK[a.tier]||RK.Rookie)[0]}">${a.tier||'Rookie'}</em>`,
  chip=(good,t)=>`<span class="${good?'g':'b'}">${t}</span>`,
@@ -63,6 +64,7 @@ const $=s=>document.querySelector(s),
   r.lead!=null&&chip(!r.lead&&r.role>.5,r.lead?'Main character':r.role>.5?'Side character':'Well-known supporting role'),
   'home' in r&&chip(r.work>.4,r.home?`From ${esc(r.home)}${r.work<.4?' (very famous)':r.work<.7?' (well known)':' (niche)'}`:'Barely documented'),
   r.theme!=null&&!r.famous&&chip(r.theme,r.theme?'Unexpected for this prompt':'Obvious for this prompt'),
+  r.amb&&chip(0,`${r.amb}+ characters share that name: add their series in brackets to score higher`),
   r.famous&&chip(0,`Household name (${r.views>=1e3?Math.round(r.views/1e3)+'k':r.views} readers a month)`)].filter(Boolean).join(''),
  link=()=>/^https?:/.test(location.href)?'\n'+location.href.split(/[?#]/)[0]:'';
 let G=null,tick=null,left=TIME,paused=0,attract=null,alts=[],typeT=null;
@@ -99,7 +101,7 @@ function home(){
  <button class="alt" id="b4">Stats<small>${st.streak?`🔥 ${st.streak}-day streak`:`${st.played} played`}</small></button></div></div>
  <ul class="how"><li><b>5 questions</b> a day, <b>${TIME} seconds</b> each. New questions every day at midnight.</li>
  <li><b>Fictional characters only</b> — from games, anime, films, TV, books or comics. Real people don’t count.</li>
- <li>Answers rank <b>Rookie</b> 10 · <b>Skilled</b> 30 · <b>Pro</b> 50 · <b>Veteran</b> 75 · <b>God</b> 100. Obscure side characters from unexpected places score highest.</li><li>Fictional versions of famous real people (Family Guy’s Hitler, Space Jam’s Michael Jordan) are <b>Too smart</b>: they count, but score 0.</li></ul>
+ <li>Answers rank <b>Rookie</b> 10 · <b>Skilled</b> 30 · <b>Pro</b> 50 · <b>Veteran</b> 75 · <b>God</b> 100. Obscure side characters from unexpected places score highest.</li><li>Fictional versions of famous real people (Family Guy’s Hitler, Space Jam’s Michael Jordan) are <b>Too smart</b>: they count, but score 0.</li><li>Every daily question hides a <b>💎 gem</b>: one secret answer worth +25. It’s revealed in the answer review.</li></ul>
  <div class="foot"><button class="link" id="hw">How to play</button><span id="tour">Now passing: Inner core</span><span class="tg2"><button class="link" id="mo">${ls('whos-that:still')?'Animation: off':'Animation: on'}</button> · <button class="link" id="sn">${ls('whos-that:mute')?'Sound: off':'Sound: on'}</button></span></div>`;
  $('#b1').onclick=()=>intro(()=>daily(TODAY));$('#b2').onclick=openUnlimited;$('#hw').onclick=()=>intro(home,1);$('#b3').onclick=archive;$('#b4').onclick=statsView;
  $('#mo').onclick=()=>{ls('whos-that:still',ls('whos-that:still')?0:1);home()};$('#sn').onclick=()=>{SFX.toggle();home()}}
@@ -283,13 +285,14 @@ addEventListener('keydown',e=>{const q=$('#q');if(q&&!q.disabled&&document.activ
 
 // Lock in, skip or time out.
 function finish(ans){
+ if(G.mode=='d'&&ans.id){const gm=gemOf(G.d,prompt_().id);if(gm&&gm[0]==ans.id){ans.gem=1;ans.pts+=25}} // found the hidden gem: +25
  clearInterval(tick);const li=lvAt(alt());G.S.a[G.S.i]=ans;delete G.S.t;save();hud(ans.pts);const ni=lvAt(alt());
  if(ans.pts){SFX.tier(ans.tier);setTimeout(()=>SFX.climb(ans.pts),ans.tier=='God'?1300:450)}else SFX.miss();
  if(ni>li){levelUp(ni);setTimeout(SFX.level,ans.tier=='God'?2300:1100)}
  if(G.mode=='d'&&ans.id)pushPick(G.d,prompt_().id,ans.id);
  $('#q').disabled=$('#go').disabled=true;$('#skip').remove();$('#st').textContent='';
  const last=G.S.i+1>=G.Q.length;
- $('#res').innerHTML=`<div class="m ${ans.pts?'yes':'no'}">${ans.pts?`${ans.late?'<div class="ds">⏰ Time ran out, but your answer counts</div>':''}<div class="nm">✓ ${esc(ans.name)}</div>${badge(ans)}<div class="why">${ans.why||''}</div>`:
+ $('#res').innerHTML=`<div class="m ${ans.pts||ans.tier?'yes':'no'}">${ans.pts||ans.tier?`${ans.gem?'<div class="gem">💎 Hidden gem! You found today’s secret answer: +25</div>':''}${ans.late?'<div class="ds">⏰ Time ran out, but your answer counts</div>':''}<div class="nm">✓ ${esc(ans.name)}</div>${badge(ans)}<div class="why">${ans.why||''}</div>`:
   `<div class="nm">${ans.to?'⏰ Time’s up!':'Skipped'}</div><div class="ds">0 points</div>`}
   ${ans.id?`<button class="link rp" data-q="${ans.id}" data-n="${esc(ans.name)}" data-ok="1">Shouldn\u2019t have counted? Report it</button>`:''}
   <div class="ds">${ni>li?`↑ Up to <b>${esc(LV[ni][1])}</b>`:ni<li?`↓ Down to ${esc(LV[ni][1])}`:`Still in ${esc(LV[ni][1])}`}</div>
@@ -302,7 +305,7 @@ function review(g){view('arch');
  $('#card').innerHTML=`<div class="k">${g.mode=='u'?`Unlimited · Set ${g.n+1}`:`#${num(g.d)}`} · Answer review</div><h2>The rarest answers for each question</h2>
  <p class="ds">Real examples, scored the same way as your picks. The deeper the cut, the higher it ranks.</p>
  ${g.Q.map((p,k)=>{const a=g.S.a[k]||{};return`<div class="rvq"><div class="k">Question ${k+1}</div><b>${esc(p.t)}</b>
-  <div class="ds">You: ${a.name?`${esc(a.name)} ${tag(a)}`:a.to?'time ran out':'skipped'}</div><div class="rvl" id="rv${k}"><span class="spin"></span>Finding answers…</div></div>`}).join('')}
+  <div class="ds">You: ${a.name?`${esc(a.name)} ${tag(a)}`:a.to?'time ran out':'skipped'}</div>${g.mode=='d'&&gemOf(g.d,p.id)?`<div class="ds">💎 Hidden gem: <b>${esc(gemOf(g.d,p.id)[1])}</b>${a.gem?' (you found it!)':''}</div>`:''}<div class="rvl" id="rv${k}"><span class="spin"></span>Finding answers…</div></div>`}).join('')}
  <div class="row"><button class="ghost" id="bk">← Back to results</button><button class="ghost" id="hm">Home</button></div>`;
  $('#hm').onclick=home;$('#bk').onclick=()=>{G=g;view('game');end()};
  const show=(k,r,done)=>{const e=$('#rv'+k);if(!e)return;const by=t=>r.filter(x=>x.tier==t);

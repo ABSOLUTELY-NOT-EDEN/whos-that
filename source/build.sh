@@ -3,7 +3,9 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p dist
-{ printf 'const SCHED="%s";\n' "$(node src/schedule.js)"; cat src/engine.js src/net.js src/sky.js src/sfx.js src/ui.js; } > /tmp/wt.js
+# Hidden gems: each daily question's secret answer is drawn from its Veteran examples (God if none).
+GEMS=$(node -e "global.self={};require('./src/ex.js');const E=self.WT_EX,o={},easy=new Set(Object.values(E).flat().filter(x=>x.p<=30).map(x=>x.n));for(const k in E){let l=E[k].filter(x=>x.t=='Veteran'&&/^Q/.test(x.i)&&!easy.has(x.n));if(!l.length)l=E[k].filter(x=>x.t=='God'&&/^Q/.test(x.i)&&!easy.has(x.n));if(l.length)o[k]=l.map(x=>[x.i,x.n])}console.log(JSON.stringify(o))")
+{ printf 'const SCHED="%s";\n' "$(node src/schedule.js)"; printf 'const GEMS=%s;\n' "$GEMS"; cat src/engine.js src/net.js src/sky.js src/sfx.js src/ui.js; } > /tmp/wt.js
 terser src/db.js -c -m --ecma 2020 -o dist/db.js
 terser /tmp/wt.js -c passes=2,ecma=2020 -m toplevel --ecma 2020 --name-cache tools/namecache.json -o /tmp/wt.min.js
 python3 - <<'PY'

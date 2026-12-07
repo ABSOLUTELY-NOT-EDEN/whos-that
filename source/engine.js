@@ -276,6 +276,9 @@ async function identify(text,p,whole){
  const DW=c=>new Set(norm(c.desc||'').split(' ').filter(w=>w.length>3&&!/^(fictional|character|characters|from|with|that|series|film|films|novel|comic|comics|book|video|game|games|anime|manga|television|universe|franchise|appearing|created|main|protagonist|antagonist|version)$/.test(w))),
   same=(a,b)=>{const x=DW(a);return[...DW(b)].some(w=>x.has(w))};
  const fm=cs.map(c=>Math.max(c.fame||0,...cs.filter(o=>o!==c&&norm(o.name)==norm(c.name)&&same(o,c)).map(o=>o.fame||0)));cs.forEach((c,i)=>c.fame=fm[i]);
+ // A bare name that many characters share ("James", "Rebecca"), with no series given, scores Skilled at most:
+ // otherwise typing one common name everywhere and letting autocorrect find a rare fit would be a winning trick.
+ if(!hint){const n=cs.filter(c=>c.ns>=.95&&c.ok!==false).length;if(n>=4&&!/\s/.test(text.trim()))cs.forEach(c=>c.amb=n)}
  if(cs[0])cs[0].rp=rarity(cs[0],p); // start scoring the likely pick now, so lock-in is instant
  return cs}
 
@@ -872,6 +875,7 @@ async function rarity(c,p){
  // 0.9+ = Skilled at most (Two-Face, Jason Todd, Robin, Thor). Being from a big franchise alone isn't enough.
  try{const v=await views(c);out.views=v;out.pop=Math.max(Math.min(c.fame||0,150)/60+v/4e4,ALIST.has(c.id)?1.6:0);
   const cap=out.pop>=1.6?TIERS[0]:out.pop>=.9?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
+ if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
  return out}
 // Average monthly readers of the character's English Wikipedia article over the last year (0 if none). Cached per character.
 // Fan-wiki-only finds: how many of the wiki's articles link to them (up to 1000), as a stand-in for how well known they
