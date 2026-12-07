@@ -20,9 +20,20 @@ function daySet(d){const n=num(d)-1,s=SCHED.slice(n*10,n*10+10);
 // Unlimited: endless sets of 5, built like a daily set. 100 different sets, then they repeat.
 // Each player gets their own random order (a private seed kept on their device), so sets differ between players.
 const SALT=()=>ls('whos-that:salt')||(ls('whos-that:salt',Math.random().toString(36).slice(2,10)),ls('whos-that:salt'));
-function uSet(n){const r=rng('whos-that:u:'+SALT()+':'+(n%100)),gs=[...new Set(P.map(p=>p.g))];
- for(let i=gs.length-1;i>0;i--){const j=r()*(i+1)|0;[gs[i],gs[j]]=[gs[j],gs[i]]}
- return gs.slice(0,5).map(x=>{const o=P.filter(p=>p.g==x);return o[(r()*o.length+Math.floor(n/100))%o.length|0]})}
+// Unlimited: each player gets their own shuffled deck of every question. Sets are dealt from it five at a time (no two
+// from the same category where possible), so no question comes back until the whole deck has been played. The next
+// deck is reshuffled, with the questions played most recently moved to its back.
+const DECKS={};
+function deal(c){if(DECKS[c])return DECKS[c];
+ const r=rng('whos-that:deck:'+SALT()+':'+c),d=[...P];
+ for(let i=d.length-1;i>0;i--){const j=r()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+ const per=Math.floor(P.length/5),sets=[];
+ if(c>0){const rec={};deal(c-1).forEach((s,j)=>{if(j>=per/2)s.forEach(p=>rec[p.id]=j)});d.sort((a,b)=>(rec[a.id]??-1)-(rec[b.id]??-1))} // recently played questions go to the back
+ while(sets.length<per){const s=[],gs=new Set();
+  for(let i=0;i<d.length&&s.length<5;i++)if(!gs.has(d[i].g)){gs.add(d[i].g);s.push(...d.splice(i--,1))}
+  while(s.length<5&&d.length)s.push(d.shift());sets.push(s)}
+ return DECKS[c]=sets}
+function uSet(n){const per=Math.floor(P.length/5);return deal(Math.floor(n/per))[n%per]}
 const randPrompt=prev=>{let p;do p=P[Math.random()*P.length|0];while(prev&&p.g==prev.g);return p},
  byId=id=>P.find(p=>p.id==id);
 
@@ -138,8 +149,9 @@ function archive(){
 function daily(d){if(d>TODAY)return;const key='whos-that:'+d,S=ls(key)||{i:0,a:[]};
  S.q=S.q||daySet(d).map(p=>p.id); // remember the questions, so a game in progress never changes under you
  G={mode:'d',d,key,S,Q:S.q.map(byId).map((p,i)=>p||daySet(d)[i])};begin()}
-function unlimited(){const o=ls('whos-that:u'),n=o&&o.S.i<5?o.n:ls('whos-that:un')||0,S=o&&o.n==n&&o.S.i<5?o.S:{i:0,a:[]};
- G={mode:'u',n,Q:uSet(n),S,best:ls('whos-that:best')||0};begin()}
+function unlimited(){const o=ls('whos-that:u'),n=o&&o.S.i<5?o.n:ls('whos-that:un')||0,S=o&&o.n==n&&o.S.i<5&&(o.S.q||!o.S.i)?o.S:{i:0,a:[]};
+ S.q=S.q||uSet(n).map(p=>p.id); // remember the set, so one in progress never changes under you
+ G={mode:'u',n,Q:S.q.map(byId).map((p,i)=>p||uSet(n)[i]),S,best:ls('whos-that:best')||0};begin()}
 const prompt_=()=>G.Q[G.S.i];
 
 // ===== A question =====
@@ -181,14 +193,20 @@ async function timeUp(){
  if(!text||text.length<2)return miss();
  if(q)q.disabled=$('#go').disabled=$('#skip').disabled=true;$('#st').innerHTML='<span class="spin"></span>Time’s up — checking your answer…';
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
- try{const cs=await lim(look(text,p),9e3);let c=cs?.[0];
-  if(!c||c.ns<.85)return miss();const b=await lim(best(cs,p),12e3);if(!b?.ok)return miss();c=b.c;
+ try{let c=picked(text,p);
+  if(c){if(!await lim(fits(c,p).catch(()=>null),9e3))return miss()}
+  else{const cs=await lim(look(text,p),9e3);c=cs?.[0];
+  if(!c||c.ns<.85)return miss();const b=await lim(best(cs,p),12e3);if(!b?.ok)return miss();c=b.c}
   const r=await lim(c.rp||(c.rp=rarity(c,p)),9e3);if(!r)return miss();
   finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:why(r),late:1})}catch{miss()}}
 
 function busy(on,m=''){paused=on;$('#go').disabled=$('#q').disabled=!!on;$('#st').innerHTML=on?`<span class="spin"></span>${esc(m)}`:esc(m);on||$('#q').focus()}
 
+// The last autocorrected pick, so re-checking the box (Enter again, "Check again", time running out) stays on the same character.
+let pick=null;
+const picked=(text,p)=>pick&&pick.p==p.id&&pick.v==norm(text)?pick.c:null;
 async function guess(text){
+ const pc=picked(text,prompt_());if(pc)return show(pc,text);
  $('#res').innerHTML='';busy(1,'Searching…');let cs;
  try{cs=await look(text,prompt_())}catch{return busy(0,'Couldn’t reach the character database (it may be busy) — wait a moment and press Guess again.')}
  if(!$('#q'))return;
@@ -199,7 +217,7 @@ async function guess(text){
 // the question at once and pick the first that fits and isn't used yet, so autocorrect lands on the one that counts.
 async function best(cs,p){
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
-  near=cs.filter(c=>c.ns>=cs[0].ns-.03).slice(0,4).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first
+  H=Math.min(cs[0].hf||0,.5),near=cs.filter(c=>c.ns>=cs[0].ns-.03&&(c.hf||0)>=H).slice(0,4).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first; a namesake from another series never replaces it
  if(near.length<2&&!used(cs[0]))return{c:cs[0]};
  const ok=await Promise.all(near.map(c=>lim(fits(c,p).catch(()=>null),9e3)));
  const i=near.findIndex((c,k)=>ok[k]&&!used(c));return i>=0?{c:near[i],ok:true}:{c:cs[0],ok:ok[0]===false?false:undefined}}
@@ -209,7 +227,7 @@ async function show(c,text,known){
  if(!$('#q'))return;busy(0);
  if(ok&&!c.rp)c.rp=rarity(c,p); // score it now, so lock-in is instant
  const used=G.S.a.some(a=>a?.id==c.id);
- const q=$('#q');if(q)q.value=c.name; // autocorrect: the box now shows who they meant, no "did you mean" list
+ const q=$('#q'),hn=(text.match(/\(([^)]+)\)\s*$/)||[])[1];if(q){q.value=c.name+(hn?` (${hn})`:'');pick={p:p.id,v:norm(q.value),c}} // autocorrect: the box now shows who they meant (keeping the series they named), no "did you mean" list
  $('#res').innerHTML=`<div class="m ${ok&&!used?'yes':'no'}"><div class="nm">${esc(c.name)}</div>
   <div class="ds">${esc(c.desc||'fictional character')} · ${wdl(c.id)}</div>
   ${used?`<p class="bad">Already used ${G.mode=='u'?'this set':'today'}.</p>`:ok===null?'<p class="bad">Couldn’t finish checking — the character database is busy.</p><button id="again">Check again</button>':ok?'<button id="lock">Lock in <kbd>Enter</kbd></button>':

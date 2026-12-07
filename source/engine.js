@@ -89,6 +89,61 @@ P.push(
  {id:'title',g:'name',t:'A character with a title in their name (Captain, Doctor, King…)',n:s=>/^(captain|capt\.?|doctor|dr\.?|king|queen|lord|lady|mr\.?|mrs\.?|miss|ms\.?|professor|prof\.?|sir|dame|prince|princess|general|agent|uncle|aunt|auntie|master|saint|st\.?|sergeant|sgt\.?|major|colonel|admiral|commander|count|countess|baron|duke|emperor|chief|officer|detective|nurse|madame|madam|mister|grandpa|grandma|old|little|big|baby|father|mother|sister|brother)\b/i.test(s.trim())},
  {id:'short',g:'name',t:'A character whose name is four letters or fewer',n:s=>s.replace(/[^\p{L}]/gu,'').length<=4}
 );
+// ===== Batch 3 (Dec 2026): more variety, so unlimited mode repeats far less. Still APPEND ONLY. =====
+const LET=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+P.push(
+ ...'IOUVYZQ'.split('').map(L=>({id:'L'+L,g:'name',t:`A character whose name starts with “${L}”`,n:s=>s.trim().toUpperCase().startsWith(L)})),
+ {id:'vowelend',g:'name',t:'A character whose name ends in a vowel',n:s=>/[aeiou]$/.test(LET(s))},
+ {id:'double',g:'name',t:'A character with a double letter in their name (like Buzz)',n:s=>/([a-z])\1/.test(LET(s))},
+ {id:'colour',g:'name',t:'A character with a colour in their name',n:s=>/\b(red|blue|green|black|white|pink|purple|orange|yellow|gold|golden|silver|grey|gray|brown|scarlet|crimson|violet|indigo|amber|ruby|jade|ivory|rose|azure|cyan|magenta|teal|beige|maroon|navy)\b/i.test(s)},
+ {id:'number',g:'name',t:'A character with a number in their name',n:s=>/\d|\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|hundred|thousand|million)\b/i.test(s)},
+ {id:'bookend',g:'name',t:'A character whose name starts and ends with the same letter (like Anna)',n:s=>{const l=LET(s);return l.length>2&&l[0]==l[l.length-1]}},
+ {id:'hyphen',g:'name',t:'A character with a hyphen or apostrophe in their name',n:s=>/\p{L}[-'’]\p{L}/u.test(s)},
+ {id:'ghost',g:'who',t:'A ghost, spirit or undead character',k:['j',R('ghost|spirit|phantom|specter|spectre|poltergeist|undead|zombie|skeleton|mummy|lich|revenant|wraith|banshee')]},
+ {id:'vampire',g:'who',t:'A vampire or werewolf',k:['j',R('vampire|werewolf|lycanthrope|dhampir|vampiric|werewolves')]},
+ {id:'deity',g:'who',t:'A god, goddess or demon',k:['j',R('deity|god|goddess|demigod|demon|devil|archangel|archdemon|divine being|primordial being')]},
+ {id:'bird',g:'who',t:'A bird',k:['i',R('bird|parrot|owl|penguin|duck|chicken|eagle|crow|raven|pigeon|hawk|falcon|swan|goose|rooster|hen|phoenix|chick|flamingo|toucan|ostrich|woodpecker|canary|seagull|peacock|vulture|hummingbird|macaw|cockatoo|blue jay|robin redbreast')]},
+ {id:'fairy',g:'who',t:'A fairy, elf or dwarf',k:['i',R('fairy|faerie|elf|elves|elven|dwarf|dwarves|pixie|sprite|gnome|hobbit|halfling|leprechaun|brownie')]},
+ {id:'shapeshift',g:'who',t:'A shapeshifter',k:['j',R('shapeshifter|shape-shifter|shapeshifting|shape-shifting|shapeshifts|changeling|skinwalker|metamorph|transforms into|can transform|takes the form of|disguises (himself|herself) as')]},
+ {id:'toy',g:'who',t:'A toy, doll or puppet',k:['i',R('toy|doll|puppet|marionette|teddy bear|action figure|plush|stuffed animal|ventriloquist dummy')]},
+ {id:'bug',g:'who',t:'An insect or spider',k:['i',R('insect|bee|bumblebee|ant|spider|butterfly|caterpillar|beetle|ladybug|ladybird|grasshopper|cricket|moth|wasp|arachnid|centipede|cockroach|mantis|dragonfly|firefly|flea')]},
+ {id:'dino',g:'who',t:'A dinosaur',k:['i',R('dinosaur|tyrannosaurus|t\\. rex|velociraptor|raptor|triceratops|pterodactyl|pteranodon|stegosaurus|brachiosaurus|apatosaurus|spinosaurus|ankylosaurus|diplodocus')]},
+ {id:'horse',g:'who',t:'A horse or unicorn',k:['i',R('horse|pony|stallion|mare|unicorn|pegasus|steed|foal|colt|filly|donkey|mule|zebra')]},
+ {id:'immortal',g:'who',t:'An immortal character',k:['j',R('immortal|immortality|ageless|eternal life|cannot die|can\'t die|unaging|eternally young|lived for (thousands|centuries|millennia)')]},
+ {id:'police',g:'job',t:'A police officer or sheriff',k:['j',R('police|policeman|policewoman|police officer|cop|sheriff|deputy|constable|detective inspector|police chief|marshal|state trooper|lawman')]},
+ {id:'reporter',g:'job',t:'A reporter or journalist',k:['j',R('reporter|journalist|news anchor|newspaper|newscaster|photojournalist|columnist|editor-in-chief|tabloid|news reporter')]},
+ {id:'assassin',g:'job',t:'An assassin, mercenary or bounty hunter',k:['j',R('assassin|mercenary|bounty hunter|hitman|hit man|contract killer|hired gun|hitwoman|sellsword')]},
+ {id:'servant',g:'job',t:'A butler, maid or servant',k:['j',R('butler|maid|servant|valet|housekeeper|footman|majordomo|nanny|governess|manservant|chambermaid|handmaiden')]},
+ {id:'pilot',g:'job',t:'A pilot or astronaut',k:['j',R('pilot|astronaut|cosmonaut|aviator|airman|aviatrix|starfighter pilot|test pilot|mecha pilot|fighter pilot')]},
+ {id:'inventor',g:'job',t:'An inventor or engineer',k:['j',R('inventor|engineer|mechanic|tinkerer|technician|gadgeteer|roboticist|invents|invented')]},
+ {id:'leader',g:'job',t:'A president, mayor or politician',k:['j',R('president|mayor|politician|senator|prime minister|governor|chancellor|minister|congressman|congresswoman|councillor|councilman|chief of state|statesman|dictator')]},
+ {id:'archer',g:'job',t:'A hunter or archer',k:['j',R('hunter|archer|bowman|marksman|markswoman|sniper|huntsman|huntress|crossbow|bow and arrow')]},
+ {id:'lawyer',g:'job',t:'A lawyer or judge',k:['j',R('lawyer|attorney|judge|prosecutor|barrister|solicitor|defense attorney|defence attorney|district attorney|magistrate')]},
+ {id:'boss',g:'job',t:'A business owner, boss or tycoon',k:['j',R('ceo|businessman|businesswoman|tycoon|entrepreneur|billionaire|shopkeeper|merchant|industrialist|executive|business owner|store owner|shop owner|company president|magnate|mogul|landlord')]},
+ {id:'artist',g:'job',t:'A writer or artist',k:['j',R('writer|author|novelist|poet|painter|artist|cartoonist|illustrator|playwright|screenwriter|manga artist|mangaka|sculptor|animator|comic artist')]},
+ {id:'farmer',g:'job',t:'A farmer or cowboy',k:['j',R('farmer|rancher|cowboy|cowgirl|shepherd|shepherdess|farmhand|ranch hand|gardener|beekeeper|farm girl|farm boy')]},
+ {id:'western',g:'genre',t:'A character from a western',k:['w',R('western|cowboy|wild west|old west|frontier|gunslinger|spaghetti western')]},
+ {id:'romance',g:'genre',t:'A character from a romance',k:['w',R('romance|romantic|love story|rom-com|romantic comedy|shōjo|shoujo|dating sim|otome|love triangle')]},
+ {id:'mystery',g:'genre',t:'A character from a mystery or crime story',k:['w',R('mystery|detective fiction|whodunit|crime fiction|murder mystery|crime drama|crime novel|police procedural|detective story')]},
+ {id:'war',g:'genre',t:'A character from a war story',k:['w',R('war film|war novel|war story|war drama|war game|world war|wartime|vietnam war|military fiction|military science fiction')]},
+ {id:'sports',g:'genre',t:'A character from a sports story',k:['w',R('sports|baseball|basketball|football|soccer|volleyball|boxing|racing|tennis|wrestling|sports anime|sports manga|sports film|hockey|golf|swimming|skating')]},
+ {id:'musical',g:'genre',t:'A character from a musical or opera',k:['w',R('musical|broadway|opera|operetta|west end|musical film|rock opera|stage musical')]},
+ {id:'haschild',g:'fam',t:'A character with a child who is also a character',q:'?c wdt:P40 ?x .',k:['f',R('his son|her son|his daughter|her daughter|their son|their daughter|father of|mother of|his children|her children')]},
+ {id:'adopted',g:'fam',t:'An adopted or foster child',k:['f',R('adopted|adoptive|foster|adopts|was raised by|taken in by')]},
+ FROM('Q145','the UK','british|english|england|scottish|scotland|welsh|wales|london|londoner|northern irish|cockney|yorkshire|liverpool|manchester'),
+ FROM('Q38','Italy','italian|italy|rome|roman|venetian|venice|sicilian|sicily|milan|naples|neapolitan|florence|florentine'),
+ FROM('Q17','Japan','japanese|japan|tokyo|osaka|kyoto|hokkaido|okinawa|edo'),
+ FROM('Q159','Russia','russian|russia|soviet|moscow|siberian|siberia|saint petersburg'),
+ FROM('Q29','Spain','spanish|spain|madrid|barcelona|castilian|andalusian|catalan|seville'),
+ {id:'pre1900',g:'era',t:'A character created before 1900',q:`${WD} FILTER(YEAR(?d)<1900)`,y:y=>y<1900},
+ DEC(1960,1970,'A character from something released in the 1960s'),DEC(1970,1980,'A character from something released in the 1970s'),
+ {id:'starwars',g:'brand',t:'A Star Wars character',k:['w',R('star wars|the mandalorian|jedi|sith|clone wars|andor|obi-wan kenobi \\(tv|lucasfilm')]},
+ {id:'squareenix',g:'brand',t:'A Square Enix character',k:['w',R('square enix|squaresoft|square soft|final fantasy|kingdom hearts|dragon quest|nier|chrono trigger|chrono cross|octopath|bravely default|deus ex|life is strange|tomb raider')]},
+ {id:'nick',g:'brand',t:'A Nickelodeon character',k:['w',R('nickelodeon|nicktoons|spongebob|rugrats|avatar: the last airbender|the legend of korra|fairly oddparents|danny phantom|jimmy neutron|hey arnold|rocko|invader zim|the loud house|icarly|ren (and|&) stimpy')]},
+ {id:'cn',g:'brand',t:'A Cartoon Network character',k:['w',R('cartoon network|adult swim|powerpuff|dexter\'s laboratory|ed, edd|courage the cowardly|adventure time|regular show|steven universe|amazing world of gumball|ben 10|samurai jack|johnny bravo|we bare bears|craig of the creek|codename: kids next door|teen titans go')]},
+ {id:'wb',g:'brand',t:'A Looney Tunes or Warner Bros. character',k:['w',R('looney tunes|merrie melodies|warner bros|warner brothers|tiny toon|animaniacs|hanna-barbera|scooby-doo|tom and jerry|the flintstones|the jetsons|yogi bear')]},
+ {id:'dreamworks',g:'brand',t:'A DreamWorks character',k:['w',R('dreamworks|shrek|kung fu panda|how to train your dragon|madagascar|trolls|the boss baby|megamind|the bad guys|puss in boots')]}
+);
 
 // ===== Wikidata / Wikipedia / Fandom =====
 const API='https://www.wikidata.org/w/api.php?format=json&origin=*&',SQ='https://query.wikidata.org/sparql?format=json&query=',
@@ -149,6 +204,7 @@ function titles(c){const t=[...(c.works||[]),...(c.w||[])],d=c.desc||'',m=d.matc
  return t.map(norm).filter(Boolean)}
 // Did they name the right work? 1 = a whole title matches ("Ted" is the film Ted); .5 = only words in it ("Ted" is in "Bill & Ted").
 function hintFit(c,h){const hn=norm(h||'');if(!hn)return 0;const ts=titles(c);
+ if([c.name,...(c.alias||[])].some(x=>norm(x||'')==hn))return 1; // "Flash (Barry Allen)": the bracket is their other name
  if(ts.some(x=>x==hn||ed(x,hn)>=.8||x.replace(/ /g,'')==hn.replace(/ /g,'')))return 1;
  const d=' '+[...ts,norm(c.desc||'')].join(' ')+' ',hw=hn.split(' ').filter(x=>x.length>1);
  return hw.length&&hw.every(x=>d.includes(' '+x+' ')||x.length>4&&d.split(' ').some(y=>ed(x,y)>.8))?.5:0}
@@ -156,6 +212,7 @@ function hintFit(c,h){const hn=norm(h||'');if(!hn)return 0;const ts=titles(c);
 const worksOf=ids=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator="|") AS ?ls) WHERE{VALUES ?c {${ids.map(i=>'wd:'+i).join(' ')}}
  ?c wdt:P1441|wdt:P4584|wdt:P8345|wdt:P1080|wdt:P179|wdt:P361 ?w . ?w rdfs:label ?l FILTER(LANG(?l)="en")}GROUP BY ?c`,6e3)
  .then(j=>Object.fromEntries(j.results.bindings.map(b=>[id(b.c.value),b.ls.value.split('|')]))).catch(()=>({})):{};
+const PREF={'red hood':'Q1087546'};
 async function identify(text,p,whole){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
  // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
@@ -177,7 +234,9 @@ async function identify(text,p,whole){
  // Wikidata has no good match? Ask AniList, which has many anime and manga characters Wikidata lacks.
  if(!cs.length||cs[0].ns<.85||hint&&(cs[0].hf<1||cs[0].ns<.95)){ // also when they named a series and the name is only close
   const ap=alFind(text,hint),f=await fdFind(text,hint).catch(()=>null),a=f&&f.ns>=.95&&(!hint||f.hf>0)?null:await ap; // a sure fan-wiki find needn't wait for AniList
-  for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||x.ns>cs[0].ns||x.hf>(cs[0].hf||0))cs.unshift(x)}}
+  for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||x.ns>cs[0].ns&&(!hint||x.hf>0||cs[0].ns<.85)||x.hf>(cs[0].hf||0))cs.unshift(x)}} // a find from the wrong series doesn't jump a good match
+ // Shared code names: the character most people mean ("Red Hood" is Jason Todd, though the Joker once used it).
+ const pf=!hint&&PREF[norm(text)],pi=pf&&cs.findIndex(c=>c.id==pf);if(pi>0)cs.unshift(...cs.splice(pi,1));
  // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
  if(hint&&!cs.some(c=>c.hf)&&!(cs[0]?.ns>=.85))return identify(full,p,1);
  // An exact real person beats a loose fictional match ("Taylor Swift" isn't "Tom Swift"): say so, so new players learn the rule.
@@ -690,8 +749,9 @@ async function fits(c,p){
   const t=' '+ev.lead.toLowerCase()+' ',f=(t.match(/\b(she|her|hers|herself)\b/g)||[]).length,m=(t.match(/\b(he|him|his|himself)\b/g)||[]).length;
   return f>m&&f>1||R('woman|girl|female|princess|queen|heroine|lady|actress|mother|daughter|sister|wife|witch|goddess|empress|duchess').test(c.desc)}
  if(p.y){const ys=(ev.w.match(/\b(1[5-9]\d\d|20[0-2]\d)\b/g)||[]).map(Number),intro=(ev.w.match(/introduced in (\d{4})/i)||[])[1];
-  if(intro&&!OLD)return p.y(+intro)||ys.some(p.y)&&p.id!='old';
-  return ys.length>0&&p.y(Math.min(...ys))||ys.some(p.y)&&p.id!='old'}
+  const early=p.id=='old'||p.id=='pre1900';
+  if(intro&&!OLD)return p.y(+intro)||ys.some(p.y)&&!early;
+  return ys.length>0&&p.y(Math.min(...ys))||ys.some(p.y)&&!early}
  return!!p.k&&p.k[1].test(ev[p.k[0]])}
 
 // ===== Rarity: how unlikely is anyone else to think of this character for this prompt? =====
@@ -728,9 +788,10 @@ async function rarity(c,p){
  out.pts=t[0];out.tier=t[1];
  // Household names: surface-level answers are always easy, whatever the prompt. "Darth Vader" for a villain is Rookie,
  // even though Star Wars isn't "about" villains. Measured by how widely and how often people read about the character:
- // pop = languages/60 + monthly English Wikipedia readers/40,000. 0.85+ = Rookie, 0.5+ = Skilled at most.
+ // pop = languages/60 + monthly English Wikipedia readers/40,000. 1.6+ = Rookie (Batman, Spider-Man, Darth Vader, Joker, Hal Jordan),
+ // 0.9+ = Skilled at most (Two-Face, Jason Todd, Robin, Thor). Being from a big franchise alone isn't enough.
  try{const v=await views(c);out.views=v;out.pop=Math.min(c.fame||0,150)/60+v/4e4;
-  const cap=out.pop>=.85?TIERS[0]:out.pop>=.5?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
+  const cap=out.pop>=1.6?TIERS[0]:out.pop>=.9?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
  return out}
 // Average monthly readers of the character's English Wikipedia article over the last year (0 if none). Cached per character.
 const PV={};
