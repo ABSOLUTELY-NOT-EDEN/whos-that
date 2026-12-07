@@ -244,7 +244,7 @@ async function identify(text,p,whole){
  // They named a series and nothing found so far is from it? English Wikipedia often has "Name (Series)" articles
  // (Napoleon (Animal Farm)) whose Wikidata item the searches above missed.
  if(hint&&!cs.some(c=>c.hf>0)){const w=await get('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=3&prop=pageprops&ppprop=wikibase_item&format=json&origin=*&gsrsearch='+encodeURIComponent(text+' '+hint),6e3,0).catch(()=>null),
-   hits=Object.values(w?.query?.pages||{}).filter(g=>g.pageprops?.wikibase_item&&sim(text,g.title.replace(/\s*\([^)]*\)$/,''))>=.85);
+   hits=Object.values(w?.query?.pages||{}).filter(g=>g.pageprops?.wikibase_item&&!/^(cultural depictions|depictions|list|lists|characters|timeline) (of|in)\b/i.test(g.title)&&sim(text,g.title.replace(/\s*\([^)]*\)$/,''))>=.85);
   if(hits.length){const x=await ents(hits.map(g=>g.pageprops.wikibase_item),'labels|descriptions|aliases|sitelinks').catch(()=>({}));
    for(const g of hits.reverse()){const i=g.pageprops.wikibase_item,e=x[i];if(!e)continue;
     const c={id:i,name:e.labels?.en?.value||text,desc:e.descriptions?.en?.value||'',alias:(e.aliases?.en||[]).map(a=>a.value),wp:g.title,fame:fameOf(e),ok:true,n:0};
@@ -264,9 +264,11 @@ async function identify(text,p,whole){
   hum=await Promise.all(fc.map(c=>get(API+'action=wbgetclaims&property=P31&entity='+c.id,5e3,0).then(j=>(j.claims?.P31||[]).some(x=>x.mainsnak.datavalue?.value?.id=='Q5')).catch(()=>false))),
   famed=fc.find((c,i)=>hum[i]); // must really be a person, not a film called "Spider-Man"
  if(famed){const fn=[famed.name,...famed.alias,...tok(famed)?[text]:[]];
-  // The fictional one must be named like them in full, or described as them ("Adolf Hitler as depicted in Family Guy"),
-  // so Animal Farm's Napoleon (a pig) and Lincoln Loud stay ordinary characters.
-  for(const c of cs)if(c.ns>=.9&&(norm(c.desc).includes(norm(famed.name))||[c.name,...(c.alias||[])].some(n=>sim(n,famed.name)>=.85||!tok(famed)&&fn.some(m=>sim(n,m)>=.95))))c.smart=famed.name}
+  // The fictional one must be marked on Wikidata as a fictional version of that person ("fictional analog of"),
+  // or described as them ("Adolf Hitler as depicted in Family Guy"). Animal Farm's Napoleon (a pig) and Lincoln Loud aren't.
+  const top=cs.filter(c=>c.ns>=.9&&!c.al).slice(0,3),an=await Promise.all(top.map(c=>get(API+'action=wbgetclaims&property=P1074&entity='+c.id,5e3,0)
+   .then(j=>(j.claims?.P1074||[]).some(x=>x.mainsnak.datavalue?.value?.id==famed.id)).catch(()=>false)));
+  top.forEach((c,i)=>{if(an[i]||new RegExp(`\\b${norm(famed.name)}\\b.{0,12}\\b(as depicted|as portrayed|in the|version)|(fictional|fictionali[sz]ed|cartoon|parody) (version|depiction|portrayal) of ${norm(famed.name)}`).test(norm(c.desc)))c.smart=famed.name})}
  for(const c of cs.slice(0,3))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
  // No farming duplicate entries of the same character (a film version, a comics version): they share the best-known one's fame.
