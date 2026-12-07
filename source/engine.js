@@ -244,7 +244,11 @@ async function identify(text,p,whole){
  if(real&&(!cs.length||cs[0].ns<.85)||!cs.length){const o=[];o.real=real||all.sort((a,b)=>b.rank-a.rank).find(c=>c.ns>.85);return o}
  for(const c of cs.slice(0,3))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
- for(const c of cs)c.fame=Math.max(...cs.filter(o=>norm(o.name)==norm(c.name)).map(o=>o.fame)); // no farming duplicate entries
+ // No farming duplicate entries of the same character (a film version, a comics version): they share the best-known one's fame.
+ // Only when they look like the same character (their descriptions name the same work), not namesakes from elsewhere.
+ const DW=c=>new Set(norm(c.desc||'').split(' ').filter(w=>w.length>3&&!/^(fictional|character|characters|from|with|that|series|film|films|novel|comic|comics|book|video|game|games|anime|manga|television|universe|franchise|appearing|created|main|protagonist|antagonist|version)$/.test(w))),
+  same=(a,b)=>{const x=DW(a);return[...DW(b)].some(w=>x.has(w))};
+ const fm=cs.map(c=>Math.max(c.fame||0,...cs.filter(o=>o!==c&&norm(o.name)==norm(c.name)&&same(o,c)).map(o=>o.fame||0)));cs.forEach((c,i)=>c.fame=fm[i]);
  if(cs[0])cs[0].rp=rarity(cs[0],p); // start scoring the likely pick now, so lock-in is instant
  return cs}
 
