@@ -827,7 +827,7 @@ async function fits(c,p){
  if(c.sf)return true;
  const ev=await evidence(c);
  if(!OLD&&!p.x&&franchise(ev.wr,p))return true;
- if(p.nat){if(R(p.nat).test(ev.i.replace(new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' '));return true;
+ if(p.nat){if(R(p.nat).test(ev.i.replace(new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' ')))return true;
   // Nothing in their story says where they're from? Then the work's own country stands in (Peppa Pig: UK, Totoro: Japan),
   // unless the text names another country for them.
   if(c.al||R(P.filter(x=>x.nat&&x.nat!=p.nat).map(x=>x.nat).join('|')).test(ev.i))return false;
