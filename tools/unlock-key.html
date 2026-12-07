@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's that? unlock key maker</title>
+<style>body{font:16px system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;background:#101624;color:#eef}
+input,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #fff3;background:#0006;color:#fff}button{background:#ffc21a;color:#221;border:0;font-weight:700}
+code{display:block;word-break:break-all;background:#0006;padding:12px;border-radius:10px;margin-top:12px}</style></head>
+<body><h1>Unlock key maker</h1>
+<p>Type the unlock code you'll give buyers (letters, numbers and dashes). Paste the key it makes into <b>config.js → pay.key</b>.</p>
+<form id="f"><input id="c" placeholder="e.g. WHO-ABCD1234" autocapitalize="characters"> <button>Make key</button></form>
+<code id="o">key appears here</code>
+<script>
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const t=document.getElementById('c').value.trim().toUpperCase();
+ const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ document.getElementById('o').textContent=h}
+</script></body></html>
