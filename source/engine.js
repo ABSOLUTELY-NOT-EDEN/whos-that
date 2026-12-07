@@ -234,7 +234,7 @@ async function identify(text,p,whole){
  // Wikidata has no good match? Ask AniList, which has many anime and manga characters Wikidata lacks.
  if(!cs.length||cs[0].ns<.85||hint&&(cs[0].hf<1||cs[0].ns<.95)){ // also when they named a series and the name is only close
   const ap=alFind(text,hint),f=await fdFind(text,hint).catch(()=>null),a=f&&f.ns>=.95&&(!hint||f.hf>0)?null:await ap; // a sure fan-wiki find needn't wait for AniList
-  for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||!(cs[0].ns>=.95&&cs[0].hf>=.5)&&(x.ns>cs[0].ns&&(!hint||x.hf>0||cs[0].ns<.85)||x.hf>(cs[0].hf||0)))cs.unshift(x)}} // a find from the wrong series, or one that only repeats a solid Wikidata match, doesn't jump it // a find from the wrong series doesn't jump a good match
+  for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||!(cs[0].ns>=.95&&cs[0].hf>=.5)&&(hint||!(cs[0].ns>=.9&&cs[0].fame>=5))&&(x.ns>cs[0].ns&&(!hint||x.hf>0||cs[0].ns<.85)||x.hf>(cs[0].hf||0)))cs.unshift(x)}} // a find from the wrong series, or one that only repeats a solid Wikidata match, doesn't jump it // a find from the wrong series doesn't jump a good match
  // Shared code names: the character most people mean ("Red Hood" is Jason Todd, though the Joker once used it).
  const pf=!hint&&PREF[norm(text)],pi=pf&&cs.findIndex(c=>c.id==pf);if(pi>0)cs.unshift(...cs.splice(pi,1));
  // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
