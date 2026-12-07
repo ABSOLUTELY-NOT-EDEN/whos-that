@@ -141,12 +141,12 @@ P.push(
  FROM('Q29','Spain','spanish|spain|madrid|barcelona|castilian|andalusian|catalan|seville'),
  {id:'pre1900',g:'era',t:'A character created before 1900',q:`${WD} FILTER(YEAR(?d)<1900)`,y:y=>y<1900},
  DEC(1960,1970,'A character from something released in the 1960s'),DEC(1970,1980,'A character from something released in the 1970s'),
- {id:'starwars',g:'brand',t:'A Star Wars character',k:['w',R('star wars|the mandalorian|jedi|sith|clone wars|andor|obi-wan kenobi \\(tv|lucasfilm')]},
- {id:'squareenix',g:'brand',t:'A Square Enix character',k:['w',R('square enix|squaresoft|square soft|final fantasy|kingdom hearts|dragon quest|nier|chrono trigger|chrono cross|octopath|bravely default|deus ex|life is strange|tomb raider')]},
- {id:'nick',g:'brand',t:'A Nickelodeon character',k:['w',R('nickelodeon|nicktoons|spongebob|rugrats|avatar: the last airbender|the legend of korra|fairly oddparents|danny phantom|jimmy neutron|hey arnold|rocko|invader zim|the loud house|icarly|ren (and|&) stimpy')]},
- {id:'cn',g:'brand',t:'A Cartoon Network character',k:['w',R('cartoon network|adult swim|powerpuff|dexter\'s laboratory|ed, edd|courage the cowardly|adventure time|regular show|steven universe|amazing world of gumball|ben 10|samurai jack|johnny bravo|we bare bears|craig of the creek|codename: kids next door|teen titans go')]},
- {id:'wb',g:'brand',t:'A Looney Tunes or Warner Bros. character',k:['w',R('looney tunes|merrie melodies|warner bros|warner brothers|tiny toon|animaniacs|hanna-barbera|scooby-doo|tom and jerry|the flintstones|the jetsons|yogi bear')]},
- {id:'dreamworks',g:'brand',t:'A DreamWorks character',k:['w',R('dreamworks|shrek|kung fu panda|how to train your dragon|madagascar|trolls|the boss baby|megamind|the bad guys|puss in boots')]}
+ {id:'starwars',g:'brand',t:'A Star Wars character',k:['b',R('star wars|the mandalorian|jedi|sith|clone wars|andor|obi-wan kenobi \\(tv|lucasfilm')]},
+ {id:'squareenix',g:'brand',t:'A Square Enix character',k:['b',R('square enix|squaresoft|square soft|final fantasy|kingdom hearts|dragon quest|nier|chrono trigger|chrono cross|octopath|bravely default|deus ex|life is strange|tomb raider')]},
+ {id:'nick',g:'brand',t:'A Nickelodeon character',k:['b',R('nickelodeon|nicktoons|spongebob|rugrats|avatar: the last airbender|the legend of korra|fairly oddparents|danny phantom|jimmy neutron|hey arnold|rocko|invader zim|the loud house|icarly|ren (and|&) stimpy')]},
+ {id:'cn',g:'brand',t:'A Cartoon Network character',k:['b',R('cartoon network|adult swim|powerpuff|dexter\'s laboratory|ed, edd|courage the cowardly|adventure time|regular show|steven universe|amazing world of gumball|ben 10|samurai jack|johnny bravo|we bare bears|craig of the creek|codename: kids next door|teen titans go')]},
+ {id:'wb',g:'brand',t:'A Looney Tunes or Warner Bros. character',k:['b',R('looney tunes|merrie melodies|warner bros|warner brothers|tiny toon|animaniacs|hanna-barbera|scooby-doo|tom and jerry|the flintstones|the jetsons|yogi bear')]},
+ {id:'dreamworks',g:'brand',t:'A DreamWorks character',k:['b',R('dreamworks|shrek|kung fu panda|how to train your dragon|madagascar|trolls|the boss baby|megamind|the bad guys|puss in boots')]}
 );
 
 // ===== Wikidata / Wikipedia / Fandom =====
@@ -315,7 +315,8 @@ async function gather(c){
  if(!gender.length){const k=fa.c.join('; ');if(/\bfemales?\b|female characters/i.test(k))gender.push('Q6581072');else if(/\bmales?\b|male characters/i.test(k))gender.push('Q6581097')} // fan wikis file characters under Males/Females
  return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
   w:cl(`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`,
-  f:cl(`${c.desc}; ${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),lead:lead+' '+ad,gender,co:A?.co}}
+  f:cl(`${c.desc}; ${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
+  b:`${c.desc}; ${T(vw)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")lead:lead+' '+ad,gender,co:A?.co}}
 
 async function fandom(v){
  const[w,...t]=v.split(':'),pg=encodeURIComponent(t.join(':')),u=`https://${w}.fandom.com/api.php?format=json&origin=*&redirects=1&`;if(!w||!t.length)return{t:'',c:[]};
