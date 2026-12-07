@@ -191,7 +191,8 @@ async function candidates(text,hint){
 const CH=/fictional|character|protagonist|antagonist|villain|mascot|pok[eé]mon|digimon/i,
  REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b/i;
 // Rank by name, then check only the closest few: one tiny query each, all at once.
-const ask=(c,p)=>sq(`ASK{${p.q.replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean);
+const ask=(c,p)=>{const q=`ASK{${p.q.replace(/\?c\b/g,'wd:'+c.id)}}`; // one retry with a longer wait: a slow moment isn't a "no"
+ return sq(q).catch(()=>sleep(800).then(()=>sq(q,9e3))).then(j=>j.boolean)};
 // "Temari Nara from Naruto", "Haku (Spirited Away)", "Luna - Harry Potter", "Ash, Pokemon": name plus where they're from.
 const SPLIT=/^(.+?)\s*(?:\(([^)]+)\)|\sfrom\s+(.+)|\s[-–—|\/]\s*(.+)|,\s*(.+))\s*$/i;
 function splitHint(t){const m=t.trim().match(SPLIT);return m&&m[1].length>1?{name:m[1],hint:(m[2]||m[3]||m[4]||m[5]).trim()}:{name:t,hint:''}}
