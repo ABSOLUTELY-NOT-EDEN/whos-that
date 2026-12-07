@@ -241,6 +241,16 @@ async function identify(text,p,whole){
   for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||!(cs[0].ns>=.95&&cs[0].hf>=.5)&&(hint||!(cs[0].ns>=.9&&cs[0].fame>=5))&&(x.ns>cs[0].ns&&(!hint||x.hf>0||cs[0].ns<.85)||x.hf>(cs[0].hf||0)))cs.unshift(x)}} // a find from the wrong series, or one that only repeats a solid Wikidata match, doesn't jump it // a find from the wrong series doesn't jump a good match
  // Shared code names: the character most people mean ("Red Hood" is Jason Todd, though the Joker once used it).
  const pf=!hint&&PREF[norm(text)],pi=pf&&cs.findIndex(c=>c.id==pf);if(pi>0)cs.unshift(...cs.splice(pi,1));
+ // They named a series and nothing found so far is from it? English Wikipedia often has "Name (Series)" articles
+ // (Napoleon (Animal Farm)) whose Wikidata item the searches above missed.
+ if(hint&&!cs.some(c=>c.hf>0)){const w=await get('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=3&prop=pageprops&ppprop=wikibase_item&format=json&origin=*&gsrsearch='+encodeURIComponent(text+' '+hint),6e3,0).catch(()=>null),
+   hits=Object.values(w?.query?.pages||{}).filter(g=>g.pageprops?.wikibase_item&&sim(text,g.title.replace(/\s*\([^)]*\)$/,''))>=.85);
+  if(hits.length){const x=await ents(hits.map(g=>g.pageprops.wikibase_item),'labels|descriptions|aliases|sitelinks').catch(()=>({}));
+   for(const g of hits.reverse()){const i=g.pageprops.wikibase_item,e=x[i];if(!e)continue;
+    const c={id:i,name:e.labels?.en?.value||text,desc:e.descriptions?.en?.value||'',alias:(e.aliases?.en||[]).map(a=>a.value),wp:g.title,fame:fameOf(e),ok:true,n:0};
+    if(NOTCH.test(c.desc)||REAL.test(c.desc)&&!CH.test(c.desc))continue;
+    const par=(g.title.match(/\(([^)]*)\)$/)||[])[1];c.ns=Math.max(sim(text,c.name),sim(text,g.title.replace(/\s*\([^)]*\)$/,'')));
+    c.hf=par&&sim(norm(par),norm(hint))>=.8?1:Math.max(.5,hintFit(c,hint));c.rank=c.ns*2+c.hf;cs.unshift(c)}}}
  // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
  if(hint&&!cs.some(c=>c.hf)&&!(cs[0]?.ns>=.85))return identify(full,p,1);
  // An exact real person beats a loose fictional match ("Taylor Swift" isn't "Tom Swift"): say so, so new players learn the rule.
@@ -250,7 +260,9 @@ async function identify(text,p,whole){
  // (Family Guy's Hitler, Space Jam's Michael Jordan). It counts, but scores 0 under its own rank. Niche real people aren't affected.
  // A lone surname or first name is enough for the very famous (100+ Wikipedias): "Hitler", "Lincoln", "Einstein".
  const tok=c=>c.fame>=100&&norm(c.name).split(' ').includes(norm(text)),
-  famed=all.filter(c=>!c.ok&&(c.ns>=.95||tok(c))&&c.fame>=60&&REAL.test(c.desc)).sort((a,b)=>b.fame-a.fame)[0];
+  fc=all.filter(c=>!c.ok&&(c.ns>=.95||tok(c))&&c.fame>=60&&REAL.test(c.desc)).sort((a,b)=>b.fame-a.fame).slice(0,3),
+  hum=await Promise.all(fc.map(c=>get(API+'action=wbgetclaims&property=P31&entity='+c.id,5e3,0).then(j=>(j.claims?.P31||[]).some(x=>x.mainsnak.datavalue?.value?.id=='Q5')).catch(()=>false))),
+  famed=fc.find((c,i)=>hum[i]); // must really be a person, not a film called "Spider-Man"
  if(famed){const fn=[famed.name,...famed.alias,...tok(famed)?[text]:[]];
   // The fictional one must be named like them in full, or described as them ("Adolf Hitler as depicted in Family Guy"),
   // so Animal Farm's Napoleon (a pig) and Lincoln Loud stay ordinary characters.
