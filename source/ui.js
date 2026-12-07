@@ -342,5 +342,6 @@ $('#alt').insertAdjacentHTML('afterbegin',LV.map(l=>`<div class="t" style="botto
 $('#snd').onclick=()=>{SFX.toggle();sndIcon()};sndIcon();$('#home').onclick=home;
 // A friend's challenge link: #c=<5 question ids>-<their score>. Free to play, never stored, doesn't touch unlimited.
 function challenge(ids,score){const Q=ids.map(byId).filter(Boolean);if(Q.length!=5)return home();G={mode:'c',ch:score,Q,S:{i:0,a:[]}};begin()}
+if('serviceWorker' in navigator&&/^https:/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{}); // installable on phones
 syncDown();{const m=location.hash.match(/^#c=([\w.]+)-(\d+)/);if(m){history.replaceState(null,'',location.pathname+location.search);challenge(m[1].split('.'),+m[2])}else home()}
 if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,FW}; // test hook, only with #dev in the address
