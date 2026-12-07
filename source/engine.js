@@ -272,6 +272,9 @@ async function identify(text,p,whole){
   const top=cs.filter(c=>c.ns>=.9&&!c.al).slice(0,3),an=await Promise.all(top.map(c=>get(API+'action=wbgetclaims&property=P1074&entity='+c.id,5e3,0)
    .then(j=>(j.claims?.P1074||[]).some(x=>x.mainsnak.datavalue?.value?.id==famed.id)).catch(()=>false)));
   top.forEach((c,i)=>{if(an[i]||new RegExp(`\\b${norm(famed.name)}\\b.{0,12}\\b(as depicted|as portrayed|in the|version)|(fictional|fictionali[sz]ed|cartoon|parody) (version|depiction|portrayal) of ${norm(famed.name)}`).test(norm(c.desc)))c.smart=famed.name})}
+ // Name questions judge the name the player gave (or the closest of the character's names to it), not every alias:
+ // "Rock Lee" isn't four letters or fewer just because he's also called "Lee".
+ for(const c of cs){const ns=[c.name,...(c.alias||[])].filter(Boolean);c.said=ns.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns[0])}
  for(const c of cs.slice(0,3))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
  // No farming duplicate entries of the same character (a film version, a comics version): they share the best-known one's fame.
@@ -821,7 +824,7 @@ const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
 const FIX={},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
- if(p.n)return[c.name,...c.alias].some(p.n);
+ if(p.n)return c.said?p.n(c.said):[c.name,...c.alias].some(p.n);
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
  if(c.sf==null&&p.q&&!c.al)c.sf=await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
