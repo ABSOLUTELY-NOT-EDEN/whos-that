@@ -326,9 +326,10 @@ function end(){
  <table>${G.S.a.map((a,k)=>`<tr><td><small>${esc((G.Q[k]||{}).t||'')}</small>${a.skip?'<i>skipped</i>':a.to?'<i>time ran out</i>':`${esc(a.name)} ${tag(a)}<span class="pk" data-k="${k}"></span>`}</td><td>${a.pts}</td></tr>`).join('')}</table>
  <button class="ghost" id="rv" style="width:100%">See the best answers for each question ★</button>
  <div id="lb"></div>
- <div class="row"><button id="sh">Copy result</button>${G.mode=='u'?'<button class="ghost" id="chl">Challenge a friend</button>':''}<button class="ghost" id="hm">Home</button>${u?`<button id="again">${ch?'Play unlimited':'Next set'} →</button>`:'<button class="ghost" id="ar">Archive</button>'}</div>
+ <div class="row"><button id="sh">${navigator.share&&matchMedia('(pointer:coarse)').matches?'Share result':'Copy result'}</button>${G.mode=='u'?'<button class="ghost" id="chl">Challenge a friend</button>':''}<button class="ghost" id="hm">Home</button>${u?`<button id="again">${ch?'Play unlimited':'Next set'} →</button>`:'<button class="ghost" id="ar">Archive</button>'}</div>
  ${!u&&G.d==TODAY?'<p class="ds" id="cd"></p>':''}`;
- $('#sh').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('#sh').textContent='Copied!'}catch{$('#sh').insertAdjacentHTML('afterend',`<textarea rows=3>${esc(share)}</textarea>`)}};
+ $('#sh').onclick=async()=>{try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:share});return} // phones: the share sheet
+  await navigator.clipboard.writeText(share);$('#sh').textContent='Copied!'}catch(e){if(e?.name=='AbortError')return;$('#sh').insertAdjacentHTML('afterend',`<textarea rows=3>${esc(share)}</textarea>`)}};
  $('#hm').onclick=home;u?$('#again').onclick=openUnlimited:$('#ar').onclick=archive;
  const C=$('#chl');if(C)C.onclick=async()=>{const m=`Can you beat my ${t} on Who's that? Same 5 questions: ${cl}`;try{if(navigator.share)await navigator.share({text:m});else{await navigator.clipboard.writeText(m);C.textContent='Link copied!'}}catch{}};const g=G;$('#rv').onclick=()=>review(g);
  if(!u&&G.d==TODAY){const cd=()=>{const e=$('#cd');if(!e)return clearInterval(tick);const m=new Date();m.setHours(24,0,0,0);const s=(m-new Date())/1e3|0;
