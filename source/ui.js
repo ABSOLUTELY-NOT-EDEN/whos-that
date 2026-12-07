@@ -84,7 +84,7 @@ function hud(gain=0){
 function levelUp(i){const l=LV[i],b=$('#lvup');
  b.innerHTML=`<small>Level up ↑</small><b>${l[1]}</b><span>${l[2]}</span>`;b.className='';void b.offsetWidth;b.className='on'+(i==LV.length-1?' god':'');
  clearTimeout(b.t);b.t=setTimeout(()=>b.className='',2600)}
-const save=()=>{if(G.mode=='d')ls(G.key,G.S);else ls('whos-that:u',{n:G.n,S:G.S})};
+const save=()=>{if(G.mode=='d')ls(G.key,G.S);else if(G.mode=='u')ls('whos-that:u',{n:G.n,S:G.S})}; // challenge sets ('c') aren't stored
 const sndIcon=()=>{const b=$('#snd');if(b){b.textContent=ls('whos-that:mute')?'🔇':'🔊';b.title=ls('whos-that:mute')?'Sound off':'Sound on'}};
 const view=v=>{document.body.className=v+(ls('whos-that:still')?' still':'');clearInterval(attract);clearInterval(tick);scrollTo(0,0)};
 
@@ -184,7 +184,7 @@ const prompt_=()=>G.Q[G.S.i];
 // ===== A question =====
 // Before a fresh set of 5: a short tips card (can be switched off).
 function begin(){view('game');hud();if(G.S.i||G.S.a.length||ls('whos-that:notips'))return ask_();
- $('#card').innerHTML=`<div class="k">${G.mode=='u'?`Unlimited · Set ${G.n+1}`:`#${num(G.d)}`} · Before you start</div><h2>Quick tips</h2>
+ $('#card').innerHTML=`<div class="k">${G.mode=='c'?'Friend challenge':G.mode=='u'?`Unlimited · Set ${G.n+1}`:`#${num(G.d)}`} · Before you start</div><h2>Quick tips</h2>
  <ul class="how tips"><li><b>Common name?</b> Add where they’re from: <i>Ted from Ted</i>, <i>Luna - Harry Potter</i> or <i>Link (Zelda)</i>.</li>
  <li><b>Rarer climbs higher.</b> Household names like Darth Vader are Rookie. Deep cuts can reach God tier.</li>
  <li><b>${TIME} seconds</b> per question. If time runs out with a correct name in the box, it still counts.</li>
@@ -196,7 +196,7 @@ function begin(){view('game');hud();if(G.S.i||G.S.a.length||ls('whos-that:notips
 function ask_(){
  if(G.S.i>=G.Q.length)return end();
  const p=prompt_();alts=[];hud();
- $('#card').innerHTML=`<div class="k">${G.mode=='u'?`Unlimited · Set ${G.n+1}`:`#${num(G.d)}`} · Question ${G.S.i+1} of 5</div><div class="ask">Name a fictional character:</div><h2>${esc(p.t)}</h2>
+ $('#card').innerHTML=`<div class="k">${G.mode=='c'?'Friend challenge':G.mode=='u'?`Unlimited · Set ${G.n+1}`:`#${num(G.d)}`} · Question ${G.S.i+1} of 5</div><div class="ask">Name a fictional character:</div><h2>${esc(p.t)}</h2>
  <div class="timer"><i id="tb"></i><span id="tn">${TIME}</span></div>
  <form id="f"><input id="q" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="A fictional character’s name…"><button id="go">Guess</button></form>
  <div id="st" class="st"></div><div id="res"></div>
@@ -257,7 +257,7 @@ async function show(c,text,known){
  const q=$('#q'),hn=(text.match(/\(([^)]+)\)\s*$/)||[])[1];if(q){q.value=c.name+(hn?` (${hn})`:'');pick={p:p.id,v:norm(q.value),c}} // autocorrect: the box now shows who they meant (keeping the series they named), no "did you mean" list
  $('#res').innerHTML=`<div class="m ${ok&&!used?'yes':'no'}"><div class="nm">${esc(c.name)}</div>
   <div class="ds">${esc(c.desc||'fictional character')} · ${wdl(c.id)}</div>
-  ${used?`<p class="bad">Already used ${G.mode=='u'?'this set':'today'}.</p>`:ok===null?'<p class="bad">Couldn’t finish checking — the character database is busy.</p><button id="again">Check again</button>':ok?(c.smart?`<p class="bad">🧠 Too smart: that’s ${esc(c.smart)}, a real person. It counts, but scores 0.</p>`:'')+'<button id="lock">Lock in <kbd>Enter</kbd></button>':
+  ${used?`<p class="bad">Already used ${G.mode!='d'?'this set':'today'}.</p>`:ok===null?'<p class="bad">Couldn’t finish checking — the character database is busy.</p><button id="again">Check again</button>':ok?(c.smart?`<p class="bad">🧠 Too smart: that’s ${esc(c.smart)}, a real person. It counts, but scores 0.</p>`:'')+'<button id="lock">Lock in <kbd>Enter</kbd></button>':
    `<p class="bad">Doesn’t fit “${esc(p.t)}” as far as Wikidata, Wikipedia, Fandom and AniList can tell.</p>`}
   ${ok===null?'':repLink(c,p,ok)}
   </div>`;
@@ -277,7 +277,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button.rp'
  box.querySelector('#rc').onclick=()=>{box.outerHTML='';paused=0};
  box.querySelector('#rs').onclick=async()=>{const s=box.querySelector('#rs');s.disabled=true;
   try{await sendReport({prompt:p.id,prompt_text:p.t,qid:c.id,character:c.name,verdict:ok?'counted':'rejected',claim:ok?'should not count':'should count',
-    note:box.querySelector('#rn').value.trim(),player:ME?.name||'',day:G.mode=='d'?G.d:'unlimited',evidence:(c.ev?`${c.ev.j}`:c.desc||'').slice(0,500)});
+    note:box.querySelector('#rn').value.trim(),player:ME?.name||'',day:G.mode=='d'?G.d:G.mode=='c'?'challenge':'unlimited',evidence:(c.ev?`${c.ev.j}`:c.desc||'').slice(0,500)});
    box.outerHTML='<p class="ds rp">✓ Reported — thanks! Reports are checked and used to fix the game.</p>';paused=0}
   catch(err){box.querySelector('#re').textContent=err.message;s.disabled=false}}});
 
@@ -303,7 +303,7 @@ function finish(ans){
 // ===== Answer review: what each question's answers were worth, rarest first =====
 const TORDER=['God','Veteran','Pro','Skilled','Rookie'];
 function review(g){view('arch');
- $('#card').innerHTML=`<div class="k">${g.mode=='u'?`Unlimited · Set ${g.n+1}`:`#${num(g.d)}`} · Answer review</div><h2>The rarest answers for each question</h2>
+ $('#card').innerHTML=`<div class="k">${g.mode=='c'?'Friend challenge':g.mode=='u'?`Unlimited · Set ${g.n+1}`:`#${num(g.d)}`} · Answer review</div><h2>The rarest answers for each question</h2>
  <p class="ds">Real examples, scored the same way as your picks. The deeper the cut, the higher it ranks.</p>
  ${g.Q.map((p,k)=>{const a=g.S.a[k]||{};return`<div class="rvq"><div class="k">Question ${k+1}</div><b>${esc(p.t)}</b>
   <div class="ds">You: ${a.name?`${esc(a.name)} ${tag(a)}`:a.to?'time ran out':'skipped'}</div>${g.mode=='d'&&gemOf(g.d,p.id)?`<div class="ds">💎 Hidden gem: <b>${esc(gemOf(g.d,p.id)[1])}</b>${a.gem?' (you found it!)':''}</div>`:''}<div class="rvl" id="rv${k}"><span class="spin"></span>Finding answers…</div></div>`}).join('')}
@@ -316,19 +316,21 @@ function review(g){view('arch');
 
 // ===== Results =====
 function end(){
- clearInterval(tick);const u=G.mode=='u';G.S.i=5;save();if(u){G.best=Math.max(G.best,sum(G.S.a));ls('whos-that:best',G.best);ls('whos-that:un',G.n+1)}else pushResult(G.d,G.S)
+ clearInterval(tick);const u=G.mode!='d',ch=G.mode=='c';G.S.i=5;save();if(G.mode=='u'){G.best=Math.max(G.best,sum(G.S.a));ls('whos-that:best',G.best);ls('whos-that:un',G.n+1)}else if(!ch)pushResult(G.d,G.S)
  const t=sum(G.S.a),a=t,i=lvAt(a),l=LV[i],
-  share=u?`Who's that? Unlimited set ${G.n+1}\n${sq5(G.S.a)} ${t}/500 — reached ${l[1]}${link()}`:`Who's that? #${num(G.d)}\n${sq5(G.S.a)} ${t}/500 — reached ${l[1]}${link()}`;
+  cl=`${location.origin}${location.pathname}#c=${G.Q.map(p=>p.id).join('.')}-${t}`, // a link that gives a friend these same 5 questions
+  share=ch?`Who's that? Friend challenge\n${sq5(G.S.a)} ${t}/500${G.ch!=null?` (friend: ${G.ch})`:''} — reached ${l[1]}\nBeat me: ${cl}`:u?`Who's that? Unlimited set ${G.n+1}\n${sq5(G.S.a)} ${t}/500 — reached ${l[1]}${link()}`:`Who's that? #${num(G.d)}\n${sq5(G.S.a)} ${t}/500 — reached ${l[1]}${link()}`;
  rise(a);$('#where').innerHTML=`<b>${l[1]}</b><span>${l[2]}</span>`;$('#me').style.bottom=`calc(${Math.min(a,500)/5}% - 8px)`;
- $('#card').innerHTML=`<div class="k">${u?`Unlimited · Set ${G.n+1} — you reached`:`#${num(G.d)} · ${G.d==TODAY?'Today':nice(G.d)} — you reached`}</div><h2 class="reach">${l[1]}</h2><div class="ds">${l[2]}</div>
- <div class="big">${t}<small>/500${u?` · best set ${G.best}`:''}</small></div>
+ $('#card').innerHTML=`<div class="k">${ch?'Friend challenge — you reached':u?`Unlimited · Set ${G.n+1} — you reached`:`#${num(G.d)} · ${G.d==TODAY?'Today':nice(G.d)} — you reached`}</div><h2 class="reach">${l[1]}</h2><div class="ds">${l[2]}</div>
+ <div class="big">${t}<small>/500${G.mode=='u'?` · best set ${G.best}`:''}</small></div>${ch&&G.ch!=null?`<p class="tag"><b>${t>G.ch?'🏆 You beat your friend':t==G.ch?'🤝 A dead heat with your friend':'Your friend wins this one'}</b> (${t} vs ${G.ch})</p>`:''}
  <table>${G.S.a.map((a,k)=>`<tr><td><small>${esc((G.Q[k]||{}).t||'')}</small>${a.skip?'<i>skipped</i>':a.to?'<i>time ran out</i>':`${esc(a.name)} ${tag(a)}<span class="pk" data-k="${k}"></span>`}</td><td>${a.pts}</td></tr>`).join('')}</table>
  <button class="ghost" id="rv" style="width:100%">See the best answers for each question ★</button>
  <div id="lb"></div>
- <div class="row"><button id="sh">Copy result</button><button class="ghost" id="hm">Home</button>${u?'<button id="again">Next set →</button>':'<button class="ghost" id="ar">Archive</button>'}</div>
+ <div class="row"><button id="sh">Copy result</button>${G.mode=='u'?'<button class="ghost" id="chl">Challenge a friend</button>':''}<button class="ghost" id="hm">Home</button>${u?`<button id="again">${ch?'Play unlimited':'Next set'} →</button>`:'<button class="ghost" id="ar">Archive</button>'}</div>
  ${!u&&G.d==TODAY?'<p class="ds" id="cd"></p>':''}`;
  $('#sh').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('#sh').textContent='Copied!'}catch{$('#sh').insertAdjacentHTML('afterend',`<textarea rows=3>${esc(share)}</textarea>`)}};
- $('#hm').onclick=home;u?$('#again').onclick=openUnlimited:$('#ar').onclick=archive;const g=G;$('#rv').onclick=()=>review(g);
+ $('#hm').onclick=home;u?$('#again').onclick=openUnlimited:$('#ar').onclick=archive;
+ const C=$('#chl');if(C)C.onclick=async()=>{const m=`Can you beat my ${t} on Who's that? Same 5 questions: ${cl}`;try{if(navigator.share)await navigator.share({text:m});else{await navigator.clipboard.writeText(m);C.textContent='Link copied!'}}catch{}};const g=G;$('#rv').onclick=()=>review(g);
  if(!u&&G.d==TODAY){const cd=()=>{const e=$('#cd');if(!e)return clearInterval(tick);const m=new Date();m.setHours(24,0,0,0);const s=(m-new Date())/1e3|0;
   e.textContent=`Next puzzle in ${s/3600|0}h ${(s%3600)/60|0}m ${s%60}s`};cd();tick=setInterval(cd,1000)}
  if(!u&&ONLINE){ // online extras: leaderboard and how many others picked the same characters
@@ -338,5 +340,7 @@ function end(){
 
 $('#alt').insertAdjacentHTML('afterbegin',LV.map(l=>`<div class="t" style="bottom:${l[0]/5}%"><span>${l[1]}</span></div>`).join(''));
 $('#snd').onclick=()=>{SFX.toggle();sndIcon()};sndIcon();$('#home').onclick=home;
-syncDown();home();
+// A friend's challenge link: #c=<5 question ids>-<their score>. Free to play, never stored, doesn't touch unlimited.
+function challenge(ids,score){const Q=ids.map(byId).filter(Boolean);if(Q.length!=5)return home();G={mode:'c',ch:score,Q,S:{i:0,a:[]}};begin()}
+syncDown();{const m=location.hash.match(/^#c=([\w.]+)-(\d+)/);if(m){history.replaceState(null,'',location.pathname+location.search);challenge(m[1].split('.'),+m[2])}else home()}
 if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,FW}; // test hook, only with #dev in the address
