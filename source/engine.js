@@ -234,7 +234,7 @@ async function identify(text,p,whole){
  // Wikidata has no good match? Ask AniList, which has many anime and manga characters Wikidata lacks.
  if(!cs.length||cs[0].ns<.85||hint&&(cs[0].hf<1||cs[0].ns<.95)){ // also when they named a series and the name is only close
   const ap=alFind(text,hint),f=await fdFind(text,hint).catch(()=>null),a=f&&f.ns>=.95&&(!hint||f.hf>0)?null:await ap; // a sure fan-wiki find needn't wait for AniList
-  for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||x.ns>cs[0].ns&&(!hint||x.hf>0||cs[0].ns<.85)||x.hf>(cs[0].hf||0))cs.unshift(x)}} // a find from the wrong series doesn't jump a good match
+  for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||!(cs[0].ns>=.95&&cs[0].hf>=.5)&&(x.ns>cs[0].ns&&(!hint||x.hf>0||cs[0].ns<.85)||x.hf>(cs[0].hf||0)))cs.unshift(x)}} // a find from the wrong series, or one that only repeats a solid Wikidata match, doesn't jump it // a find from the wrong series doesn't jump a good match
  // Shared code names: the character most people mean ("Red Hood" is Jason Todd, though the Joker once used it).
  const pf=!hint&&PREF[norm(text)],pi=pf&&cs.findIndex(c=>c.id==pf);if(pi>0)cs.unshift(...cs.splice(pi,1));
  // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
@@ -685,7 +685,7 @@ async function fdFind(text,hint){
     const clean=via&&g.title==via.to?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
      snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
      work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
-     ns=Math.max(sim(text,clean),inSnip?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:0;
+     ns=Math.max(sim(text,clean),inSnip?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
     return{id:`FD:${w}:${g.title}`,name:clean,alias:inSnip&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
      desc:`fictional ${FG.has(w)?'video game ':''}character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
      hf:hint?Math.max(hintFit({desc:`from ${work}`,works:[work,FW[w][0]]},hint),FW[w][1].test(h)?.9:0):0}}).filter(Boolean)}catch{return[]}}))).flat();
@@ -790,11 +790,13 @@ async function rarity(c,p){
  // even though Star Wars isn't "about" villains. Measured by how widely and how often people read about the character:
  // pop = languages/60 + monthly English Wikipedia readers/40,000. 1.6+ = Rookie (Batman, Spider-Man, Darth Vader, Joker, Hal Jordan),
  // 0.9+ = Skilled at most (Two-Face, Jason Todd, Robin, Thor). Being from a big franchise alone isn't enough.
- try{const v=await views(c);out.views=v;out.pop=Math.min(c.fame||0,150)/60+v/4e4;
+ try{const v=await views(c);out.views=v;out.pop=Math.max(Math.min(c.fame||0,150)/60+v/4e4,ALIST.has(c.id)?1.6:0);
   const cap=out.pop>=1.6?TIERS[0]:out.pop>=.9?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
  return out}
 // Average monthly readers of the character's English Wikipedia article over the last year (0 if none). Cached per character.
 const PV={};
+// A-listers whose readers are split across several articles ("Flash" readers mostly land on the mantle's page, not Barry Allen's).
+const ALIST=new Set(['Q2258938']);
 async function views(c){if(c.al||!/^Q\d+$/.test(c.id))return 0;if(c.id in PV)return PV[c.id];
  let t=c.wp;if(t==null){const e=(await ents([c.id],'sitelinks','&sitefilter=enwiki'))[c.id];t=c.wp=e?.sitelinks?.enwiki?.title||''}
  if(!t)return PV[c.id]=0;
