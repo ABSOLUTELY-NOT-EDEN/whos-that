@@ -50,7 +50,7 @@ const randPrompt=prev=>{let p;do p=P[Math.random()*P.length|0];while(prev&&p.g==
 // ===== Helpers =====
 const $=s=>document.querySelector(s),
  esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),
- wdl=i=>i.startsWith('FD:')?(([,w,...t])=>`<a href="https://${w}.fandom.com/wiki/${encodeURIComponent(t.join(':').replace(/ /g,'_'))}" target="_blank" rel="noopener">Fandom</a>`)(i.split(':')):i[0]=='A'?`<a href="https://anilist.co/character/${i.slice(2)}" target="_blank" rel="noopener">AniList</a>`:`<a href="https://www.wikidata.org/wiki/${i}" target="_blank" rel="noopener">Wikidata</a>`,
+ wdl=i=>i.startsWith('WP:')?(([t,h])=>`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}#${encodeURIComponent((h||'').replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>`)(i.slice(3).split('#')):i.startsWith('FD:')?(([,w,...t])=>`<a href="https://${w}.fandom.com/wiki/${encodeURIComponent(t.join(':').replace(/ /g,'_'))}" target="_blank" rel="noopener">Fandom</a>`)(i.split(':')):i[0]=='A'?`<a href="https://anilist.co/character/${i.slice(2)}" target="_blank" rel="noopener">AniList</a>`:`<a href="https://www.wikidata.org/wiki/${i}" target="_blank" rel="noopener">Wikidata</a>`,
  sum=a=>a.reduce((s,x)=>s+(x?.pts||0),0),
  RK={'Too smart':['r0','🧠'],Rookie:['r1','★'],Skilled:['r2','★★'],Pro:['r3','★★★'],Veteran:['r4','★★★★'],God:['r5','✦']},
  EMO={'Too smart':'🧠',Rookie:'🟫',Skilled:'🟩',Pro:'🟦',Veteran:'🟪',God:'🌟'},

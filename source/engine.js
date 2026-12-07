@@ -252,6 +252,13 @@ async function identify(text,p,whole){
     if(NOTCH.test(c.desc)||REAL.test(c.desc)&&!CH.test(c.desc))continue;
     const par=(g.title.match(/\(([^)]*)\)$/)||[])[1];c.ns=Math.max(sim(text,c.name),sim(text,g.title.replace(/\s*\([^)]*\)$/,'')));
     c.hf=par&&sim(norm(par),norm(hint))>=.8?1:Math.max(.5,hintFit(c,hint));c.rank=c.ns*2+c.hf;cs.unshift(c)}}}
+ // Still nothing from their series? Minor characters often live only as a section of a "List of ... characters" article.
+ if(hint&&!cs.some(c=>c.hf>0)){const w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(`"${text}" ${hint} characters`),6e3,0).catch(()=>null),
+   lists=(w?.query?.search||[]).map(x=>x.title).filter(t=>/^list of .*characters/i.test(t)).slice(0,2);
+  for(const t of lists){const j=await get('https://en.wikipedia.org/w/api.php?action=parse&prop=sections&format=json&origin=*&page='+encodeURIComponent(t),6e3,0).catch(()=>null),
+    sec=(j?.parse?.sections||[]).map(x=>({l:x.line.replace(/<[^>]+>/g,''),i:x.index})).find(x=>sim(text,x.l.replace(/\s*\([^)]*\)$/,''))>=.9);
+   if(sec){const work=t.replace(/^list of /i,'').replace(/ characters.*$/i,'');
+    cs.unshift({id:'WP:'+t+'#'+sec.l,name:sec.l.replace(/\s*\([^)]*\)$/,''),alias:[],desc:`fictional character from ${work}`,wp:'',wps:[t,sec.i],fame:0,ns:1,hf:Math.max(.5,hintFit({desc:'from '+work,works:[work]},hint)),rank:3,ok:true,al:1});break}}}
  // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
  if(hint&&!cs.some(c=>c.hf)&&!(cs[0]?.ns>=.85))return identify(full,p,1);
  // An exact real person beats a loose fictional match ("Taylor Swift" isn't "Tom Swift"): say so, so new players learn the rule.
@@ -305,6 +312,8 @@ async function gather(c){
   gender=(x.P21||[]).map(s=>s.mainsnak.datavalue?.value?.id),none={t:'',c:[]};
  const[le,wp,fa,al]=await Promise.all([
   ents([...new Set([...vi,...vw])].slice(0,50),'labels|descriptions').catch(()=>({})),
+  c.wps?get('https://en.wikipedia.org/w/api.php?action=parse&prop=text&format=json&origin=*&page='+encodeURIComponent(c.wps[0])+'&section='+c.wps[1],8e3,0) // their section of a list article
+   .then(j=>({t:(j.parse?.text?.['*']||'').replace(/<style[\s\S]*?<\/style>|<sup[\s\S]*?<\/sup>|<table[\s\S]*?<\/table>/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,3000),c:[]})).catch(()=>none):
   c.wp?get(WPQ+encodeURIComponent(c.wp),8e3,0).then(j=>{const g=Object.values(j.query.pages)[0];
    return{t:(g.extract||'').slice(0,3000),c:(g.categories||[]).map(k=>k.title.replace(/^Category:/,''))}}).catch(()=>none):none,
   fd?fandom(fd):none,
