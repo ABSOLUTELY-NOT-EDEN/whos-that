@@ -228,7 +228,7 @@ const worksOf=ids=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator=
  ?c wdt:P1441|wdt:P4584|wdt:P8345|wdt:P1080|wdt:P179|wdt:P361 ?w . ?w rdfs:label ?l FILTER(LANG(?l)="en")}GROUP BY ?c`,6e3)
  .then(j=>Object.fromEntries(j.results.bindings.map(b=>[id(b.c.value),b.ls.value.split('|')]))).catch(()=>({})):{};
 const PREF={'red hood':'Q1087546'};
-async function identify(text,p,whole){
+async function identify(text,p,whole,again){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
  // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
  let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')}} // Wikidata down: the fan wikis may still know them
@@ -237,7 +237,7 @@ async function identify(text,p,whole){
  const all=ids.filter(i=>e[i]?.labels).map((i,n)=>{const x=e[i],c={id:i,name:x.labels.en?.value||Object.values(x.labels)[0]?.value||text,desc:x.descriptions?.en?.value||'',
    alias:(x.aliases?.en||[]).map(a=>a.value),wp:x.sitelinks?.enwiki?.title,fame:fameOf(x)};
   c.ok=sure.has(i)||CH.test(c.desc)&&!NOTCH.test(c.desc); // a fictional character?
-  c.ns=Math.max(sim(text,c.name),...c.alias.map(a=>sim(text,a)*.97)); // how well the name matches
+  c.ns=Math.max(sim(text,c.name),...c.alias.map(a=>sim(text,a)*.97),[c.name,...c.alias].some(a=>near(text,a))?.88:0); // how well the name matches (a couple of typos is still a match)
   // ties between same-name characters go to the one from a well-known franchise
   c.n=n;return c});
  const wk=hint?await worksOf(all.filter(c=>c.ok).slice(0,40).map(c=>c.id)):{};
@@ -285,6 +285,9 @@ async function identify(text,p,whole){
  if(real&&(!cs.length||cs[0].ns<.85)||!cs.length){const o=[];o.real=real||all.sort((a,b)=>b.rank-a.rank).find(c=>c.ns>.85);return o}
  // Too far from what they typed to be a fair autocorrect ("Bloom Doom" is not Doctor Doom).
  // A couple of typos are fine ("Pikachoo"); a different name is not.
+ // A fan-wiki find that fixed their spelling ("woodie" -> "Woody"): look the fixed name up again, as Wikidata may know it.
+ if(!again&&cs[0]?.al&&norm(cs[0].name)!=norm(text)&&near(text,cs[0].name)){const r2=await identify(cs[0].name+(hint?` (${hint})`:''),p,0,1).catch(()=>[]);
+  if(r2[0]&&!r2[0].al&&(hint?r2[0].hf>0:1))return r2}
  const typo=c=>[c.name,...(c.alias||[])].some(n=>near(text,n||''));
  cs=cs.filter(c=>c.ns>=.85||typo(c)||c.hf>=.9&&c.ns>=.8);if(!cs.length)return[];
  // "Too smart": the name is really a famous real person (60+ Wikipedias), and what matched is a fictional version of them
