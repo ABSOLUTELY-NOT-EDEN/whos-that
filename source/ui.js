@@ -256,7 +256,7 @@ async function guess(text){
 // None of the namesakes fit: look on the big fan wikis for others with that name ("Nero"/"Secre" for a bird: Secre Swallowtail).
 async function wider(text,p,cs,b){if(/\(/.test(text))return b;
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
-  more=((await lim(fdMore(text),9e3))||[]).filter(x=>!cs.some(c=>c.id==x.id||norm(c.name)==norm(x.name)&&c.desc==x.desc)).slice(0,6);
+  more=((await lim(fdMore(text),9e3))||[]).filter(x=>!cs.some(c=>c.id==x.id||norm(c.name)==norm(x.name)&&c.desc==x.desc)).slice(0,10);
  if(!more.length)return b;const ok=await Promise.all(more.map(c=>lim(fits(c,p).catch(()=>null),9e3)));
  const i=more.findIndex((c,k)=>ok[k]&&!used(c));return i>=0?{c:more[i],ok:true}:b}
 async function best(cs,p){

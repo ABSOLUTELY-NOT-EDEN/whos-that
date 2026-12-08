@@ -810,21 +810,21 @@ async function fdFind(text,hint,ring,all){
  const hits=(await Promise.all(ws.map(async w=>{const u=`https://${w}.fandom.com/api.php?format=json&origin=*&`;
   try{const s=(await get(u+'action=query&list=search&srlimit=5&srprop=snippet&srsearch='+encodeURIComponent(text),6e3,0)).query.search
      .filter(x=>!/\/(?!Legends$)/.test(x.title)&&(sim(text,x.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''))>=.85||near(text,x.title.replace(/\s*\([^)]*\)$/,''))||norm(text).split(' ').every(y=>norm(x.snippet.replace(/<[^>]+>/g,'')).includes(y))));
-   const rd=named.length&&!s.some(x=>norm(x.title)==norm(text));if(!s.length&&!rd)return[]; // only check pages that could be them; on a named wiki also try the name as a page title, following redirects ("Steve" -> "Player")
+   const rd=(named.length||all)&&!s.some(x=>norm(x.title)==norm(text));if(!s.length&&!rd)return[]; // only check pages that could be them; on a named wiki also try the name as a page title, following redirects ("Steve" -> "Player")
    const q=(await get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max'+(rd?'&redirects=1':'')+'&titles='+encodeURIComponent([...s.map(x=>x.title),...rd?[text]:[]].join('|')),6e3,0)).query,pg=q.pages,
     via=(q.redirects||[]).find(r=>norm(r.from)==norm(text));
    return Object.values(pg).map(g=>{const cats=(g.categories||[]).map(k=>k.title.replace(/^Category:/,''));
     if(!cats.some(k=>(FDC.test(k)||SKIN[w]?.test(k))&&!FDX.test(k))||cats.some(k=>FDN.test(k))||/characters$|^list of/i.test(g.title))return null;
-    const clean=via&&g.title==via.to?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
+    const clean=via&&g.title==via.to&&!all?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
      snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
      work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
-     xw=clean.split(' ').length-norm(text).split(' ').length,ns=Math.max(near(text,clean)?.86:0,xw>2?Math.min(sim(text,clean),.8):sim(text,clean),inSnip&&clean.split(' ').length<=4?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
-    return{id:`FD:${w}:${g.title}`,name:clean,alias:inSnip&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
-     desc:`fictional ${FG.has(w)?'video game ':''}character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
+     xw=clean.split(' ').length-norm(text).split(' ').length,rdHit=!!(via&&g.title==via.to),ns=Math.max(near(text,clean)?.86:0,all&&part(text,clean)?.87:0,rdHit&&all?.97:0,xw>2?Math.min(sim(text,clean),.8):sim(text,clean),inSnip&&clean.split(' ').length<=4?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
+    return{id:`FD:${w}:${g.title}`,name:clean,alias:(inSnip||rdHit)&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
+     desc:`fictional ${FG.has(w)?'video game ':''}character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,via:rdHit,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
      hf:hint?Math.max(hintFit({desc:`from ${work}`,works:[work,FW[w][0]]},hint),FW[w][1].test(h)?.9:0):0}}).filter(Boolean)}catch{return[]}}))).flat();
  const ok=hits.filter(x=>x.ns>=.85).sort((a,b)=>b.hf-a.hf||b.rank-a.rank);return all?ok:ok[0]||null}
 // Every fan-wiki character going by this name (core wikis and the big franchises): for when the namesakes found first don't fit ("Nero" for a bird: Secre Swallowtail).
-const fdMore=async text=>{const[a,b]=await Promise.all([fdFind(text,'',0,1).catch(()=>[]),fdFind(text,'',1,1).catch(()=>[])]);const m=new Map();for(const x of[...a||[],...b||[]])m.has(x.id)||m.set(x.id,x);return[...m.values()]};
+const fdMore=async text=>{const[a,b]=await Promise.all([fdFind(text,'',0,1).catch(()=>[]),fdFind(text,'',1,1).catch(()=>[])]);const m=new Map();for(const x of[...a||[],...b||[]])m.has(x.id)||m.set(x.id,x);return[...m.values()].sort((x,y)=>(y.via-x.via)||(y.ns-x.ns))}; // a page their name redirects to first ("Nero" -> Secre Swallowtail)
 
 // A character found only on AniList becomes a candidate with id "AL<number>".
 async function alFind(text,hint){
