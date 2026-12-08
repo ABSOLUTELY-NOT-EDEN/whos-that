@@ -235,7 +235,9 @@ const picked=(text,p)=>pick&&pick.p==p.id&&pick.v==norm(text)?pick.c:null;
 async function guess(text){
  const pc=picked(text,prompt_());if(pc)return show(pc,text);
  $('#res').innerHTML='';busy(1,'Searching…');let cs;
- try{cs=await look(text,prompt_())}catch{return busy(0,'Couldn’t reach the character database (it may be busy) — wait a moment and press Guess again.')}
+ try{cs=await look(text,prompt_())}catch{ // a busy moment: wait and try once more before giving up
+  busy(1,'Still searching…');await sleep(2500);
+  try{cs=await look(text,prompt_())}catch{return busy(0,'Couldn’t reach the character database right now. Press Guess again in a moment.')}}
  if(!$('#q'))return;
  if(!cs.length)return busy(0,cs.real?`“${cs.real.name}”${cs.real.desc?` (${cs.real.desc})`:''} isn’t a fictional character. Only made-up characters count — from games, anime, films, TV, books or comics.`:`No fictional character like “${text}” found. Try another spelling or their full name.`);
  alts=cs;busy(1,'Checking…');const b=await best(cs,prompt_());show(b.c,text,b.ok)}
@@ -268,7 +270,7 @@ async function show(c,text,known){
 
 // "This verdict is wrong": players flag mistakes, which are reviewed and added to the corrections list (FIX).
 const repLink=(c,p,ok)=>reported(p.id,c.id)?'<p class="ds rp">✓ Reported — thanks!</p>':
- `<button class="link rp" data-q="${c.id}" data-ok="${ok?1:0}">${ok?'Shouldn’t count? Report it':'Wrong? This should count — report it'}</button>`;
+ `<button class="link rp" data-q="${c.id}" data-ok="${ok?1:0}">${ok?'Shouldn’t count? Report it':'Should count? Report it'}</button>`;
 document.addEventListener('click',async e=>{const b=e.target.closest('button.rp');if(!b||!G)return;
  const c=alts.find(a=>a.id==b.dataset.q)||{id:b.dataset.q,name:b.dataset.n||b.dataset.q,desc:''},p=prompt_(),ok=b.dataset.ok=='1',box=document.createElement('div');
  box.className='rbox';box.innerHTML=`<div class="ds">Report: <b>${esc(c.name)}</b> ${ok?'should <b>not</b> count':'<b>should</b> count'} for “${esc(p.t)}”.</div>

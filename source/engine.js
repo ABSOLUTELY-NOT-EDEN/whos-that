@@ -156,7 +156,7 @@ get=async(u,ms=12e3,n=2)=>{for(let i=0;;i++){const a=new AbortController(),t=set
  try{const r=await fetch(u,{signal:a.signal});if(r.ok)return await r.json();if(i>=n||r.status<429)throw Error(r.status)}
  catch(e){if(i>=n)throw e}finally{clearTimeout(t)}await sleep(800*(i+1))}},
 sq=(q,ms=5e3)=>get(SQ+encodeURIComponent(q),ms,0),
-ents=async(ids,props,more='')=>ids.length?(await get(API+`action=wbgetentities&languages=en&props=${props}&ids=${ids.join('|')}${more}`)).entities||{}:{},
+ents=async(ids,props,more='')=>ids.length?(await get(API+`action=wbgetentities&languages=en&props=${props}&ids=${ids.join('|')}${more}`,8e3,2)).entities||{}:{},
 id=u=>u.split('/').pop(),
 norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^the /,''),
 NOTWP=/^(commons|species|wikidata|meta|mediawiki|sources|outreach|wikimania|incubator)wiki$/,
@@ -175,21 +175,27 @@ function sim(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a==b)return 1;
 const CF=' haswbstatement:'+'95074 15632617 1569167 80447738 87576284 15773317 15773347 3658341 1114461 15711870 3542731 386208 3375722 18327510 27921916 20643955'.split(' ').map(q=>'P31=Q'+q).join('|'),
  fail=o=>()=>(o.bad++,[]);
 async function candidates(text,hint){
- const o={bad:0},cirrus=q=>get(API+'action=query&list=search&srnamespace=0&srlimit=15&srsearch='+encodeURIComponent(q)).then(j=>j.query.search.map(s=>s.title)).catch(fail(o)),
+ // Tier 1 (most guesses): an exact search, a name/alias search and, with a series, name + series. Only if none of
+ // these finds that exact name do the fuzzy, prefix and "did you mean" searches run, so a normal guess costs 2-3 requests.
+ const o={bad:0},cirrus=q=>get(API+'action=query&list=search&srnamespace=0&srlimit=15&srsearch='+encodeURIComponent(q),6e3,1).then(j=>j.query.search.map(s=>s.title)).catch(fail(o)),
   w=text.split(/\s+/).map(w=>w.replace(/[~"*]/g,'')).filter(Boolean),
-  wb=t=>get(API+'action=wbsearchentities&type=item&language=en&uselang=en&limit=30&search='+encodeURIComponent(t)).then(j=>(j.search||[]).map(s=>s.id)).catch(fail(o)),
-  // Wikipedia's "did you mean" fixes badly mangled spellings
-  fix=get('https://en.wikipedia.org/w/api.php?action=query&list=search&srinfo=suggestion&srlimit=1&format=json&origin=*&srsearch='+encodeURIComponent(text),6e3,0)
-   .then(j=>j.query.searchinfo?.suggestion).catch(()=>0).then(s=>s&&norm(s)!=norm(text)?Promise.all([cirrus(s+CF),wb(s)]):[[],[]]),
-  r=await Promise.all([cirrus(w.join(' ')+CF),cirrus(w.map(x=>x+'~').join(' ')+CF),
+  wb=t=>get(API+'action=wbsearchentities&type=item&language=en&uselang=en&limit=30&search='+encodeURIComponent(t),6e3,1)
+   .then(j=>{const s=j.search||[];return{ids:s.map(x=>x.id),exact:s.some(x=>norm(x.match?.text||x.label||'')==norm(t))}}).catch(()=>(o.bad++,{ids:[],exact:false}));
+ const [a,b,h]=await Promise.all([cirrus(w.join(' ')+CF),wb(text),hint?Promise.all([cirrus(w.join(' ')+' '+hint+CF),cirrus(w[0]+' '+hint+CF)]).then(x=>x.flat()):[]]);
+ let more=[[],[],[],[[],[]]];
+ if(!(b.exact&&a.length)&&!(hint&&h.length&&b.exact)){
+  // Tier 2: spelling slips. Wikipedia's "did you mean" fixes badly mangled ones.
+  const fix=get('https://en.wikipedia.org/w/api.php?action=query&list=search&srinfo=suggestion&srlimit=1&format=json&origin=*&srsearch='+encodeURIComponent(text),6e3,0)
+   .then(j=>j.query.searchinfo?.suggestion).catch(()=>0).then(s=>s&&norm(s)!=norm(text)?Promise.all([cirrus(s+CF),wb(s).then(x=>x.ids)]):[[],[]]);
+  more=await Promise.all([cirrus(w.map(x=>x+'~').join(' ')+CF),
    w.length>1?cirrus(w.map(x=>x+'~').join(' OR ')+CF):[], // any one word right is enough
    cirrus(w.filter(x=>x.length>2).map(x=>x.slice(0,Math.max(3,Math.ceil(x.length*.6)))+'*').join(' ')+CF), // start of each word
-   wb(text),fix,hint?Promise.all([cirrus(w.join(' ')+' '+hint+CF),cirrus(w[0]+' '+hint+CF)]).then(x=>x.flat()):[]]), // "Temari from Naruto": also search name + franchise together
-  sure=new Set([...r[0],...r[1],...r[2],...r[3],...r[5][0],...r[6]]);
- return{ids:[...new Set([r[0][0],r[4][0],r[6][0],r[1][0],...r.flat(2)].filter(Boolean))].slice(0,50),sure,bad:o.bad}}
+   fix])}
+ const sure=new Set([...a,...more[0],...more[1],...more[2],...more[3][0],...h]);
+ return{ids:[...new Set([a[0],b.ids[0],h[0],more[0][0],...a,...b.ids,...h,...more.flat(2)].filter(Boolean))].slice(0,50),sure,bad:o.bad}}
 
 const CH=/fictional|character|protagonist|antagonist|villain|mascot|pok[eé]mon|digimon/i,
- REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b/i;
+ REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b|\b(z-move|g-max move|max move|signature move|special move|finishing move|pok[eé]mon move|move|attack|technique|ability|spell|item|weapon|type)( (in|of|from|used|that)\b|$)/i; // also moves, items and abilities (Bloom Doom is an attack)
 // Rank by name, then check only the closest few: one tiny query each, all at once.
 const ask=(c,p)=>{const q=`ASK{${p.q.replace(/\?c\b/g,'wd:'+c.id)}}`; // one retry with a longer wait: a slow moment isn't a "no"
  return sq(q).catch(()=>sleep(800).then(()=>sq(q,9e3))).then(j=>j.boolean)};
@@ -283,7 +289,7 @@ async function identify(text,p,whole){
  // Name questions judge the name the player gave (or the closest of the character's names to it), not every alias:
  // "Rock Lee" isn't four letters or fewer just because he's also called "Lee".
  for(const c of cs){const ns=[c.name,...(c.alias||[])].filter(Boolean);c.said=ns.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns[0])}
- for(const c of cs.slice(0,3))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
+ for(const c of cs.slice(0,1))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
  // No farming duplicate entries of the same character (a film version, a comics version): they share the best-known one's fame.
  // Only when they look like the same character (their descriptions name the same work), not namesakes from elsewhere.
