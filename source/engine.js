@@ -251,7 +251,7 @@ async function identify(text,p,whole){
  const pf=!hint&&PREF[norm(text)],pi=pf&&cs.findIndex(c=>c.id==pf);if(pi>0)cs.unshift(...cs.splice(pi,1));
  // They named a series and nothing found so far is from it? English Wikipedia often has "Name (Series)" articles
  // (Napoleon (Animal Farm)) whose Wikidata item the searches above missed.
- if(hint&&!cs.some(c=>c.hf>0)){const w=await get('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=3&prop=pageprops&ppprop=wikibase_item&format=json&origin=*&gsrsearch='+encodeURIComponent(text+' '+hint),6e3,0).catch(()=>null),
+ if(hint&&!cs.some(c=>c.hf>0&&c.ns>=.85)){const w=await get('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=3&prop=pageprops&ppprop=wikibase_item&format=json&origin=*&gsrsearch='+encodeURIComponent(text+' '+hint),6e3,0).catch(()=>null),
    hits=Object.values(w?.query?.pages||{}).filter(g=>g.pageprops?.wikibase_item&&!/^(cultural depictions|depictions|list|lists|characters|timeline) (of|in)\b/i.test(g.title)&&sim(text,g.title.replace(/\s*\([^)]*\)$/,''))>=.85);
   if(hits.length){const x=await ents(hits.map(g=>g.pageprops.wikibase_item),'labels|descriptions|aliases|sitelinks').catch(()=>({}));
    for(const g of hits.reverse()){const i=g.pageprops.wikibase_item,e=x[i];if(!e)continue;
@@ -260,7 +260,7 @@ async function identify(text,p,whole){
     const par=(g.title.match(/\(([^)]*)\)$/)||[])[1];c.ns=Math.max(sim(text,c.name),sim(text,g.title.replace(/\s*\([^)]*\)$/,'')));
     c.hf=par&&sim(norm(par),norm(hint))>=.8?1:Math.max(.5,hintFit(c,hint));c.rank=c.ns*2+c.hf;cs.unshift(c)}}}
  // Still nothing from their series? Minor characters often live only as a section of a "List of ... characters" article.
- if(hint&&!cs.some(c=>c.hf>0)){const w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(`"${text}" ${hint} characters`),6e3,0).catch(()=>null),
+ if(hint&&!cs.some(c=>c.hf>0&&c.ns>=.85)){const w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(`"${text}" ${hint} characters`),6e3,0).catch(()=>null),
    lists=(w?.query?.search||[]).map(x=>x.title).filter(t=>/^list of .*characters/i.test(t)).slice(0,2);
   for(const t of lists){const j=await get('https://en.wikipedia.org/w/api.php?action=parse&prop=sections&format=json&origin=*&page='+encodeURIComponent(t),6e3,0).catch(()=>null),
     sec=(j?.parse?.sections||[]).map(x=>({l:x.line.replace(/<[^>]+>/g,''),i:x.index})).find(x=>sim(text,x.l.replace(/\s*\([^)]*\)$/,''))>=.9);
@@ -268,7 +268,7 @@ async function identify(text,p,whole){
     cs.unshift({id:'WP:'+t+'#'+sec.l,name:sec.l.replace(/\s*\([^)]*\)$/,''),alias:[],desc:`fictional character from ${work}`,wp:'',wps:[t,sec.i],fame:0,ns:1,hf:Math.max(.5,hintFit({desc:'from '+work,works:[work]},hint)),rank:3,ok:true,al:1});break}}}
  // Last resort with a named work: a character who only appears in the work's own Wikipedia article (Januarie, in
  // Chaucer's "The Merchant's Tale"). Their name must appear there, capitalised, at least twice.
- if(hint&&!cs.some(c=>c.hf>0)&&/^\p{Lu}/u.test(text.trim())){const w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(hint),6e3,0).catch(()=>null),
+ if(hint&&!cs.some(c=>c.hf>0&&c.ns>=.85)&&/^\p{Lu}/u.test(text.trim())){const w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(hint),6e3,0).catch(()=>null),
    t=(w?.query?.search||[]).map(x=>x.title).find(x=>sim(norm(hint),norm(x.replace(/\s*\([^)]*\)$/,'')))>=.8);
   if(t){const j=await get('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&origin=*&titles='+encodeURIComponent(t),6e3,0).catch(()=>null),
     body=Object.values(j?.query?.pages||{})[0]?.extract||'',nm=text.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),
@@ -800,7 +800,7 @@ async function fdFind(text,hint,ring){
     const clean=via&&g.title==via.to?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
      snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
      work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
-     ns=Math.max(sim(text,clean),inSnip&&clean.split(' ').length<=4?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
+     xw=clean.split(' ').length-norm(text).split(' ').length,ns=Math.max(xw>2?Math.min(sim(text,clean),.8):sim(text,clean),inSnip&&clean.split(' ').length<=4?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
     return{id:`FD:${w}:${g.title}`,name:clean,alias:inSnip&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
      desc:`fictional ${FG.has(w)?'video game ':''}character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
      hf:hint?Math.max(hintFit({desc:`from ${work}`,works:[work,FW[w][0]]},hint),FW[w][1].test(h)?.9:0):0}}).filter(Boolean)}catch{return[]}}))).flat();
