@@ -1,6 +1,3 @@
-# INACTIVE COPY. To turn it on, move this file to .github/workflows/index.yml in the repository.
-# It rebuilds cidx.js (the game's built-in list of ~3,000 well-known characters) on GitHub's servers, which can
-# reach Wikidata, then commits it. It runs when the builder changes, monthly, and on demand (Actions tab -> Run workflow).
 name: Build character index
 on:
   workflow_dispatch:
