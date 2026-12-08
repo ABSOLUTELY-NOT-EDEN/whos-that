@@ -228,6 +228,7 @@ async function timeUp(){
   else{const cs=await lim(look(text,p),15e3);c=cs?.[0];
   if(!c||c.ns<.85)return miss();let b=await lim(best(cs,p),20e3);
   if(!b?.ok&&c.idx){const c2=await lim(identify(text,p,0,1),15e3);if(c2?.length)b=await lim(best(c2,p),20e3)}
+  if(!b?.ok)b=await lim(wider(text,p,cs,b||{c}),20e3);
   if(!b?.ok)return miss();c=b.c}
   const r=await lim(c.rp||(c.rp=rarity(c,p)),20e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
   finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:r.R!=null?why(r):[],late:1})}catch{miss()}}
@@ -247,10 +248,17 @@ async function guess(text){
  if(!cs.length)return busy(0,cs.real?`“${cs.real.name}”${cs.real.desc?` (${cs.real.desc})`:''} isn’t a fictional character. Only made-up characters count — from games, anime, films, TV, books or comics.`:`No fictional character like “${text}” found. Try another spelling or their full name.`);
  alts=cs;busy(1,'Checking…');let b=await best(cs,prompt_());
  if(!b.ok&&cs[0]?.idx){const c2=await identify(text,prompt_(),0,1).catch(()=>null);if(c2?.length){const b2=await best(c2,prompt_());if(b2.ok){alts=c2;b=b2}}} // the index's pick doesn't fit: a lesser-known namesake might
+ if(!b.ok){busy(1,'Checking other characters called that…');b=await wider(text,prompt_(),cs,b)}
  show(b.c,text,b.ok)}
 
 // Same-name characters ("Julia": Sesame Street, Cowboy Bebop, Nineteen Eighty-Four…): check the closest few against
 // the question at once and pick the first that fits and isn't used yet, so autocorrect lands on the one that counts.
+// None of the namesakes fit: look on the big fan wikis for others with that name ("Nero"/"Secre" for a bird: Secre Swallowtail).
+async function wider(text,p,cs,b){if(/\(/.test(text))return b;
+ const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
+  more=((await lim(fdMore(text),9e3))||[]).filter(x=>!cs.some(c=>c.id==x.id||norm(c.name)==norm(x.name)&&c.desc==x.desc)).slice(0,6);
+ if(!more.length)return b;const ok=await Promise.all(more.map(c=>lim(fits(c,p).catch(()=>null),9e3)));
+ const i=more.findIndex((c,k)=>ok[k]&&!used(c));return i>=0?{c:more[i],ok:true}:b}
 async function best(cs,p){
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
   H=Math.min(cs[0].hf||0,.5),near=cs.filter(c=>c.ns>=cs[0].ns-.03&&(c.hf||0)>=H).slice(0,6).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first; a namesake from another series never replaces it
@@ -355,4 +363,4 @@ function challenge(ids,score){const Q=ids.map(byId).filter(Boolean);if(Q.length!
 setTimeout(()=>{const s=document.createElement('script');s.src='cidx.js';s.async=true;s.onerror=()=>s.remove();document.head.append(s)},1500); // the built-in character index (built by GitHub Actions), after the page is up
 if('serviceWorker' in navigator&&/^https:/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{}); // installable on phones
 syncDown();{const m=location.hash.match(/^#c=([\w.]+)-(\d+)/);if(m){history.replaceState(null,'',location.pathname+location.search);challenge(m[1].split('.'),+m[2])}else home()}
-if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,FW,candidates,ents,hintFit}; // test hook, only with #dev in the address
+if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,fdMore,wider,FW,candidates,ents,hintFit}; // test hook, only with #dev in the address

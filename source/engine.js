@@ -124,7 +124,7 @@ P.push(
  {id:'archer',g:'job',t:'A hunter or archer',k:['j',R('hunter|archer|bowman|marksman|markswoman|sniper|huntsman|huntress|crossbow|bow and arrow')]},
  {id:'lawyer',g:'job',t:'A lawyer or judge',k:['j',R('lawyer|attorney|judge|prosecutor|barrister|solicitor|defense attorney|defence attorney|district attorney|magistrate')]},
  {id:'boss',g:'job',t:'A business owner, boss or tycoon',k:['j',R('ceo|businessman|businesswoman|tycoon|entrepreneur|billionaire|shopkeeper|merchant|industrialist|executive|business owner|store owner|shop owner|company president|magnate|mogul|landlord')]},
- {id:'artist',g:'job',t:'A writer or artist',k:['j',R('writer|author|novelist|poet|painter|artist|cartoonist|illustrator|playwright|screenwriter|manga artist|mangaka|sculptor|animator|comic artist')]},
+ {id:'artist',g:'job',t:'A writer or artist',k:['j',R('writer|author|novelist|poet|painter|artist|cartoonist|illustrator|playwright|screenwriter|manga artist|mangaka|sculptor|animator|comic artist'),/(?:refers? to|calls?|considers?|views?|sees?|describes?)\s+(?:his|her|their)\s+[^.]{0,40}?\bas\s+(?:an?\s+|true\s+)?["“]?art\b|(?:admiration for|passion for|love (?:of|for)|obsess\w* with)\s+(?:his|her|their)\s+(?:own\s+)?art\b|\b(?:aspiring|talented|skilled|passionate|self-proclaimed|famous|renowned) (?:artist|painter|sculptor|writer|poet|novelist)\b/i]},
  {id:'farmer',g:'job',t:'A farmer or cowboy',k:['j',R('farmer|rancher|cowboy|cowgirl|shepherd|shepherdess|farmhand|ranch hand|gardener|beekeeper|farm girl|farm boy')]},
  {id:'western',g:'genre',t:'A character from a western',k:['w',R('western|cowboy|wild west|old west|frontier|gunslinger|spaghetti western')]},
  {id:'romance',g:'genre',t:'A character from a romance',k:['w',R('romance|romantic|love story|rom-com|romantic comedy|shōjo|shoujo|dating sim|otome|love triangle')]},
@@ -804,7 +804,7 @@ const FG=new Set('acecombat alanwake angrybirds armoredcore aselia blazblue bloo
 // The second ring: big franchises searched only when no series was named and the core wikis found nothing
 // (so "Secre Swallowtail" works without adding "(Black Clover)").
 const RING2='onepiece naruto dragonball bleach jojo kimetsu-no-yaiba jujutsu-kaisen attackontitan myheroacademia hunterxhunter blackclover fairytail swordartonline chainsaw-man spy-x-family onepunchman frieren bluelock haikyuu yugioh digimon genshin-impact honkai-star-rail sonic finalfantasy kingdomhearts gameofthrones witcher avatar adventuretime gravityfalls stevenuniverse rickandmorty familyguy southpark strangerthings tokyorevengers gintama deathnote codegeass overwatch leagueoflegends'.split(' ');
-async function fdFind(text,hint,ring){
+async function fdFind(text,hint,ring,all){
  if(norm(text).length<3)return null;
  const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=ring?RING2.filter(w=>FW[w]):named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
  const hits=(await Promise.all(ws.map(async w=>{const u=`https://${w}.fandom.com/api.php?format=json&origin=*&`;
@@ -822,7 +822,9 @@ async function fdFind(text,hint,ring){
     return{id:`FD:${w}:${g.title}`,name:clean,alias:inSnip&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
      desc:`fictional ${FG.has(w)?'video game ':''}character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
      hf:hint?Math.max(hintFit({desc:`from ${work}`,works:[work,FW[w][0]]},hint),FW[w][1].test(h)?.9:0):0}}).filter(Boolean)}catch{return[]}}))).flat();
- return hits.filter(x=>x.ns>=.85).sort((a,b)=>b.hf-a.hf||b.rank-a.rank)[0]||null}
+ const ok=hits.filter(x=>x.ns>=.85).sort((a,b)=>b.hf-a.hf||b.rank-a.rank);return all?ok:ok[0]||null}
+// Every fan-wiki character going by this name (core wikis and the big franchises): for when the namesakes found first don't fit ("Nero" for a bird: Secre Swallowtail).
+const fdMore=async text=>{const[a,b]=await Promise.all([fdFind(text,'',0,1).catch(()=>[]),fdFind(text,'',1,1).catch(()=>[])]);const m=new Map();for(const x of[...a||[],...b||[]])m.has(x.id)||m.set(x.id,x);return[...m.values()]};
 
 // A character found only on AniList becomes a candidate with id "AL<number>".
 async function alFind(text,hint){
@@ -893,7 +895,7 @@ async function fits(c,p){
   if(deb)return p.y(+deb);
   if(p.q&&!c.al){const v=await sq(`ASK{${p.q.replace(WD,WD2).replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean).catch(()=>null);if(v!=null)return v}
   return ys.length>0&&p.y(Math.min(...ys))}
- return!!p.k&&p.k[1].test(ev[p.k[0]])}
+ return!!p.k&&(p.k[1].test(ev[p.k[0]])||!!p.k[2]&&p.k[2].test(ev.lead))} // k[2]: a looser test of their full write-up (Deidara calls his explosions "art")
 
 // ===== Rarity: how unlikely is anyone else to think of this character for this prompt? =====
 // Four ingredients, each from 0 (obvious) to 1 (rare); obscurity (fame) weighs most.
