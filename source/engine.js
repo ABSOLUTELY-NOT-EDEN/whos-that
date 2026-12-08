@@ -869,10 +869,10 @@ const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
 //  4. Wikidata's structured data   5. everything written about them (Wikipedia, Fandom, AniList, category tags)
 // Corrections learned from player reports, after review. 'promptId|Qid': true = counts, false = doesn't.
 // Add entries here when reports show the checker got it wrong; they override every other rule.
-const FIX={},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
+const FIX={'artist|Q714051':true},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
- if(p.n)return c.said?p.n(c.said):[c.name,...c.alias].some(p.n);
+ if(p.n)return c.said?[c.said,c.name].some(p.n):[c.name,...c.alias].some(p.n); // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
  if(c.sf==null&&p.q&&!c.al)c.sf=await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
