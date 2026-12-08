@@ -1,0 +1,34 @@
+# INACTIVE COPY. To turn it on, move this file to .github/workflows/index.yml in the repository.
+# It rebuilds cidx.js (the game's built-in list of ~3,000 well-known characters) on GitHub's servers, which can
+# reach Wikidata, then commits it. It runs when the builder changes, monthly, and on demand (Actions tab -> Run workflow).
+name: Build character index
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 3 * *'   # monthly, 3rd day, 04:17 UTC
+  push:
+    branches: [main]
+    paths: ['tools/build-index.mjs', '.github/workflows/index.yml']
+permissions:
+  contents: write
+concurrency:
+  group: build-index
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the index
+        run: node tools/build-index.mjs
+      - name: Commit it if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add cidx.js
+          git diff --cached --quiet || git commit -m "Rebuild character index"
+          git push
