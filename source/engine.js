@@ -289,7 +289,9 @@ async function identify(text,p,whole,again){
  if(!again&&cs[0]?.al&&norm(cs[0].name)!=norm(text)&&near(text,cs[0].name)){const r2=await identify(cs[0].name+(hint?` (${hint})`:''),p,0,1).catch(()=>[]);
   if(r2[0]&&!r2[0].al&&(hint?r2[0].hf>0:1))return r2}
  const typo=c=>[c.name,...(c.alias||[])].some(n=>near(text,n||''));
- cs=cs.filter(c=>c.ns>=.85||typo(c)||c.hf>=.9&&c.ns>=.8);if(!cs.length)return[];
+ // ...unless the extra words they typed are their series ("Spirited Away Chihiro").
+ const xtra=c=>{const nm=norm(c.name),ws=norm(text).split(' ').filter(w=>!nm.includes(w)),d=norm(c.desc||'');return ws.length>0&&ws.length<norm(text).split(' ').length&&ws.every(w=>d.includes(w))};
+ cs=cs.filter(c=>c.ns>=.85||typo(c)||c.hf>=.9&&c.ns>=.8||c.ns>=.6&&xtra(c));if(!cs.length)return[];
  // "Too smart": the name is really a famous real person (60+ Wikipedias), and what matched is a fictional version of them
  // (Family Guy's Hitler, Space Jam's Michael Jordan). It counts, but scores 0 under its own rank. Niche real people aren't affected.
  // A lone surname or first name is enough for the very famous (100+ Wikipedias): "Hitler", "Lincoln", "Einstein".
