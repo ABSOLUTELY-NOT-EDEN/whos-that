@@ -158,6 +158,9 @@ get=async(u,ms=12e3,n=2)=>{for(let i=0;;i++){const a=new AbortController(),t=set
 sq=(q,ms=5e3)=>get(SQ+encodeURIComponent(q),ms,0),
 ents=async(ids,props,more='')=>ids.length?(await get(API+`action=wbgetentities&languages=en&props=${props}&ids=${ids.join('|')}${more}`,8e3,2)).entities||{}:{},
 id=u=>u.split('/').pop(),
+// edit distance, and "a couple of typos away" (Pikachoo/Pikachu, Woodie/Woody)
+lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]},
+near=(x,y)=>{const a=norm(x),b=norm(y);return!!a&&!!b&&lev(a,b)<=Math.max(1,Math.ceil(Math.min(a.length,b.length)/4))},
 norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^the /,''),
 NOTWP=/^(commons|species|wikidata|meta|mediawiki|sources|outreach|wikimania|incubator)wiki$/,
 fameOf=e=>Object.keys(e.sitelinks||{}).filter(k=>/wiki$/.test(k)&&!NOTWP.test(k)).length;
@@ -282,8 +285,7 @@ async function identify(text,p,whole){
  if(real&&(!cs.length||cs[0].ns<.85)||!cs.length){const o=[];o.real=real||all.sort((a,b)=>b.rank-a.rank).find(c=>c.ns>.85);return o}
  // Too far from what they typed to be a fair autocorrect ("Bloom Doom" is not Doctor Doom).
  // A couple of typos are fine ("Pikachoo"); a different name is not.
- const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]},
-  typo=c=>[c.name,...(c.alias||[])].some(n=>{const a=norm(text),b=norm(n||'');return b&&lev(a,b)<=Math.max(1,Math.ceil(Math.min(a.length,b.length)/4))});
+ const typo=c=>[c.name,...(c.alias||[])].some(n=>near(text,n||''));
  cs=cs.filter(c=>c.ns>=.85||typo(c)||c.hf>=.9&&c.ns>=.8);if(!cs.length)return[];
  // "Too smart": the name is really a famous real person (60+ Wikipedias), and what matched is a fictional version of them
  // (Family Guy's Hitler, Space Jam's Michael Jordan). It counts, but scores 0 under its own rank. Niche real people aren't affected.
@@ -797,7 +799,7 @@ async function fdFind(text,hint,ring){
  const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=ring?RING2.filter(w=>FW[w]):named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
  const hits=(await Promise.all(ws.map(async w=>{const u=`https://${w}.fandom.com/api.php?format=json&origin=*&`;
   try{const s=(await get(u+'action=query&list=search&srlimit=5&srprop=snippet&srsearch='+encodeURIComponent(text),6e3,0)).query.search
-     .filter(x=>!/\/(?!Legends$)/.test(x.title)&&(sim(text,x.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''))>=.85||norm(text).split(' ').every(y=>norm(x.snippet.replace(/<[^>]+>/g,'')).includes(y))));
+     .filter(x=>!/\/(?!Legends$)/.test(x.title)&&(sim(text,x.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''))>=.85||near(text,x.title.replace(/\s*\([^)]*\)$/,''))||norm(text).split(' ').every(y=>norm(x.snippet.replace(/<[^>]+>/g,'')).includes(y))));
    const rd=named.length&&!s.some(x=>norm(x.title)==norm(text));if(!s.length&&!rd)return[]; // only check pages that could be them; on a named wiki also try the name as a page title, following redirects ("Steve" -> "Player")
    const q=(await get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max'+(rd?'&redirects=1':'')+'&titles='+encodeURIComponent([...s.map(x=>x.title),...rd?[text]:[]].join('|')),6e3,0)).query,pg=q.pages,
     via=(q.redirects||[]).find(r=>norm(r.from)==norm(text));
@@ -806,7 +808,7 @@ async function fdFind(text,hint,ring){
     const clean=via&&g.title==via.to?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
      snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
      work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
-     xw=clean.split(' ').length-norm(text).split(' ').length,ns=Math.max(xw>2?Math.min(sim(text,clean),.8):sim(text,clean),inSnip&&clean.split(' ').length<=4?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
+     xw=clean.split(' ').length-norm(text).split(' ').length,ns=Math.max(near(text,clean)?.86:0,xw>2?Math.min(sim(text,clean),.8):sim(text,clean),inSnip&&clean.split(' ').length<=4?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
     return{id:`FD:${w}:${g.title}`,name:clean,alias:inSnip&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
      desc:`fictional ${FG.has(w)?'video game ':''}character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
      hf:hint?Math.max(hintFit({desc:`from ${work}`,works:[work,FW[w][0]]},hint),FW[w][1].test(h)?.9:0):0}}).filter(Boolean)}catch{return[]}}))).flat();
