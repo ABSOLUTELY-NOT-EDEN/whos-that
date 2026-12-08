@@ -280,7 +280,10 @@ async function identify(text,p,whole){
  const real=all.filter(c=>!c.ok&&c.ns>=.95&&REAL.test(c.desc)).sort((a,b)=>b.rank-a.rank)[0];
  if(real&&(!cs.length||cs[0].ns<.85)||!cs.length){const o=[];o.real=real||all.sort((a,b)=>b.rank-a.rank).find(c=>c.ns>.85);return o}
  // Too far from what they typed to be a fair autocorrect ("Bloom Doom" is not Doctor Doom).
- cs=cs.filter(c=>c.ns>=.8);if(!cs.length)return[];
+ // A couple of typos are fine ("Pikachoo"); a different name is not.
+ const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]},
+  typo=c=>[c.name,...(c.alias||[])].some(n=>{const a=norm(text),b=norm(n||'');return b&&lev(a,b)<=Math.max(1,Math.ceil(Math.min(a.length,b.length)/4))});
+ cs=cs.filter(c=>c.ns>=.85||typo(c)||c.hf>=.9&&c.ns>=.8);if(!cs.length)return[];
  // "Too smart": the name is really a famous real person (60+ Wikipedias), and what matched is a fictional version of them
  // (Family Guy's Hitler, Space Jam's Michael Jordan). It counts, but scores 0 under its own rank. Niche real people aren't affected.
  // A lone surname or first name is enough for the very famous (100+ Wikipedias): "Hitler", "Lincoln", "Einstein".
