@@ -185,8 +185,9 @@ async function candidates(text,hint){
  let more=[[],[],[],[[],[]]];
  if(hint||!(b.exact&&a.length)){ // with a series named, an exact namesake may be from elsewhere: keep looking ("Woodie (Toy Story)")
   // Tier 2: spelling slips. Wikipedia's "did you mean" fixes badly mangled ones.
-  const fix=get('https://en.wikipedia.org/w/api.php?action=query&list=search&srinfo=suggestion&srlimit=1&format=json&origin=*&srsearch='+encodeURIComponent(text),6e3,0)
-   .then(j=>j.query.searchinfo?.suggestion).catch(()=>0).then(s=>s&&norm(s)!=norm(text)?Promise.all([cirrus(s+CF),wb(s).then(x=>x.ids)]):[[],[]]);
+  const fq=hint?text+' '+hint:text, // with the series, "woodie toy story" -> "woody toy story"
+   fix=get('https://en.wikipedia.org/w/api.php?action=query&list=search&srinfo=suggestion&srlimit=1&format=json&origin=*&srsearch='+encodeURIComponent(fq),6e3,0)
+   .then(j=>j.query.searchinfo?.suggestion).catch(()=>0).then(s=>s&&norm(s)!=norm(fq)?Promise.all([cirrus(s+CF),hint?cirrus(s.split(' ').slice(0,w.length).join(' ')+CF):wb(s).then(x=>x.ids)]):[[],[]]);
   more=await Promise.all([cirrus(w.map(x=>x+'~').join(' ')+CF),
    w.length>1?cirrus(w.map(x=>x+'~').join(' OR ')+CF):[], // any one word right is enough
    cirrus(w.filter(x=>x.length>2).map(x=>x.slice(0,Math.max(3,Math.ceil(x.length*.6)))+'*').join(' ')+CF), // start of each word
