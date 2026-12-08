@@ -350,4 +350,4 @@ $('#snd').onclick=()=>{SFX.toggle();sndIcon()};sndIcon();$('#home').onclick=home
 function challenge(ids,score){const Q=ids.map(byId).filter(Boolean);if(Q.length!=5)return home();G={mode:'c',ch:score,Q,S:{i:0,a:[]}};begin()}
 if('serviceWorker' in navigator&&/^https:/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{}); // installable on phones
 syncDown();{const m=location.hash.match(/^#c=([\w.]+)-(\d+)/);if(m){history.replaceState(null,'',location.pathname+location.search);challenge(m[1].split('.'),+m[2])}else home()}
-if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,FW}; // test hook, only with #dev in the address
+if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,FW,candidates,ents,hintFit}; // test hook, only with #dev in the address
