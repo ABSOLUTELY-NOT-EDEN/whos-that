@@ -183,7 +183,7 @@ async function candidates(text,hint){
    .then(j=>{const s=j.search||[];return{ids:s.map(x=>x.id),exact:s.some(x=>norm(x.match?.text||x.label||'')==norm(t))}}).catch(()=>(o.bad++,{ids:[],exact:false}));
  const [a,b,h]=await Promise.all([cirrus(w.join(' ')+CF),wb(text),hint?Promise.all([cirrus(w.join(' ')+' '+hint+CF),cirrus(w[0]+' '+hint+CF)]).then(x=>x.flat()):[]]);
  let more=[[],[],[],[[],[]]];
- if(!(b.exact&&a.length)&&!(hint&&h.length&&b.exact)){
+ if(hint||!(b.exact&&a.length)){ // with a series named, an exact namesake may be from elsewhere: keep looking ("Woodie (Toy Story)")
   // Tier 2: spelling slips. Wikipedia's "did you mean" fixes badly mangled ones.
   const fix=get('https://en.wikipedia.org/w/api.php?action=query&list=search&srinfo=suggestion&srlimit=1&format=json&origin=*&srsearch='+encodeURIComponent(text),6e3,0)
    .then(j=>j.query.searchinfo?.suggestion).catch(()=>0).then(s=>s&&norm(s)!=norm(text)?Promise.all([cirrus(s+CF),wb(s).then(x=>x.ids)]):[[],[]]);
