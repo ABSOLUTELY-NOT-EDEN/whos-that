@@ -17,7 +17,7 @@ async function get(url, opts = {}, tries = 4) {
       throw new Error('HTTP ' + r.status);
     } catch (e) {
       if (i >= tries) throw e;
-      await sleep(2000 * (i + 1));
+      await sleep(3000 * (i + 1));
     }
   }
 }
@@ -59,13 +59,15 @@ async function worker() {
     const e = out[k++];
     if (!e[6]) continue;
     try {
-      const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(e[6].replace(/ /g, '_'))}/monthly/${from}/${to}`, {}, 2);
+      const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(e[6].replace(/ /g, '_'))}/monthly/${from}/${to}`, {}, 5);
+      await sleep(120); // stay well under the pageview API's rate limit
       const v = (j?.items || []).map(x => x.views);
       e[5] = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0;
     } catch { e[5] = -1; } // unknown: the game will look it up itself
   }
 }
-await Promise.all(Array.from({ length: 8 }, worker));
+await Promise.all(Array.from({ length: 4 }, worker));
+console.error(`${out.filter(e => e[5] < 0).length} reader counts still unknown`);
 
 out.sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1]));
 const stamp = new Date().toISOString().slice(0, 10);
