@@ -73,7 +73,7 @@ P.push(
  {id:'kid',g:'who',t:'A child character',q:'?c wdt:P31/wdt:P279* wd:Q19324463 .',k:['j',R('child|kid|boy|girl|toddler|baby|infant|young son|young daughter|ten-year-old|eight-year-old|grade schooler|elementary')]},
  {id:'royal',g:'who',t:'A king, queen, prince or princess',q:`{${OC('wd:Q116 wd:Q12097 wd:Q61928601 wd:Q28468092')}} UNION {?c wdt:P97 ?x}`,k:['j',R('king|queen|prince|princess|emperor|empress|monarch|royal|heir to the throne|sultan|pharaoh|tsar')]},
  {id:'villain',g:'who',t:'A villain',k:['j',R('villain|supervillain|antagonist|nemesis|archenemy|arch-enemy|evil|dark lord|big bad|tyrant|mastermind')]},
- {id:'ninja',g:'job',t:'A ninja or samurai',q:OC('wd:Q76451138 wd:Q38142'),k:['j',R('ninja|samurai|shinobi|ronin|kunoichi')]},
+ {id:'ninja',g:'job',t:'A ninja or samurai',q:OC('wd:Q76451138 wd:Q38142'),k:['j',R('ninja|samurai|shinobi|ronin|kunoichi|sheikah')]},
  {id:'knight',g:'job',t:'A knight or swordfighter',q:OC('wd:Q102083 wd:Q11397897'),k:['j',R('knight|swordsman|swordswoman|swordfighter|paladin|squire|musketeer|fencer')]},
  {id:'doctor',g:'job',t:'A doctor or scientist',q:OC('wd:Q39631 wd:Q901'),k:['j',R('doctor|physician|surgeon|scientist|professor|inventor|chemist|physicist|biologist|medic|nurse')]},
  {id:'music',g:'job',t:'A musician or singer',q:OC('wd:Q639669 wd:Q177220'),k:['j',R('musician|singer|band|guitarist|drummer|pianist|rapper|idol|pop star|rock star|composer|bassist|violinist|bard|minstrel|troubadour|lute player|songwriter|vocalist|dj')]},
@@ -880,7 +880,8 @@ async function fits(c,p){
   // Nothing in their story says where they're from? Then the work's own country stands in (Peppa Pig: UK, Totoro: Japan),
   // unless the text names another country for them.
   if(c.al||R(P.filter(x=>x.nat&&x.nat!=p.nat).map(x=>x.nat).join('|')).test(ev.i))return false;
-  const k=await originOf(c.id).catch(()=>[]);return k.includes(p.natq)}
+  const k=await originOf(c.id).catch(()=>[]);if(k.includes(p.natq))return true;
+  return new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'i').test(ev.i)} // "from the British children's animated series": the work is British
  if(p.o){const k=c.al?[]:await originOf(c.id).catch(()=>[]);if(k.length)return p.o(k);if(ev.co)return p.o([ORIG[ev.co]||ev.co])}
  if(p.k?.[0]=='g'){if(ev.gender.length)return ev.gender.includes('Q6581072');
   const t=' '+ev.lead.toLowerCase()+' ',f=(t.match(/\b(she|her|hers|herself)\b/g)||[]).length,m=(t.match(/\b(he|him|his|himself)\b/g)||[]).length;
