@@ -244,7 +244,8 @@ async function identify(text,p,whole){
  let cs=all.filter(c=>c.ok).sort((a,b)=>b.rank-a.rank).slice(0,10);
  // Wikidata has no good match? Ask AniList, which has many anime and manga characters Wikidata lacks.
  if(!cs.length||cs[0].ns<.85||hint&&(cs[0].hf<1||cs[0].ns<.95)){ // also when they named a series and the name is only close
-  const ap=alFind(text,hint),f=await fdFind(text,hint).catch(()=>null),a=f&&f.ns>=.95&&(!hint||f.hf>0)?null:await ap; // a sure fan-wiki find needn't wait for AniList
+  const ap=alFind(text,hint);let f=await fdFind(text,hint).catch(()=>null);const a=f&&f.ns>=.95&&(!hint||f.hf>0)?null:await ap;
+  if(!f&&!a&&!hint&&!(cs[0]?.ns>=.85))f=await fdFind(text,null,1).catch(()=>null); // nothing anywhere: try the second ring of big franchises // a sure fan-wiki find needn't wait for AniList
   for(const x of [f,a])if(x){if(hint&&x.hf>(cs[0]?.hf||0))x.ns=Math.max(x.ns,1),x.rank+=x.hf*1.2;if(!cs.length||!(cs[0].ns>=.95&&cs[0].hf>=.5)&&(hint||!(cs[0].ns>=.9&&cs[0].fame>=5))&&(x.ns>cs[0].ns&&(!hint||x.hf>0||cs[0].ns<.85)||x.hf>(cs[0].hf||0)))cs.unshift(x)}} // a find from the wrong series, or one that only repeats a solid Wikidata match, doesn't jump it // a find from the wrong series doesn't jump a good match
  // Shared code names: the character most people mean ("Red Hood" is Jason Todd, though the Joker once used it).
  const pf=!hint&&PREF[norm(text)],pi=pf&&cs.findIndex(c=>c.id==pf);if(pi>0)cs.unshift(...cs.splice(pi,1));
@@ -265,6 +266,14 @@ async function identify(text,p,whole){
     sec=(j?.parse?.sections||[]).map(x=>({l:x.line.replace(/<[^>]+>/g,''),i:x.index})).find(x=>sim(text,x.l.replace(/\s*\([^)]*\)$/,''))>=.9);
    if(sec){const work=t.replace(/^list of /i,'').replace(/ characters.*$/i,'');
     cs.unshift({id:'WP:'+t+'#'+sec.l,name:sec.l.replace(/\s*\([^)]*\)$/,''),alias:[],desc:`fictional character from ${work}`,wp:'',wps:[t,sec.i],fame:0,ns:1,hf:Math.max(.5,hintFit({desc:'from '+work,works:[work]},hint)),rank:3,ok:true,al:1});break}}}
+ // Last resort with a named work: a character who only appears in the work's own Wikipedia article (Januarie, in
+ // Chaucer's "The Merchant's Tale"). Their name must appear there, capitalised, at least twice.
+ if(hint&&!cs.some(c=>c.hf>0)&&/^\p{Lu}/u.test(text.trim())){const w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(hint),6e3,0).catch(()=>null),
+   t=(w?.query?.search||[]).map(x=>x.title).find(x=>sim(norm(hint),norm(x.replace(/\s*\([^)]*\)$/,'')))>=.8);
+  if(t){const j=await get('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&origin=*&titles='+encodeURIComponent(t),6e3,0).catch(()=>null),
+    body=Object.values(j?.query?.pages||{})[0]?.extract||'',nm=text.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),
+    n=(body.match(new RegExp(`(^|[^\\p{L}])${nm}(?![\\p{L}])`,'gu'))||[]).length;
+   if(n>=2)cs.unshift({id:'WP:'+t+'#'+text.trim(),name:text.trim(),alias:[],desc:`character in ${t}`,wp:t,fame:0,ns:1,hf:1,rank:3,ok:true,al:1})}}
  // The "from ..." part matched nothing and the name alone is weak? Maybe it was all one name: try it whole.
  if(hint&&!cs.some(c=>c.hf)&&!(cs[0]?.ns>=.85))return identify(full,p,1);
  // An exact real person beats a loose fictional match ("Taylor Swift" isn't "Tom Swift"): say so, so new players learn the rule.
@@ -774,9 +783,12 @@ princeofpersia|Prince of Persia|prince of persia`.split('\n').map(l=>{const[w,n,
  FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|^([\w.'&:-]+ ){0,3}episodes$|^([\w.'&:-]+ ){0,3}games$|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
 const SKIN={fortnite:/^outfits$|\boutfits$/i,angrybirds:/\b(birds|pigs)$/i,clashroyale:/^troop cards$/i,sims:/\bsims$/i,plantsvszombies:/^(plants|zombies)$/i}; // games whose playable skins are characters
 const FG=new Set('acecombat alanwake angrybirds armoredcore aselia blazblue bloodborne bluearchive callofduty clashofclans clashroyale control cookierun cultofthelamb destiny dragonage ensemblestars fable farcry gearsofwar ghosttrick guiltygear hitman left4dead metalslug ori outlast pacman payday plantsvszombies projectsekai psychonauts sekiro sims snk splintercell streetsofrage tombraider umamusume watchdogs yakuza doom wolfenstein princeofpersia zelda mario sonic pokemon residentevil finalfantasy kingdomhearts elderscrolls fallout halo masseffect gta fireemblem metalgear overwatch leagueoflegends darksouls eldenring minecraft fnaf undertale hollowknight wowpedia starcraft apexlegends fortnite valorant genshin-impact honkai-star-rail megamitensei dragonquest kirby metroid splatoon animalcrossing supersmashbros xenoblade castlevania megaman streetfighter mortalkombat tekken devilmaycry godofwar assassinscreed bioshock borderlands half-life bendy cuphead terraria stardewvalley crashbandicoot spyro banjokazooie slycooper ratchetandclank jakanddaxter danganronpa aceattorney deltarune omori skylanders soulcalibur thelastofus uncharted horizon reddeadredemption ghostoftsushima injustice dishonored prey deadspace silenthill deadbydaylight poppyplaytime helltaker hades bindingofisaac octopathtraveler bravelydefault nier bayonetta pikmin starfox earthbound kidicarus donkeykong wario yoshi fzero layton yokaiwatch inazuma-eleven idolmaster fategrandorder clannad kanon touhou celestegame shovelknight arkham dota2 teamfortress paladins smite marvel-rivals rainbowsix brawlstars heroesofthestorm mobile-legends zenless-zone-zero wutheringwaves honkaiimpact3 warframe witcher'.split(' ')); // wikis whose series started as video games
-async function fdFind(text,hint){
+// The second ring: big franchises searched only when no series was named and the core wikis found nothing
+// (so "Secre Swallowtail" works without adding "(Black Clover)").
+const RING2='onepiece naruto dragonball bleach jojo kimetsu-no-yaiba jujutsu-kaisen attackontitan myheroacademia hunterxhunter blackclover fairytail swordartonline chainsaw-man spy-x-family onepunchman frieren bluelock haikyuu yugioh digimon genshin-impact honkai-star-rail sonic finalfantasy kingdomhearts gameofthrones witcher avatar adventuretime gravityfalls stevenuniverse rickandmorty familyguy southpark strangerthings tokyorevengers gintama deathnote codegeass overwatch leagueoflegends'.split(' ');
+async function fdFind(text,hint,ring){
  if(norm(text).length<3)return null;
- const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
+ const h=norm(hint||''),named=h?Object.keys(FW).filter(w=>FW[w][1].test(h)):[],ws=ring?RING2.filter(w=>FW[w]):named.length?named:Object.keys(FW).filter(w=>FW[w][2]);
  const hits=(await Promise.all(ws.map(async w=>{const u=`https://${w}.fandom.com/api.php?format=json&origin=*&`;
   try{const s=(await get(u+'action=query&list=search&srlimit=5&srprop=snippet&srsearch='+encodeURIComponent(text),6e3,0)).query.search
      .filter(x=>!/\/(?!Legends$)/.test(x.title)&&(sim(text,x.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''))>=.85||norm(text).split(' ').every(y=>norm(x.snippet.replace(/<[^>]+>/g,'')).includes(y))));
@@ -788,7 +800,7 @@ async function fdFind(text,hint){
     const clean=via&&g.title==via.to?via.from:g.title.replace(/\/Legends$/,'').replace(/\s*\([^)]*\)$/,''),hit=s.find(x=>x.title==g.title),
      snip=norm((hit?.snippet||'').replace(/<[^>]+>/g,'')),inSnip=norm(text).split(' ').every(x=>snip.includes(x)),
      work=w=='pixar'?(cats.find(k=>/ characters$/i.test(k)&&!/^(pixar|theme park|male|female|\d)/i.test(k))||'').replace(/ characters$/i,''):'', // other wikis tag traits ("Bad Characters"), not works
-     ns=Math.max(sim(text,clean),inSnip?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
+     ns=Math.max(sim(text,clean),inSnip&&clean.split(' ').length<=4?.9:0),main=/\((earth-616|new earth|prime earth)\)$/i.test(g.title)?.05:/\((earth|universe)-[^)]*\)$/i.test(g.title)?-.5:0;
     return{id:`FD:${w}:${g.title}`,name:clean,alias:inSnip&&sim(text,clean)<.85?[text]:[],fd:`${w}:${g.title.replace(/ /g,'_')}`,
      desc:`fictional ${FG.has(w)?'video game ':''}character from ${work?work+' ('+FW[w][0]+')':FW[w][0]}`,fame:0,ns,rank:ns*2+main-s.indexOf(hit)*.02,ok:true,al:1,
      hf:hint?Math.max(hintFit({desc:`from ${work}`,works:[work,FW[w][0]]},hint),FW[w][1].test(h)?.9:0):0}}).filter(Boolean)}catch{return[]}}))).flat();

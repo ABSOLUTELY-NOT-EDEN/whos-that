@@ -216,16 +216,19 @@ function clock(s){clearInterval(tick);left=s;paused=0;const draw=()=>{$('#tb').s
 // Time ran out: if what's in the box is a character the game recognises (typed in full, or already autocorrected)
 // and they fit the question, count it, as if Lock in had been pressed. Otherwise it's a normal time-out.
 async function timeUp(){
- const q=$('#q'),text=q?.value.trim(),p=prompt_(),miss=()=>finish({to:1,pts:0});
- if(!text||text.length<2)return miss();
+ // Time's up with a name in the box: it counts if it's a character who fits. An answer already shown as fitting is
+ // accepted as is; a check still running is waited for; a slow database never turns a right answer into a miss.
+ const q=$('#q'),p=prompt_(),miss=()=>finish({to:1,pts:0});
  if(q)q.disabled=$('#go').disabled=$('#skip').disabled=true;$('#st').innerHTML='<span class="spin"></span>Time’s up — checking your answer…';
+ for(let i=0;i<75&&paused;i++)await sleep(200); // a guess being checked right now: let it finish
+ const text=q?.value.trim();if(!text||text.length<2)return miss();
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
  try{let c=picked(text,p);
-  if(c){if(!await lim(fits(c,p).catch(()=>null),9e3))return miss()}
-  else{const cs=await lim(look(text,p),9e3);c=cs?.[0];
-  if(!c||c.ns<.85)return miss();const b=await lim(best(cs,p),12e3);if(!b?.ok)return miss();c=b.c}
-  const r=await lim(c.rp||(c.rp=rarity(c,p)),9e3);if(!r)return miss();
-  finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:why(r),late:1})}catch{miss()}}
+  if(c){if(!(pick.ok||await lim(fits(c,p).catch(()=>null),15e3)))return miss()}
+  else{const cs=await lim(look(text,p),15e3);c=cs?.[0];
+  if(!c||c.ns<.85)return miss();const b=await lim(best(cs,p),20e3);if(!b?.ok)return miss();c=b.c}
+  const r=await lim(c.rp||(c.rp=rarity(c,p)),20e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
+  finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:r.R!=null?why(r):[],late:1})}catch{miss()}}
 
 function busy(on,m=''){paused=on;$('#go').disabled=$('#q').disabled=!!on;$('#st').innerHTML=on?`<span class="spin"></span>${esc(m)}`:esc(m);on||$('#q').focus()}
 
@@ -256,7 +259,7 @@ async function show(c,text,known){
  if(!$('#q'))return;busy(0);
  if(ok&&!c.rp)c.rp=rarity(c,p); // score it now, so lock-in is instant
  const used=G.S.a.some(a=>a?.id==c.id);
- const q=$('#q'),hn=(text.match(/\(([^)]+)\)\s*$/)||[])[1];if(q){q.value=c.name+(hn?` (${hn})`:'');pick={p:p.id,v:norm(q.value),c}} // autocorrect: the box now shows who they meant (keeping the series they named), no "did you mean" list
+ const q=$('#q'),hn=(text.match(/\(([^)]+)\)\s*$/)||[])[1];if(q){q.value=c.name+(hn?` (${hn})`:'');pick={p:p.id,v:norm(q.value),c,ok}} // autocorrect: the box now shows who they meant (keeping the series they named), no "did you mean" list
  $('#res').innerHTML=`<div class="m ${ok&&!used?'yes':'no'}"><div class="nm">${esc(c.name)}</div>
   <div class="ds">${esc(c.desc||'fictional character')} · ${wdl(c.id)}</div>
   ${used?`<p class="bad">Already used ${G.mode!='d'?'this set':'today'}.</p>`:ok===null?'<p class="bad">Couldn’t finish checking — the character database is busy.</p><button id="again">Check again</button>':ok?(c.smart?`<p class="bad">🧠 Too smart: that’s ${esc(c.smart)}, a real person. It counts, but scores 0.</p>`:'')+'<button id="lock">Lock in <kbd>Enter</kbd></button>':
