@@ -230,6 +230,11 @@ const worksOf=ids=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator=
 const PREF={'red hood':'Q1087546'};
 async function identify(text,p,whole,again){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
+ // The built-in index (cidx.js, Krillion-style): a name that exactly and uniquely matches a well-known character is
+ // recognised instantly, with no searching. Anything else (series named, typos, shared names) goes the usual way.
+ if(!hint&&!again){const e=idxFind(text);if(e){const c={id:e[0],name:e[1],alias:e[2]?e[2].split('|'):[],desc:e[3],fame:e[4],wp:e[6]||'',ok:true,ns:1,n:0,hf:0,works:[],rank:2,idx:1};
+  if(e[5]>=0)PV[c.id]=e[5];c.said=[c.name,...c.alias].find(a=>norm(a)==norm(text))||c.name;
+  if(p.q)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null);if(p.k||p.y||p.o)evidence(c).catch(()=>0);c.rp=rarity(c,p);return[c]}}
  // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
  let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')}} // Wikidata down: the fan wikis may still know them
  const{ids,sure}=r,e=ids.length?await ents(ids,'labels|descriptions|aliases|sitelinks').catch(()=>null):{};
@@ -942,6 +947,11 @@ async function fdLinks(fd){if(fd in FL)return FL[fd];const i=fd.indexOf(':'),w=f
   n+=j.query.backlinks.length;k=j.continue?.blcontinue;if(!k)break}
  return FL[fd]=n}
 const PV={};
+// cidx.js loads in the background; until it arrives (or if it's missing) every lookup just searches as usual.
+let IDX=null;
+function idxFind(t){const L=self.WT_IDX;if(!L)return null;
+ if(!IDX){IDX=new Map();for(const e of L)for(const n of new Set([e[1],...(e[2]?e[2].split('|'):[])].map(norm)))if(n)(IDX.get(n)||IDX.set(n,[]).get(n)).push(e)}
+ const m=IDX.get(norm(t));return m&&m.length==1?m[0]:null}
 // A-listers whose readers are split across several articles ("Flash" readers mostly land on the mantle's page, not Barry Allen's).
 const ALIST=new Set(['Q2258938']);
 async function views(c){if(c.al||!/^Q\d+$/.test(c.id))return 0;if(c.id in PV)return PV[c.id];

@@ -226,7 +226,9 @@ async function timeUp(){
  try{let c=picked(text,p);
   if(c){if(!(pick.ok||await lim(fits(c,p).catch(()=>null),15e3)))return miss()}
   else{const cs=await lim(look(text,p),15e3);c=cs?.[0];
-  if(!c||c.ns<.85)return miss();const b=await lim(best(cs,p),20e3);if(!b?.ok)return miss();c=b.c}
+  if(!c||c.ns<.85)return miss();let b=await lim(best(cs,p),20e3);
+  if(!b?.ok&&c.idx){const c2=await lim(identify(text,p,0,1),15e3);if(c2?.length)b=await lim(best(c2,p),20e3)}
+  if(!b?.ok)return miss();c=b.c}
   const r=await lim(c.rp||(c.rp=rarity(c,p)),20e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
   finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:r.R!=null?why(r):[],late:1})}catch{miss()}}
 
@@ -243,7 +245,9 @@ async function guess(text){
   try{cs=await look(text,prompt_())}catch{return busy(0,'Couldn’t reach the character database right now. Press Guess again in a moment.')}}
  if(!$('#q'))return;
  if(!cs.length)return busy(0,cs.real?`“${cs.real.name}”${cs.real.desc?` (${cs.real.desc})`:''} isn’t a fictional character. Only made-up characters count — from games, anime, films, TV, books or comics.`:`No fictional character like “${text}” found. Try another spelling or their full name.`);
- alts=cs;busy(1,'Checking…');const b=await best(cs,prompt_());show(b.c,text,b.ok)}
+ alts=cs;busy(1,'Checking…');let b=await best(cs,prompt_());
+ if(!b.ok&&cs[0]?.idx){const c2=await identify(text,prompt_(),0,1).catch(()=>null);if(c2?.length){const b2=await best(c2,prompt_());if(b2.ok){alts=c2;b=b2}}} // the index's pick doesn't fit: a lesser-known namesake might
+ show(b.c,text,b.ok)}
 
 // Same-name characters ("Julia": Sesame Street, Cowboy Bebop, Nineteen Eighty-Four…): check the closest few against
 // the question at once and pick the first that fits and isn't used yet, so autocorrect lands on the one that counts.
@@ -348,6 +352,7 @@ $('#alt').insertAdjacentHTML('afterbegin',LV.map(l=>`<div class="t" style="botto
 $('#snd').onclick=()=>{SFX.toggle();sndIcon()};sndIcon();$('#home').onclick=home;
 // A friend's challenge link: #c=<5 question ids>-<their score>. Free to play, never stored, doesn't touch unlimited.
 function challenge(ids,score){const Q=ids.map(byId).filter(Boolean);if(Q.length!=5)return home();G={mode:'c',ch:score,Q,S:{i:0,a:[]}};begin()}
+{const s=document.createElement('script');s.src='cidx.js';s.async=true;s.onerror=()=>s.remove();document.head.append(s)} // the built-in character index, if built
 if('serviceWorker' in navigator&&/^https:/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{}); // installable on phones
 syncDown();{const m=location.hash.match(/^#c=([\w.]+)-(\d+)/);if(m){history.replaceState(null,'',location.pathname+location.search);challenge(m[1].split('.'),+m[2])}else home()}
 if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,FW,candidates,ents,hintFit}; // test hook, only with #dev in the address
