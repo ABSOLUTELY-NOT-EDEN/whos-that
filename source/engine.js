@@ -18,7 +18,7 @@ NAT=(id,t,q,re)=>({id,g:'from',x:1,nat:re,natq:q,t:`A character from ${t} (withi
 P=[
 {id:'game',g:'m',t:'A video game character',q:M('wd:Q1569167','wd:Q7889'),k:['w',R('video ?game|videogame|game series|visual novel')]},
 {id:'anime',g:'m',t:'A character from anime or manga',q:M('wd:Q80447738 wd:Q87576284','wd:Q1107 wd:Q8274 wd:Q63952888 wd:Q21198342 wd:Q20650540'),k:['w',R('anime|manga|light novel')]},
-{id:'book',g:'m',t:'A character from a book',q:M('wd:Q3658341','wd:Q7725634'),k:['w',R('novel|book|literary|short stor\\w*|novella|fairy tale|poem|epic|myth|fable|play by|children\'s')]},
+{id:'book',g:'m',t:'A character from a book',q:M('wd:Q3658341','wd:Q7725634'),k:['w',R('novel|book|literary|short stor\\w*|novella|fairy tale|tales?|poem|epic|myth|fable|play by|children\'s|canterbury tales|saga|chronicle|verse')]},
 {id:'film',g:'m',t:'A movie character',q:M('wd:Q15773347','wd:Q11424'),k:['w',R('film|movie|motion picture|feature')]},
 {id:'tv',g:'m',t:'A TV series character',q:M('wd:Q15773317','wd:Q5398426'),k:['w',R('television|tv|sitcom|soap opera|web series|animated series|cartoon series|anime series')]},
 {id:'comics',g:'m',t:'A comic book character',q:M('wd:Q1114461','wd:Q1004 wd:Q14406742 wd:Q838795'),k:['w',R('comic|graphic novel|manga|manhwa|manhua|bande dessin\\w*|webcomic|marvel|dc')]},
