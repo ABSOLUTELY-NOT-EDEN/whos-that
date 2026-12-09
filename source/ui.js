@@ -262,7 +262,7 @@ async function wider(text,p,cs,b){if(/\(/.test(text))return b;
 async function best(cs,p){
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
   H=Math.min(cs[0].hf||0,.5),near=cs.filter(c=>c.ns>=cs[0].ns-.03&&(c.hf||0)>=H).slice(0,6).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first; a namesake from another series never replaces it
- if(near.length<2&&!used(cs[0]))return{c:cs[0]};
+ if(near.length<2&&!used(cs[0])){const ok=await lim(fits(cs[0],p).catch(()=>null),9e3);return{c:cs[0],ok:ok==null?undefined:ok}} // stored answers make this instant
  // all checked at once, but the answer comes as soon as the first in line fits (stored answers are instant; namesakes
  // further down may still be checking live)
  const ps=near.map(c=>lim(fits(c,p).catch(()=>null),9e3)),ok=[];
