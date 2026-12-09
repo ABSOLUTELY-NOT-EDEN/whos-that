@@ -224,8 +224,8 @@ function hintFit(c,h){const hn=norm(h||'');if(!hn)return 0;const ts=titles(c);
  const d=' '+[...ts,norm(c.desc||'')].join(' ')+' ',hw=hn.split(' ').filter(x=>x.length>1);
  return hw.length&&hw.every(x=>d.includes(' '+x+' ')||x.length>4&&d.split(' ').some(y=>ed(x,y)>.8))?.5:0}
 // Which works are these characters in? One small query, only when the player named a work.
-const worksOf=ids=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator="|") AS ?ls) WHERE{VALUES ?c {${ids.map(i=>'wd:'+i).join(' ')}}
- ?c wdt:P1441|wdt:P4584|wdt:P8345|wdt:P1080|wdt:P179|wdt:P361 ?w . ?w rdfs:label ?l FILTER(LANG(?l)="en")}GROUP BY ?c`,6e3)
+const worksOf=(ids,ms=6e3)=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator="|") AS ?ls) WHERE{VALUES ?c {${ids.map(i=>'wd:'+i).join(' ')}}
+ ?c wdt:P1441|wdt:P4584|wdt:P8345|wdt:P1080|wdt:P179|wdt:P361 ?w . ?w rdfs:label ?l FILTER(LANG(?l)="en")}GROUP BY ?c`,ms)
  .then(j=>Object.fromEntries(j.results.bindings.map(b=>[id(b.c.value),b.ls.value.split('|')]))).catch(()=>({})):{};
 const PREF={'red hood':'Q1087546'};
 async function identify(text,p,whole,again){
@@ -243,8 +243,11 @@ async function identify(text,p,whole,again){
   c.ns=Math.max(sim(text,c.name),...c.alias.map(a=>sim(text,a)*.97),[c.name,...c.alias].some(a=>near(text,a))?.88:0); // how well the name matches (a couple of typos is still a match)
   // ties between same-name characters go to the one from a well-known franchise
   c.n=n;return c});
- const wk=hint?await worksOf(all.filter(c=>c.ok).slice(0,40).map(c=>c.id)):{};
- for(const c of all){c.works=wk[c.id]||[];
+ // which works they're from: the store knows for the likeliest few at once; Wikidata's query fills in the rest if it's quick
+ const top=hint?all.filter(c=>c.ok).sort((a,b)=>b.ns-a.ns).slice(0,6):[],
+  [wk]=hint?await Promise.all([worksOf(all.filter(c=>c.ok).slice(0,40).map(c=>c.id),3e3),
+   Promise.race([Promise.all(top.map(c=>storeRec(c.id).then(r=>{if(r)c.sw=r.w||[]}).catch(()=>0))),sleep(2500)])]):[{}];
+ for(const c of all){c.works=wk[c.id]||c.sw||[];
   c.hf=hintFit(c,hint); // named the right work? that settles same-name and part-name ties
   if(c.hf&&[c.name,...c.alias].some(a=>part(text,a)))c.ns=Math.max(c.ns,.9); // "Temari Nara" for "Temari"
   c.rank=c.ns*2-c.n*.02+Math.log1p(c.fame)*.03+(fromFranchise(c.desc)?.08:0)+c.hf*1.2}
