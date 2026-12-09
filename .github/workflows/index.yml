@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
-      LIMIT: '3000'          # trial run: a random sample; empty = every character
-      OUT: store-test        # trial output folder; the game reads store/
+      LIMIT: ''              # a number = a random trial sample; empty = every character
+      OUT: store             # the game reads store/ (store-test/ with ?storetest)
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
