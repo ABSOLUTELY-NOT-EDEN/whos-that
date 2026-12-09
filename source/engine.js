@@ -976,13 +976,13 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
  withRec=(c,r)=>Object.assign(c,{Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
 async function storeFind(text,hint,p){
- const m=await Promise.race([nameShard(text),sleep(2500).then(()=>null)]);if(!m)return null;
+ const m=await Promise.race([nameShard(text),sleep(6000).then(()=>null)]);if(!m)return null;
  const k=norm(text);let ids=m[k],ns=1;
  if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
  if(!ids&&k.length>=4){const lim=k.length>=8?2:1,near_=Object.keys(m).filter(x=>x[0]!='~'&&Math.abs(x.length-k.length)<=lim&&lev(k,x)<=lim); // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   if(near_.length){ids=[...new Set(near_.flatMap(x=>m[x]))];ns=.88}} // a couple of typos
  if(!ids)return null;
- const rs=await Promise.race([Promise.all(ids.slice(0,8).map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(3000).then(()=>null)]);if(!rs)return null;
+ const rs=await Promise.race([Promise.all(ids.slice(0,8).map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
  let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns,n:0,hf:0,rank:2,idx:1},r));
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return null}
  for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
