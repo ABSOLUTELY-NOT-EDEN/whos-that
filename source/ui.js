@@ -263,8 +263,11 @@ async function best(cs,p){
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
   H=Math.min(cs[0].hf||0,.5),near=cs.filter(c=>c.ns>=cs[0].ns-.03&&(c.hf||0)>=H).slice(0,6).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first; a namesake from another series never replaces it
  if(near.length<2&&!used(cs[0]))return{c:cs[0]};
- const ok=await Promise.all(near.map(c=>lim(fits(c,p).catch(()=>null),9e3)));
- const i=near.findIndex((c,k)=>ok[k]&&!used(c));return i>=0?{c:near[i],ok:true}:{c:cs[0],ok:ok[0]===false?false:undefined}}
+ // all checked at once, but the answer comes as soon as the first in line fits (stored answers are instant; namesakes
+ // further down may still be checking live)
+ const ps=near.map(c=>lim(fits(c,p).catch(()=>null),9e3)),ok=[];
+ for(let k=0;k<near.length;k++){ok[k]=await ps[k];if(ok[k]&&!used(near[k]))return{c:near[k],ok:true}}
+ return{c:cs[0],ok:ok[0]===false?false:undefined}}
 
 async function show(c,text,known){
  const p=prompt_();busy(1,`Checking ${c.name}…`);let ok=known;if(ok===undefined)try{ok=await fits(c,p)}catch{ok=null} // null = couldn't check, not "doesn't fit"
