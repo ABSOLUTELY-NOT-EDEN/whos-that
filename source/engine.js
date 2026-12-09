@@ -924,7 +924,7 @@ async function rarity(c,p){
    titled=c.R?!!c.R.tl:works.some(w=>names.some(n=>w.n.toLowerCase().includes(n))),
    lead=titled||LEAD.test(c.desc),spread=Math.min(1,(works.length-1)/10),doc=Math.min(1,st/80);
   Object.assign(out,{role:1-Math.max(lead?1:0,(spread+doc)/2),lead,works:works.length,home:home?.n,work:home?1-lg(home.sl):1,homeLangs:home?.sl||0});
-  if(themed)out.theme=home&&p.k[1].test(home.t)?0:1;
+  if(themed)out.theme=home&&(c.R?c.R.th?.includes(p.id):p.k[1].test(home.t))?0:1;
  }catch{out.role=out.work=c.al?.8:.5; // not on Wikidata at all: a deep cut, unless their fan wiki says otherwise
   if(c.fd){const l=await fdLinks(c.fd).catch(()=>null);if(l!=null){const f=Math.log1p(l)/Math.log1p(1000);out.links=l;out.fame=out.role=out.work=1-.7*f*f}}}
  // Obscurity counts most. Weights: fame, role, work, theme.
@@ -962,12 +962,13 @@ const PV={};
 // store/n/<xx>.json: name -> character ids (most famous first), by the name's first two letters ("~word": one word of a longer name)
 // store/c/<n>.json: the characters themselves, by id number % 512: names, description, works, the questions they fit (Y),
 // Wikidata's answers (Q, Q2), country of origin (O) and what rarity needs (R). Built monthly by tools/build-store.mjs.
-const SN={},SC={},SHARDS=512,shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
+const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(location.search)?'store-test/':'store/', // ?storetest: try a trial build
+ shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
  sget=(m,k,u)=>m[k]||(m[k]=fetch(u).then(r=>r.ok?r.json():{}).catch(()=>{delete m[k];return null})),
- nameShard=t=>{const k=norm(t||'');return k.length<2?Promise.resolve(null):sget(SN,shardOf(k),`store/n/${shardOf(k)}.json`)},
- storeRec=async id=>{if(!/^Q\d+$/.test(id))return null;const s=+id.slice(1)%SHARDS;return(await sget(SC,s,`store/c/${s}.json`))?.[id]||null},
+ nameShard=t=>{const k=norm(t||'');return k.length<2?Promise.resolve(null):sget(SN,shardOf(k),`${SD}n/${shardOf(k)}.json`)},
+ storeRec=async id=>{if(!/^Q\d+$/.test(id))return null;const s=+id.slice(1)%SHARDS;return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
- withRec=(c,r)=>Object.assign(c,{Y:r.Y||[],Q:r.Q||[],Q2:r.Q2||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
+ withRec=(c,r)=>Object.assign(c,{Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
 async function storeFind(text,hint,p){
  const m=await Promise.race([nameShard(text),sleep(2500).then(()=>null)]);if(!m)return null;
  const k=norm(text);let ids=m[k],ns=1;

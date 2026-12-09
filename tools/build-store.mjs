@@ -71,7 +71,7 @@ vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
 vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
 const E = vm.runInContext('({P,fits,rarity,evFrom,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2})', ctx);
 const { norm } = E;
-const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n);
+const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
 log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
 
 // ---------- Wikidata "truthy" values (what wdt: means: preferred rank if any, else normal) ----------
@@ -269,12 +269,15 @@ const WP = new Map(); // title -> {t,c}
   log(`readers for ${famous.length} well-known characters (${famous.filter(e => e.views < 0).length} unknown)`);
 }
 
-// ---------- 7. famous real people: their names stay off the fast path (the game's "Too smart" check needs them live) ----------
+// ---------- 7. fictional versions of real people ("Too smart"): kept off the fast path, the game checks them live ----------
 const REAL = new Set();
 {
-  const r = await sparql('SELECT ?h ?l ?sl WHERE { ?h wdt:P31 wd:Q5 ; wikibase:sitelinks ?sl . FILTER(?sl >= 60) ?h rdfs:label ?l FILTER(LANG(?l)="en") }').catch(() => []);
-  for (const b of r) { const n = norm(b.l.value); REAL.add(n); if (+b.sl.value >= 100) n.split(' ').filter(w => w.length > 2).forEach(w => REAL.add(w)); }
-  log(`${r.length} famous real people`);
+  const people = new Set(), analogs = new Set();
+  for (const e of chars) { const h = ids(e, 'P1074'); if (h.length) { analogs.add(e.id); h.forEach(x => people.add(x)); } }
+  const PE = await entities([...people], 'labels|aliases', new Map(), 3);
+  for (const e of PE.values()) [e.labels?.en?.value, ...(e.aliases?.en || []).map(a => a.value)].filter(Boolean).forEach(n => REAL.add(norm(n)));
+  for (const e of chars) if (analogs.has(e.id) || /\b(as depicted|as portrayed|fictional(i[sz]ed)? (version|depiction|portrayal) of|parody of)\b/i.test(e.descriptions?.en?.value || '')) { REAL.add(norm(e.labels.en.value)); e.real = 1; }
+  log(`${analogs.size} fictional versions of ${people.size} real people; ${REAL.size} names left to the live check`);
 }
 
 // ---------- 8. work it all out, with the game's own code ----------
@@ -290,6 +293,7 @@ const recs = [];
   }
   let n = 0, unk = 0;
   for (const e of chars) {
+    if (e.real) continue;
     const name = e.labels.en.value, alias = (e.aliases?.en || []).map(a => a.value).filter(a => a.length > 1 && a.length < 40 && !/\|/.test(a)).slice(0, 10),
       desc = e.descriptions?.en?.value || '', wp = e.sitelinks?.enwiki?.title || '';
     const c = { id: e.id, name, alias, desc, wp, fame: e.fame, ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2 };
@@ -315,7 +319,8 @@ const recs = [];
     }).filter(Boolean).sort((a, b) => b.sl - a.sl);
     const st = Object.values(e.claims || {}).reduce((s, l) => s + l.length, 0);
     const names = [name, ...alias].flatMap(x => x.split(/[\s.]+/)).filter(w => w.length > 3).map(w => w.toLowerCase());
-    const R = { st, nw: works.length, h: works[0] ? { n: works[0].n, t: works[0].t.slice(0, 160), sl: works[0].sl } : null, tl: works.some(w => names.some(x => w.n.toLowerCase().includes(x))) ? 1 : 0 };
+    const R = { st, nw: works.length, h: works[0] ? { n: works[0].n, sl: works[0].sl } : null, tl: works.some(w => names.some(x => w.n.toLowerCase().includes(x))) ? 1 : 0,
+      th: works[0] ? THEMED.filter(p => p.k[1].test(works[0].t)).map(p => p.id) : [] }; // rarity's "is the work about this?" per question
     // evidence text, as gather() would build it from Wikidata and Wikipedia (fan wikis and AniList are left to the live check)
     const le = {}; for (const i of [...new Set([...E.LINK_I.flatMap(P => ids(e, P)), ...E.LINK_W.flatMap(P => ids(e, P))])].slice(0, 50)) { const x = lbl(i); if (x) le[i] = x; }
     const x = Object.fromEntries(Object.keys(e.claims || {}).map(P => [P, truthy(e, P)]));
@@ -326,7 +331,7 @@ const recs = [];
     for (const p of ASKS) { c.sf = null; c.sfp = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
     // works' names, for "Name (Series)" guesses
     const w = [...new Set(['P1441', 'P4584', 'P8345', 'P1080', 'P179', 'P361'].flatMap(P => ids(e, P)).map(i => lbl(i)?.labels?.en?.value).filter(Boolean))].slice(0, 8);
-    recs.push({ id: e.id, n: name, a: alias, d: desc.slice(0, 140), f: c.fame, v: c.v, wp, w, Y, Q, Q2, O, R });
+    recs.push({ id: e.id, n: name, a: alias, d: desc.slice(0, 140), f: c.fame, v: c.v, wp, w, Y, O, R }); // Q and Q2 are within Y wherever they'd say yes
     if (++n % 5000 == 0) log(`  worked out ${n}/${chars.length}`);
   }
   log(`worked out ${recs.length} characters (${unk} pattern answers unknown, ${netCalls} blocked network calls)`);
@@ -354,7 +359,7 @@ for (const [s, m] of Object.entries(N)) {
   writeFileSync(`${OUT}/n/${s}.json`, JSON.stringify(m));
 }
 const C = {};
-for (const r of recs) { const s = +r.id.slice(1) % SHARDS; const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'Q', 'Q2', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
+for (const r of recs) { const s = +r.id.slice(1) % SHARDS; const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
 for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.stringify(C[s] || {}));
 writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 10), characters: recs.length, keys, shards: SHARDS }));
 log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);
