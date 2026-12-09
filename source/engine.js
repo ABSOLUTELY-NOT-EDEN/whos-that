@@ -230,11 +230,9 @@ const worksOf=ids=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator=
 const PREF={'red hood':'Q1087546'};
 async function identify(text,p,whole,again){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
- // The built-in index (cidx.js, Krillion-style): a name that exactly and uniquely matches a well-known character is
- // recognised instantly, with no searching. Anything else (series named, typos, shared names) goes the usual way.
- if(!hint&&!again){const e=idxFind(text);if(e){const c={id:e[0],name:e[1],alias:e[2]?e[2].split('|'):[],desc:e[3],fame:e[4],wp:e[6]||'',ok:true,ns:1,n:0,hf:0,works:[],rank:2,idx:1};
-  if(e[5]>=0)PV[c.id]=e[5];c.said=[c.name,...c.alias].find(a=>norm(a)==norm(text))||c.name;
-  if(p.q)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null);if(p.k||p.y||p.o)evidence(c).catch(()=>0);c.rp=rarity(c,p);return[c]}}
+ // The built-in store (store/, Krillion-style): every Wikidata character, with the questions they fit worked out in
+ // advance. A name in it is recognised from two small files, no searching. Typos, series hints and namesakes too.
+ if(!again){const cs=await storeFind(text,hint,p).catch(()=>null);if(cs?.length)return cs}
  // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
  let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')}} // Wikidata down: the fan wikis may still know them
  const{ids,sure}=r,e=ids.length?await ents(ids,'labels|descriptions|aliases|sitelinks').catch(()=>null):{};
@@ -316,7 +314,8 @@ async function identify(text,p,whole,again){
  // Name questions judge the name the player gave (or the closest of the character's names to it), not every alias:
  // "Rock Lee" isn't four letters or fewer just because he's also called "Lee".
  for(const c of cs){const ns=[c.name,...(c.alias||[])].filter(Boolean);c.said=ns.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns[0])}
- for(const c of cs.slice(0,1))if(p.q&&!c.al)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
+ await Promise.race([Promise.all(cs.slice(0,6).map(c=>storeRec(c.id).then(r=>r&&withRec(c,r)).catch(()=>0))),sleep(1500)]); // stored answers for live finds too
+ for(const c of cs.slice(0,1))if(p.q&&!c.al&&!c.Q)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
  // No farming duplicate entries of the same character (a film version, a comics version): they share the best-known one's fame.
  // Only when they look like the same character (their descriptions name the same work), not namesakes from elsewhere.
@@ -351,6 +350,11 @@ async function gather(c){
    return{t:(g.extract||'').slice(0,3000),c:(g.categories||[]).map(k=>k.title.replace(/^Category:/,''))}}).catch(()=>none):none,
   fd?fandom(fd):none,
   OLD?null:anilist(c)]);
+ return evFrom(c,x,le,wp,fa,al)}
+// Their evidence, from what was fetched (also used by tools/build-store.mjs, so stored answers match live ones).
+function evFrom(c,x,le,wp,fa,al){
+ const vals=ps=>ps.flatMap(p=>(x[p]||[]).map(s=>s.mainsnak.datavalue?.value?.id).filter(Boolean)),vi=vals(LINK_I),vw=vals(LINK_W),
+  gender=(x.P21||[]).map(s=>s.mainsnak.datavalue?.value?.id);
  const T=ids=>ids.map(i=>le[i]?`${le[i].labels?.en?.value||''} (${le[i].descriptions?.en?.value||''})`:'').join('; '),
   sn=(s,n)=>s.split(/(?<=[a-z\)\]"]\.)\s+/).slice(0,n).join(' '),one=s=>sn(s,1),
   lead=(wp.t+' '+fa.t).trim(),first=one(wp.t)+' '+one(fa.t),
@@ -842,7 +846,8 @@ async function anilist(c,find){
     wt:m.map(n=>`${n.title.english||n.title.romaji} (${AC[n.countryOfOrigin]||''} ${AF[n.format]||''}, ${n.startDate?.year||''}, ${n.genres.join(' ')})`).join('; ')}})}
  catch{return null}finally{clearTimeout(t)}}
 
-// Country of origin: the character's own, else first appearance, else earliest work.
+// Country of origin: the character's own, else first appearance, else earliest work. (Stored characters carry it: c.O.)
+const orig=c=>c.O?Promise.resolve(c.O):originOf(c.id).catch(()=>[]);
 async function originOf(i){
  const r=(await sq(`SELECT ?s ?k ?d WHERE{{wd:${i} wdt:P495 ?k BIND(1 AS ?s)}UNION{wd:${i} wdt:P4584 ?w . ?w wdt:P495 ?k BIND(2 AS ?s)}UNION{wd:${i} wdt:P1441|wdt:P1080 ?w . ?w wdt:P495 ?k BIND(3 AS ?s) OPTIONAL{?w wdt:P577|wdt:P571 ?d}}}`)).results.bindings
   .map(b=>({s:+b.s.value,k:id(b.k.value),d:b.d?.value}));
@@ -872,9 +877,10 @@ const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
 const FIX={'artist|Q714051':true},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
+ if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
  if(p.n)return c.said?[c.said,c.name].some(p.n):[c.name,...c.alias].some(p.n); // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
- if(c.sf==null&&p.q&&!c.al)c.sf=await(c.sfp||ask(c,p)).catch(()=>null);
+ if(c.sf==null&&p.q&&!c.al)c.sf=c.Q?c.Q.includes(p.id):await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
  const ev=await evidence(c);
  if(!OLD&&!p.x&&franchise(ev.wr,p))return true;
@@ -883,9 +889,9 @@ async function fits(c,p){
   // unless the text names another country for them.
   {const os=P.filter(x=>x.nat&&x.nat!=p.nat).map(x=>x.nat),o=os.join('|'),bare=ev.i.replace(new RegExp(`\\b(?:${o})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' ');
    if(c.al||R(o).test(bare))return false} // another country named for them (not just for a work they're in)
-  const k=await originOf(c.id).catch(()=>[]);if(k.includes(p.natq))return true;
+  const k=await orig(c);if(k.includes(p.natq))return true;
   return new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'i').test(ev.i)} // "from the British children's animated series": the work is British
- if(p.o){const k=c.al?[]:await originOf(c.id).catch(()=>[]);if(k.length)return p.o(k);if(ev.co)return p.o([ORIG[ev.co]||ev.co])}
+ if(p.o){const k=c.al?[]:await orig(c);if(k.length)return p.o(k);if(ev.co)return p.o([ORIG[ev.co]||ev.co])}
  if(p.k?.[0]=='g'){if(ev.gender.length)return ev.gender.includes('Q6581072');
   const t=' '+ev.lead.toLowerCase()+' ',f=(t.match(/\b(she|her|hers|herself)\b/g)||[]).length,m=(t.match(/\b(he|him|his|himself)\b/g)||[]).length;
   return f>m&&f>1||R('woman|girl|female|princess|queen|heroine|lady|actress|mother|daughter|sister|wife|witch|goddess|empress|duchess').test(c.desc)}
@@ -893,7 +899,7 @@ async function fits(c,p){
   const deb=(ev.lead.match(/(?:first (?:appear\w*|seen|published|introduced)|introduced|debut\w*|created)[^.;]{0,70}?\b(1[5-9]\d\d|20[0-2]\d)\b/i)||[])[1];
   if(intro&&!OLD)return p.y(+intro); // judged by when the character first appeared, not by any year in their story
   if(deb)return p.y(+deb);
-  if(p.q&&!c.al){const v=await sq(`ASK{${p.q.replace(WD,WD2).replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean).catch(()=>null);if(v!=null)return v}
+  if(p.q&&!c.al){const v=c.Q2?c.Q2.includes(p.id):await sq(`ASK{${p.q.replace(WD,WD2).replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean).catch(()=>null);if(v!=null)return v}
   return ys.length>0&&p.y(Math.min(...ys))}
  return!!p.k&&(p.k[1].test(ev[p.k[0]])||!!p.k[2]&&p.k[2].test(ev.lead))} // k[2]: a looser test of their full write-up (Deidara calls his explosions "art")
 
@@ -913,13 +919,9 @@ async function rarity(c,p){
  const themed=(p.g=='who'||p.g=='job')&&p.k&&p.k[0]!='g',
   fame=1-lg(c.fame),out={fame,name:c.name};
  try{if(c.al)throw 0; // not on Wikidata (AniList / Fandom finds): nothing to look up there
-  const r=(await sq(`SELECT ?st ?w ?wl ?wd ?sl (GROUP_CONCAT(DISTINCT ?gl;separator=", ") AS ?g) WHERE{wd:${c.id} wikibase:statements ?st .
-   OPTIONAL{wd:${c.id} wdt:P1441|wdt:P4584|wdt:P179 ?w . ?w wikibase:sitelinks ?sl . OPTIONAL{?w rdfs:label ?wl FILTER(LANG(?wl)="en")}
-   OPTIONAL{?w schema:description ?wd FILTER(LANG(?wd)="en")} OPTIONAL{?w wdt:P136 ?gn . ?gn rdfs:label ?gl FILTER(LANG(?gl)="en")}}}GROUP BY ?st ?w ?wl ?wd ?sl`)).results.bindings,
-   works=r.filter(b=>b.w).map(b=>({n:b.wl?.value||(b.wd?.value||'').replace(/ (directed|by|from) .*/,'')||'',t:`${b.wl?.value||''} ${b.wd?.value||''} ${b.g?.value||''}`,sl:+b.sl.value})).sort((a,b)=>b.sl-a.sl),
-   home=works[0],st=+(r[0]?.st.value||0),
+  const{st,works,home}=c.R?{st:c.R.st,works:{length:c.R.nw},home:c.R.h}:await rowOf(c), // stored characters carry their row (c.R)
    names=[c.name,...c.alias].flatMap(n=>n.split(/[\s.]+/)).filter(w=>w.length>3).map(w=>w.toLowerCase()),
-   titled=works.some(w=>names.some(n=>w.n.toLowerCase().includes(n))),
+   titled=c.R?!!c.R.tl:works.some(w=>names.some(n=>w.n.toLowerCase().includes(n))),
    lead=titled||LEAD.test(c.desc),spread=Math.min(1,(works.length-1)/10),doc=Math.min(1,st/80);
   Object.assign(out,{role:1-Math.max(lead?1:0,(spread+doc)/2),lead,works:works.length,home:home?.n,work:home?1-lg(home.sl):1,homeLangs:home?.sl||0});
   if(themed)out.theme=home&&p.k[1].test(home.t)?0:1;
@@ -942,6 +944,11 @@ async function rarity(c,p){
  if(out.lead&&out.homeLangs>=60&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.star=1}
  if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
  return out}
+// What Wikidata says about how central they are: statement count and the works they're in (most famous first).
+async function rowOf(c){const r=(await sq(`SELECT ?st ?w ?wl ?wd ?sl (GROUP_CONCAT(DISTINCT ?gl;separator=", ") AS ?g) WHERE{wd:${c.id} wikibase:statements ?st .
+   OPTIONAL{wd:${c.id} wdt:P1441|wdt:P4584|wdt:P179 ?w . ?w wikibase:sitelinks ?sl . OPTIONAL{?w rdfs:label ?wl FILTER(LANG(?wl)="en")}
+   OPTIONAL{?w schema:description ?wd FILTER(LANG(?wd)="en")} OPTIONAL{?w wdt:P136 ?gn . ?gn rdfs:label ?gl FILTER(LANG(?gl)="en")}}}GROUP BY ?st ?w ?wl ?wd ?sl`)).results.bindings,
+ works=r.filter(b=>b.w).map(b=>({n:b.wl?.value||(b.wd?.value||'').replace(/ (directed|by|from) .*/,'')||'',t:`${b.wl?.value||''} ${b.wd?.value||''} ${b.g?.value||''}`,sl:+b.sl.value})).sort((a,b)=>b.sl-a.sl);return{st:+(r[0]?.st.value||0),works,home:works[0]}}
 // Average monthly readers of the character's English Wikipedia article over the last year (0 if none). Cached per character.
 // Fan-wiki-only finds: how many of the wiki's articles link to them (up to 1000), as a stand-in for how well known they
 // are there. ~10 links = God-tier deep cut, ~300 (Peely) = Pro, 1000+ (a main character) = Skilled.
@@ -951,14 +958,34 @@ async function fdLinks(fd){if(fd in FL)return FL[fd];const i=fd.indexOf(':'),w=f
   n+=j.query.backlinks.length;k=j.continue?.blcontinue;if(!k)break}
  return FL[fd]=n}
 const PV={};
-// cidx.js loads in the background; until it arrives (or if it's missing) every lookup just searches as usual.
-let IDX=null;
-function idxFind(t){const L=self.WT_IDX;if(!L)return null;
- if(!IDX){IDX=new Map();for(const e of L)for(const n of new Set([e[1],...(e[2]?e[2].split('|'):[])].map(norm)))if(n)(IDX.get(n)||IDX.set(n,[]).get(n)).push(e)}
- const m=IDX.get(norm(t));return m&&m.length==1?m[0]:null}
+// ===== The built-in store =====
+// store/n/<xx>.json: name -> character ids (most famous first), by the name's first two letters ("~word": one word of a longer name)
+// store/c/<n>.json: the characters themselves, by id number % 512: names, description, works, the questions they fit (Y),
+// Wikidata's answers (Q, Q2), country of origin (O) and what rarity needs (R). Built monthly by tools/build-store.mjs.
+const SN={},SC={},SHARDS=512,shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
+ sget=(m,k,u)=>m[k]||(m[k]=fetch(u).then(r=>r.ok?r.json():{}).catch(()=>{delete m[k];return null})),
+ nameShard=t=>{const k=norm(t||'');return k.length<2?Promise.resolve(null):sget(SN,shardOf(k),`store/n/${shardOf(k)}.json`)},
+ storeRec=async id=>{if(!/^Q\d+$/.test(id))return null;const s=+id.slice(1)%SHARDS;return(await sget(SC,s,`store/c/${s}.json`))?.[id]||null},
+ // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
+ withRec=(c,r)=>Object.assign(c,{Y:r.Y||[],Q:r.Q||[],Q2:r.Q2||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
+async function storeFind(text,hint,p){
+ const m=await Promise.race([nameShard(text),sleep(2500).then(()=>null)]);if(!m)return null;
+ const k=norm(text);let ids=m[k],ns=1;
+ if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
+ if(!ids&&k.length>=4){const near_=Object.keys(m).filter(x=>x[0]!='~'&&Math.abs(x.length-k.length)<=3&&near(k,x));
+  if(near_.length){ids=[...new Set(near_.flatMap(x=>m[x]))];ns=.88}} // a couple of typos
+ if(!ids)return null;
+ const rs=await Promise.race([Promise.all(ids.slice(0,8).map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(3000).then(()=>null)]);if(!rs)return null;
+ let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns,n:0,hf:0,rank:2,idx:1},r));
+ if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return null}
+ for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
+ // a bare name that many characters share scores Skilled at most (as in identify())
+ if(!hint&&ns==1&&ids.length>=4&&!/\s/.test(text.trim()))cs.forEach(c=>c.amb=ids.length);
+ if(cs[0]){cs[0].rp=rarity(cs[0],p);if(!cs[0].Y.includes(p.id)&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0)}
+ return cs}
 // A-listers whose readers are split across several articles ("Flash" readers mostly land on the mantle's page, not Barry Allen's).
 const ALIST=new Set(['Q2258938']);
-async function views(c){if(c.al||!/^Q\d+$/.test(c.id))return 0;if(c.id in PV)return PV[c.id];
+async function views(c){if(c.al||!/^Q\d+$/.test(c.id))return 0;if(c.id in PV)return PV[c.id];if(c.v!=null&&c.v>=0)return PV[c.id]=c.v;
  let t=c.wp;if(t==null){const e=(await ents([c.id],'sitelinks','&sitefilter=enwiki'))[c.id];t=c.wp=e?.sitelinks?.enwiki?.title||''}
  if(!t)return PV[c.id]=0;
  const d=new Date(),m=x=>x.toISOString().slice(0,7).replace('-','')+'0100',b=new Date(d.getFullYear()-1,d.getMonth(),1),e=new Date(d.getFullYear(),d.getMonth(),0);

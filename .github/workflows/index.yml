@@ -1,31 +1,36 @@
-name: Build character index
+name: Build character store
 on:
   workflow_dispatch:
   schedule:
     - cron: '17 4 3 * *'   # monthly, 3rd day, 04:17 UTC
   push:
     branches: [main]
-    paths: ['tools/build-index.mjs', '.github/workflows/index.yml']
+    paths: ['tools/build-store.mjs', '.github/workflows/index.yml']
 permissions:
   contents: write
 concurrency:
-  group: build-index
+  group: build-store
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 340
+    env:
+      LIMIT: '3000'          # trial run: a random sample; empty = every character
+      OUT: store-test        # trial output folder; the game reads store/
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Build the index
-        run: node tools/build-index.mjs
+          node-version: 22
+      - name: Build the store
+        run: node tools/build-store.mjs
       - name: Commit it if it changed
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add cidx.js
-          git diff --cached --quiet || git commit -m "Rebuild character index"
-          git pull --rebase origin main && git push
+          git add -A "$OUT" "$OUT-build.log" || git add -A "$OUT-build.log"
+          git diff --cached --quiet || git commit -q -m "Rebuild character store ($OUT)"
+          git pull -q --rebase origin main && git push -q

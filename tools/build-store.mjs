@@ -1,0 +1,361 @@
+// Builds store/: the game's built-in character store (Krillion-style). For every fictional character on Wikidata with an
+// English name it works out, ahead of time and with the game's own rules (source/engine.js), which questions they fit
+// and everything needed to score them. In the game a guess is then a lookup in two small static files instead of a
+// dozen slow database queries; anything the store can't settle (fan-wiki-only characters, a "no") still goes live.
+//
+// Runs on GitHub Actions (.github/workflows/store.yml). Node 20+, no dependencies.
+//   store/n/<xx>.json  names -> character ids, sharded by the name's first two letters
+//   store/c/<nnn>.json characters, sharded by id number % SHARDS
+//   store/meta.json    build date, counts, shard count
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import vm from 'node:vm';
+
+const UA = 'WhosThatGame/1.0 (https://github.com/ABSOLUTELY-NOT-EDEN/whos-that; store builder)';
+const SHARDS = 512, SRC = process.env.SRC || 'source', LIMIT = +(process.env.LIMIT || 0), OUT = process.env.OUT || 'store';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const T0 = Date.now(), LOG = (process.env.OUT || 'store') + '-build.log';
+const log = (...a) => { const l = `[${((Date.now() - T0) / 60000).toFixed(1)}m] ${a.join(' ')}`; console.error(l); appendFileSync(LOG, l + '\n'); };
+writeFileSync(LOG, '');
+process.on('uncaughtException', e => { log('CRASH', e.stack); process.exit(1); });
+process.on('unhandledRejection', e => { log('CRASH', e?.stack || e); process.exit(1); });
+
+// ---------- network ----------
+async function get(url, opts = {}, tries = 6) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(70000), headers: { 'User-Agent': UA, Accept: 'application/json', ...(opts.headers || {}) } });
+      if (r.ok) { const j = await r.json(); if (j?.error?.code == 'maxlag') throw Object.assign(new Error('maxlag'), { wait: 5000 }); return j; }
+      if (r.status === 404) return null;
+      const ra = +r.headers.get('retry-after') || 0;
+      throw Object.assign(new Error('HTTP ' + r.status), { wait: ra * 1000 });
+    } catch (e) {
+      if (i >= tries) throw e;
+      await sleep(Math.max(e.wait || 0, 2000 * 2 ** i));
+    }
+  }
+}
+const sparql = q => get('https://query.wikidata.org/sparql', {
+  method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json' },
+  body: 'query=' + encodeURIComponent(q)
+}).then(j => j.results.bindings);
+const qid = u => u.split('/').pop();
+// Run fn over items with n workers.
+async function pool(items, n, fn) { let k = 0; await Promise.all(Array.from({ length: n }, async () => { while (k < items.length) { const i = k++; await fn(items[i], i); } })); }
+// Keep only what's used (labels, sitelink names, statement ranks and values): full Wikidata records are huge.
+const slim = e => ({
+  id: e.id, labels: e.labels?.en ? { en: { value: e.labels.en.value } } : {}, descriptions: e.descriptions?.en ? { en: { value: e.descriptions.en.value } } : {},
+  aliases: e.aliases?.en ? { en: e.aliases.en.map(a => ({ value: a.value })) } : {},
+  sitelinks: e.sitelinks ? Object.fromEntries(Object.keys(e.sitelinks).map(k => [k, k == 'enwiki' ? { title: e.sitelinks[k].title } : 0])) : undefined,
+  claims: e.claims ? Object.fromEntries(Object.entries(e.claims).map(([P, l]) => [P, l.map(x => {
+    const v = x.mainsnak?.datavalue?.value;
+    return { rank: x.rank, mainsnak: { snaktype: x.mainsnak?.snaktype, datavalue: v ? { value: v.id ? { id: v.id } : v.time ? { time: v.time } : typeof v == 'string' && P == 'P6262' ? v : 0 } : undefined } };
+  })])) : undefined
+});
+// wbgetentities, 50 at a time, into a map. Entities that fail twice are skipped.
+async function entities(ids, props, map = new Map(), workers = 3) {
+  const todo = [...new Set(ids)].filter(i => !map.has(i)), batches = [];
+  for (let i = 0; i < todo.length; i += 50) batches.push(todo.slice(i, i + 50));
+  let done = 0;
+  await pool(batches, workers, async b => {
+    const j = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&maxlag=5&languages=en&props=${props}&ids=${b.join('|')}`).catch(() => null);
+    for (const [id, e] of Object.entries(j?.entities || {})) if (e.missing === undefined) map.set(id, slim(e));
+    if (++done % 200 == 0) log(`  ${props.split('|')[0]}…: ${done}/${batches.length} batches`);
+  });
+  return map;
+}
+
+// ---------- the game's engine, unchanged, in a sandbox with no network ----------
+let netCalls = 0;
+const ctx = vm.createContext({ self: {}, console, setTimeout, clearTimeout, AbortController, URL, fetch: () => { netCalls++; return Promise.reject(new Error('no network in the store builder')); } });
+vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
+vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
+const E = vm.runInContext('({P,fits,rarity,evFrom,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2})', ctx);
+const { norm } = E;
+const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n);
+log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
+
+// ---------- Wikidata "truthy" values (what wdt: means: preferred rank if any, else normal) ----------
+const truthy = (e, P) => { const s = (e?.claims?.[P] || []).filter(x => x.rank != 'deprecated' && x.mainsnak?.snaktype == 'value'); const pr = s.filter(x => x.rank == 'preferred'); return pr.length ? pr : s; };
+const vals = (e, P) => truthy(e, P).map(x => { const v = x.mainsnak.datavalue.value; return v.id || (v.time ? { t: v.time } : null); }).filter(Boolean);
+const ids = (e, P) => vals(e, P).filter(v => typeof v == 'string');
+const tnum = t => { const m = t.match(/^([+-])(\d+)-(\d\d)-(\d\d)/); if (!m) return null; const y = +m[2] * (m[1] == '-' ? -1 : 1); return { y, k: y * 10000 + +m[3] * 100 + +m[4] }; };
+
+// ---------- a tiny evaluator for the game's SPARQL patterns, over fetched facts ----------
+// Supports exactly what the questions use: triples with wdt: paths (a|b, a/b, P279* towards a known class), VALUES,
+// { } UNION { }, MINUS, and the first-appearance date sub-select. Anything else: unknown (the game asks live).
+let CL = {}; // class id -> Set of all its subclasses (itself included)
+const NODES = new Map(); // id -> entity (characters, works, places, universes)
+function parse(q) {
+  const tk = q.replace(/[{}]/g, m => ` ${m} `).replace(/\s\.\s/g, ' . ').replace(/\.\s*$/, ' . ').trim().split(/\s+/);
+  let i = 0;
+  function group() { // until matching }
+    const g = { vals: [], tri: [], or: [], minus: [], sub: [] };
+    while (i < tk.length && tk[i] != '}') {
+      const t = tk[i];
+      if (t == '{') {
+        i++;
+        if (tk[i] == 'SELECT') { // {SELECT (MIN(?a) AS ?d) WHERE{ ... }} FILTER(...)
+          const start = i; while (tk[i] != 'WHERE{' && tk[i] != 'WHERE') i++;
+          const agg = tk.slice(start, i).join(' ').match(/MIN\((\?\w+)\) AS (\?\w+)/);
+          if (tk[i] == 'WHERE') i++; i++;
+          const inner = group(); i++; // inner }
+          i++; // outer }
+          let f = ''; if (/^FILTER/.test(tk[i] || '')) { while (i < tk.length && !/\)$/.test(f.replace(/\s/g, '')) || (f.match(/\(/g) || []).length != (f.match(/\)/g) || []).length) f += ' ' + tk[i++]; }
+          g.sub.push({ v: agg[1], inner, f: f.trim() });
+          continue;
+        }
+        const alts = [group()]; i++;
+        while (tk[i] == 'UNION') { i += 2; alts.push(group()); i++; }
+        g.or.push(alts);
+      } else if (t == 'VALUES') { const v = tk[i + 1]; i += 3; const l = []; while (tk[i] != '}') l.push(tk[i++].replace('wd:', '')); i++; g.vals.push([v, l]); }
+      else if (t == 'MINUS' || t == 'MINUS{') { i += t == 'MINUS' ? 2 : 1; g.minus.push(group()); i++; }
+      else if (t == '.') i++;
+      else { g.tri.push([tk[i], tk[i + 1], tk[i + 2]]); i += 3; }
+    }
+    return g;
+  }
+  const g = group(); if (i < tk.length) throw Error('parse: ' + q);
+  return g;
+}
+const term = (t, b) => t.startsWith('?') ? b[t] : t.replace('wd:', '');
+// objects reachable from node n along path p (string like "wdt:P1441|wdt:P4584" or "wdt:P31/wdt:P279*"); target known for P279*
+function walk(n, path, target) {
+  const out = [];
+  for (const alt of path.split('|')) {
+    const steps = alt.split('/').map(s => s.replace('wdt:', ''));
+    let cur = [n];
+    for (let k = 0; k < steps.length; k++) {
+      const s = steps[k];
+      if (s.endsWith('*')) { // only ever "towards a known class": keep nodes that are (sub)classes of it
+        if (k != steps.length - 1 || !target || !CL[target]) return null;
+        cur = cur.filter(x => typeof x == 'string' && CL[target].has(x)).map(() => target);
+        continue;
+      }
+      cur = cur.flatMap(x => typeof x == 'string' ? (NODES.has(x) ? vals(NODES.get(x), s) : (k == 0 ? [] : null)) : []);
+      if (cur.some(x => x === null)) return null; // needed facts about a node we don't have
+    }
+    out.push(...cur);
+  }
+  return out;
+}
+const same = (a, b) => typeof a == 'string' ? a === b : !!b && typeof b == 'object' && a.t === b.t;
+// all solutions (bindings) of group g extending binding b; null = can't tell
+function solve(g, b) {
+  let sols = [b];
+  for (const [v, l] of g.vals) sols = sols.flatMap(s => s[v] ? (l.includes(s[v]) ? [s] : []) : l.map(x => ({ ...s, [v]: x })));
+  for (const [S, path, O] of g.tri) {
+    const next = [];
+    for (const s of sols) {
+      const subj = term(S, s), obj = O.startsWith('?') ? s[O] : O.replace('wd:', '');
+      const r = walk(subj, path, typeof obj == 'string' ? obj : undefined);
+      if (r === null) return null;
+      if (obj !== undefined) { if (r.some(x => same(x, obj))) next.push(s); }
+      else for (const x of r) next.push({ ...s, [O]: x });
+    }
+    sols = next;
+  }
+  for (const alts of g.or) {
+    const next = [];
+    for (const s of sols) for (const a of alts) { const r = solve(a, s); if (r === null) return null; next.push(...r); }
+    sols = next;
+  }
+  for (const sb of g.sub) { // MIN(?a) over the inner pattern, then the FILTER on its YEAR
+    const next = [];
+    for (const s of sols) {
+      const r = solve(sb.inner, s); if (r === null) return null;
+      const ts = r.map(x => x[sb.v]).filter(x => x && x.t).map(x => tnum(x.t)).filter(Boolean).sort((a, b) => a.k - b.k);
+      if (!ts.length) continue;
+      const Y = ts[0].y, ok = new Function('Y', 'return ' + sb.f.replace(/^FILTER/, '').replace(/YEAR\(\?\w+\)/g, 'Y'))(Y);
+      if (ok) next.push(s);
+    }
+    sols = next;
+  }
+  for (const m of g.minus) sols = sols.filter(s => { const r = solve(m, s); return !(r && r.length); });
+  return sols;
+}
+const ASKC = new Map();
+function ask(c, q) { let g = ASKC.get(q); if (!g) ASKC.set(q, g = parse(q)); const r = solve(g, { '?c': c }); return r === null ? null : r.length > 0; }
+
+// ---------- 1. who's in ----------
+const NOTWP = /^(commons|species|wikidata|meta|mediawiki|sources|outreach|wikimania|incubator)wiki$/;
+log('listing character classes…');
+const classes = (await sparql('SELECT ?ty WHERE { ?ty wdt:P279* wd:Q95074 }')).map(b => qid(b.ty.value));
+log(`${classes.length} classes; listing characters…`);
+const charIds = new Set();
+{
+  // the big classes alone, the rest in batches
+  const sizes = await sparql('SELECT ?ty (COUNT(?c) AS ?n) WHERE { ?ty wdt:P279* wd:Q95074 . ?c wdt:P31 ?ty } GROUP BY ?ty').catch(() => []);
+  const big = new Set(sizes.filter(b => +b.n.value > 20000).map(b => qid(b.ty.value)));
+  const rest = classes.filter(c => !big.has(c)), batches = [...[...big].map(c => [c])];
+  for (let i = 0; i < rest.length; i += 300) batches.push(rest.slice(i, i + 300));
+  await pool(batches, 2, async b => {
+    const r = await sparql(`SELECT ?c WHERE { VALUES ?ty { ${b.map(x => 'wd:' + x).join(' ')} } ?c wdt:P31 ?ty }`).catch(e => { log('  list batch failed', b[0], e.message); return []; });
+    for (const x of r) charIds.add(qid(x.c.value));
+  });
+}
+let IDS = [...charIds].filter(i => /^Q\d+$/.test(i));
+if (LIMIT) IDS = IDS.sort(() => Math.random() - .5).slice(0, LIMIT);
+log(`${IDS.length} characters`);
+
+// ---------- 2. the characters themselves ----------
+const CH = await entities(IDS, 'labels|aliases|descriptions|sitelinks|claims', new Map(), 3);
+const chars = [...CH.values()].filter(e => e.labels?.en?.value && !ids(e, 'P31').includes('Q5'));
+log(`${chars.length} with English names (fetched ${CH.size})`);
+for (const e of chars) NODES.set(e.id, e);
+
+// ---------- 3. what they're linked to ----------
+const W1 = new Set(), PL = new Set(), LBL = new Set();
+for (const e of chars) {
+  for (const P of ['P1441', 'P4584', 'P1080', 'P179', 'P361', 'P8345']) ids(e, P).forEach(x => W1.add(x));
+  ids(e, 'P19').forEach(x => PL.add(x));
+  const vi = E.LINK_I.flatMap(P => ids(e, P)), vw = E.LINK_W.flatMap(P => ids(e, P));
+  [...new Set([...vi, ...vw])].slice(0, 50).forEach(x => LBL.add(x));
+}
+log(`${W1.size} works, ${PL.size} places, ${LBL.size} linked items`);
+const WK = await entities([...W1], 'labels|descriptions|sitelinks|claims', new Map(), 3);
+const PLC = await entities([...PL].filter(x => !NODES.has(x)), 'claims', new Map(), 3);
+for (const [k, v] of [...WK, ...PLC]) if (!NODES.has(k)) NODES.set(k, v);
+// genre names (rarity's "theme" reads them) and labels for the evidence text
+const GEN = new Set(); for (const w of WK.values()) ids(w, 'P136').forEach(x => GEN.add(x));
+const LB = await entities([...new Set([...LBL, ...GEN])].filter(x => !CH.has(x) && !WK.has(x)), 'labels|descriptions', new Map(), 3);
+const lbl = i => CH.get(i) || WK.get(i) || LB.get(i);
+
+// ---------- 4. subclass sets for the patterns ----------
+const targets = new Set();
+for (const p of QP) for (const m of p.q.matchAll(/VALUES \?\w+ \{([^}]*)\}|wdt:P279\* wd:(Q\d+)/g)) (m[1] || m[2]).match(/Q\d+/g).forEach(x => targets.add(x));
+await pool([...targets], 2, async K => {
+  const r = await sparql(`SELECT ?s WHERE { ?s wdt:P279* wd:${K} }`).catch(() => null);
+  if (r) CL[K] = new Set(r.map(b => qid(b.s.value)));
+});
+log(`subclass sets for ${Object.keys(CL).length}/${targets.size} classes`);
+
+// ---------- 5. Wikipedia: lead text and category tags ----------
+const WP = new Map(); // title -> {t,c}
+{
+  const titles = [...new Set(chars.map(e => e.sitelinks?.enwiki?.title).filter(Boolean))], batches = [];
+  for (let i = 0; i < titles.length; i += 20) batches.push(titles.slice(i, i + 20));
+  let done = 0;
+  await pool(batches, 2, async b => {
+    let cont = {}, redir = {};
+    for (let n = 0; n < 10; n++) {
+      const j = await get('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts|categories&exintro=1&explaintext=1&exlimit=20&clshow=!hidden&cllimit=max&maxlag=5&titles='
+        + encodeURIComponent(b.join('|')) + Object.entries(cont).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('')).catch(() => null);
+      if (!j) break;
+      for (const r of j.query?.redirects || []) redir[r.to] = r.from;
+      for (const pg of Object.values(j.query?.pages || {})) {
+        const t = redir[pg.title] || pg.title, o = WP.get(t) || { t: '', c: [] };
+        if (pg.extract && !o.t) o.t = pg.extract.slice(0, 3000);
+        for (const k of pg.categories || []) o.c.push(k.title.replace(/^Category:/, ''));
+        WP.set(t, o);
+      }
+      if (!j.continue) break; cont = j.continue;
+    }
+    if (++done % 200 == 0) log(`  wikipedia: ${done}/${batches.length}`);
+  });
+  log(`${WP.size} Wikipedia articles`);
+}
+
+// ---------- 6. readers (only matters for the well known: caps at Rookie/Skilled) ----------
+{
+  const d = new Date(), m = x => x.toISOString().slice(0, 7).replace('-', '') + '0100';
+  const from = m(new Date(Date.UTC(d.getUTCFullYear() - 1, d.getUTCMonth(), 1))), to = m(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)));
+  const famous = chars.filter(e => e.sitelinks?.enwiki && E.fameOf(e) >= 8);
+  await pool(famous, 4, async e => {
+    try {
+      const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(e.sitelinks.enwiki.title.replace(/ /g, '_'))}/monthly/${from}/${to}`, {}, 5);
+      const v = (j?.items || []).map(x => x.views); e.views = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0;
+    } catch { e.views = -1; }
+    await sleep(100);
+  });
+  log(`readers for ${famous.length} well-known characters (${famous.filter(e => e.views < 0).length} unknown)`);
+}
+
+// ---------- 7. famous real people: their names stay off the fast path (the game's "Too smart" check needs them live) ----------
+const REAL = new Set();
+{
+  const r = await sparql('SELECT ?h ?l ?sl WHERE { ?h wdt:P31 wd:Q5 ; wikibase:sitelinks ?sl . FILTER(?sl >= 60) ?h rdfs:label ?l FILTER(LANG(?l)="en") }').catch(() => []);
+  for (const b of r) { const n = norm(b.l.value); REAL.add(n); if (+b.sl.value >= 100) n.split(' ').filter(w => w.length > 2).forEach(w => REAL.add(w)); }
+  log(`${r.length} famous real people`);
+}
+
+// ---------- 8. work it all out, with the game's own code ----------
+const DW = d => new Set(norm(d || '').split(' ').filter(w => w.length > 3 && !/^(fictional|character|characters|from|with|that|series|film|films|novel|comic|comics|book|video|game|games|anime|manga|television|universe|franchise|appearing|created|main|protagonist|antagonist|version)$/.test(w)));
+const recs = [];
+{
+  // the game shares fame between duplicate entries of one character (a film and a comics version): same here
+  const byName = new Map();
+  for (const e of chars) { const k = norm(e.labels.en.value); (byName.get(k) || byName.set(k, []).get(k)).push(e); }
+  for (const e of chars) {
+    const f = E.fameOf(e), dw = DW(e.descriptions?.en?.value);
+    e.fame = Math.max(f, ...byName.get(norm(e.labels.en.value)).filter(o => o !== e && [...DW(o.descriptions?.en?.value)].some(w => dw.has(w))).map(E.fameOf));
+  }
+  let n = 0, unk = 0;
+  for (const e of chars) {
+    const name = e.labels.en.value, alias = (e.aliases?.en || []).map(a => a.value).filter(a => a.length > 1 && a.length < 40 && !/\|/.test(a)).slice(0, 10),
+      desc = e.descriptions?.en?.value || '', wp = e.sitelinks?.enwiki?.title || '';
+    const c = { id: e.id, name, alias, desc, wp, fame: e.fame, ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2 };
+    // Wikidata pattern answers (Q), and the "earliest work" fallback for era questions (Q2)
+    const Q = [], Q2 = [];
+    for (const p of QP) {
+      const a = ask(e.id, p.q); if (a === null) unk++; else if (a) Q.push(p.id);
+      if (p.y) { const b = ask(e.id, p.q.replace(E.WD, E.WD2)); if (b) Q2.push(p.id); }
+    }
+    // country of origin, as originOf(): their own, else first appearance's, else the earliest work's
+    let O = ids(e, 'P495');
+    if (!O.length) O = ids(e, 'P4584').flatMap(w => ids(NODES.get(w), 'P495'));
+    if (!O.length) {
+      const r = [...ids(e, 'P1441'), ...ids(e, 'P1080')].flatMap(w => { const W = NODES.get(w), d = [...vals(W, 'P577'), ...vals(W, 'P571')].filter(x => x.t).map(x => tnum(x.t)).filter(Boolean).sort((a, b) => a.k - b.k)[0]; return ids(W, 'P495').map(k => ({ k, y: d?.y })); });
+      const ys = r.filter(o => o.y != null).sort((a, b) => a.y - b.y);
+      O = (ys.length ? r.filter(o => o.y === ys[0].y) : r).map(o => o.k);
+    }
+    // rarity's row, as rowOf()
+    const works = [...new Set(['P1441', 'P4584', 'P179'].flatMap(P => ids(e, P)))].map(w => {
+      const W = NODES.get(w); if (!W) return null;
+      const wl = W.labels?.en?.value || '', wd = W.descriptions?.en?.value || '', g = ids(W, 'P136').map(x => lbl(x)?.labels?.en?.value).filter(Boolean).join(', ');
+      return { n: wl || wd.replace(/ (directed|by|from) .*/, '') || '', t: `${wl} ${wd} ${g}`, sl: Object.keys(W.sitelinks || {}).length };
+    }).filter(Boolean).sort((a, b) => b.sl - a.sl);
+    const st = Object.values(e.claims || {}).reduce((s, l) => s + l.length, 0);
+    const names = [name, ...alias].flatMap(x => x.split(/[\s.]+/)).filter(w => w.length > 3).map(w => w.toLowerCase());
+    const R = { st, nw: works.length, h: works[0] ? { n: works[0].n, t: works[0].t.slice(0, 160), sl: works[0].sl } : null, tl: works.some(w => names.some(x => w.n.toLowerCase().includes(x))) ? 1 : 0 };
+    // evidence text, as gather() would build it from Wikidata and Wikipedia (fan wikis and AniList are left to the live check)
+    const le = {}; for (const i of [...new Set([...E.LINK_I.flatMap(P => ids(e, P)), ...E.LINK_W.flatMap(P => ids(e, P))])].slice(0, 50)) { const x = lbl(i); if (x) le[i] = x; }
+    const x = Object.fromEntries(Object.keys(e.claims || {}).map(P => [P, truthy(e, P)]));
+    c.Q = Q; c.Q2 = Q2; c.O = O; c.R = R; c.v = e.views ?? (wp ? 0 : 0);
+    c.evp = Promise.resolve(E.evFrom(c, x, le, WP.get(wp) || { t: '', c: [] }, { t: '', c: [] }, null));
+    if (c.v >= 0) E.PV[c.id] = c.v;
+    const Y = [];
+    for (const p of ASKS) { c.sf = null; c.sfp = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
+    // works' names, for "Name (Series)" guesses
+    const w = [...new Set(['P1441', 'P4584', 'P8345', 'P1080', 'P179', 'P361'].flatMap(P => ids(e, P)).map(i => lbl(i)?.labels?.en?.value).filter(Boolean))].slice(0, 8);
+    recs.push({ id: e.id, n: name, a: alias, d: desc.slice(0, 140), f: c.fame, v: c.v, wp, w, Y, Q, Q2, O, R });
+    if (++n % 5000 == 0) log(`  worked out ${n}/${chars.length}`);
+  }
+  log(`worked out ${recs.length} characters (${unk} pattern answers unknown, ${netCalls} blocked network calls)`);
+}
+
+// ---------- 9. write ----------
+if (existsSync(OUT)) rmSync(OUT, { recursive: true });
+mkdirSync(`${OUT}/n`, { recursive: true }); mkdirSync(`${OUT}/c`, { recursive: true });
+const shard = k => { const s = k.slice(0, 2).replace(/[^a-z0-9]/g, '_'); return s.length == 2 ? s : s + '_'; };
+const N = {}; // shard -> { key: [ids] }  ("~key" = one word of a longer name, e.g. "luffy")
+const add = (k, id, fame, tok) => { if (!k || k.length < 2 || REAL.has(k)) return; const s = shard(k), K = (tok ? '~' : '') + k; const m = N[s] ||= {}; (m[K] ||= []).push([id, fame]); };
+for (const r of recs) {
+  const full = new Set([r.n, ...r.a].map(norm).filter(Boolean));
+  for (const k of full) add(k, r.id, r.f);
+  const ws = norm(r.n).split(' ');
+  if (ws.length > 1) for (const w of new Set([ws[0], ws[ws.length - 1]])) if (w.length >= 4 && !full.has(w)) add(w, r.id, r.f, 1);
+}
+let keys = 0;
+for (const [s, m] of Object.entries(N)) {
+  for (const k of Object.keys(m)) {
+    m[k] = m[k].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    if (k[0] == '~' && m[k].length > 6) delete m[k]; // a common word ("john") is no shortcut
+    else keys++;
+  }
+  writeFileSync(`${OUT}/n/${s}.json`, JSON.stringify(m));
+}
+const C = {};
+for (const r of recs) { const s = +r.id.slice(1) % SHARDS; const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'Q', 'Q2', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
+for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.stringify(C[s] || {}));
+writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 10), characters: recs.length, keys, shards: SHARDS }));
+log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);

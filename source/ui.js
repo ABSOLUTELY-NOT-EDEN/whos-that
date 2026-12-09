@@ -202,7 +202,7 @@ function ask_(){
  <div id="st" class="st"></div><div id="res"></div>
  <div class="row"><button class="ghost" id="skip">Skip</button></div>`;
  const q=$('#q');q.focus();
- q.oninput=()=>{clearTimeout(typeT);const v=q.value.trim();if(v.length>3&&(v.match(/\(/g)||[]).length==(v.match(/\)/g)||[]).length&&!/[\s(\-–—,:]$/.test(v))typeT=setTimeout(()=>look(v,p).catch(()=>0),650)}; // start looking once they pause on a whole name (not mid-bracket), to spare the databases
+ q.oninput=()=>{clearTimeout(typeT);const v=q.value.trim();if(v.length>=2)nameShard(v.replace(/\s*[(\-–—,|\/].*$/,'')); /* fetch the store's name file while they type */if(v.length>3&&(v.match(/\(/g)||[]).length==(v.match(/\)/g)||[]).length&&!/[\s(\-–—,:]$/.test(v))typeT=setTimeout(()=>look(v,p).catch(()=>0),650)}; // start looking once they pause on a whole name (not mid-bracket), to spare the databases
  $('#f').onsubmit=e=>{e.preventDefault();q.value.trim()&&guess(q.value.trim())};
  $('#skip').onclick=()=>finish({skip:1,pts:0});
  clock(G.mode=='d'&&G.S.t!=null?G.S.t:TIME)}
@@ -360,7 +360,6 @@ $('#alt').insertAdjacentHTML('afterbegin',LV.map(l=>`<div class="t" style="botto
 $('#snd').onclick=()=>{SFX.toggle();sndIcon()};sndIcon();$('#home').onclick=home;
 // A friend's challenge link: #c=<5 question ids>-<their score>. Free to play, never stored, doesn't touch unlimited.
 function challenge(ids,score){const Q=ids.map(byId).filter(Boolean);if(Q.length!=5)return home();G={mode:'c',ch:score,Q,S:{i:0,a:[]}};begin()}
-setTimeout(()=>{const s=document.createElement('script');s.src='cidx.js';s.async=true;s.onerror=()=>s.remove();document.head.append(s)},1500); // the built-in character index (built by GitHub Actions), after the page is up
 if('serviceWorker' in navigator&&/^https:/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{}); // installable on phones
 syncDown();{const m=location.hash.match(/^#c=([\w.]+)-(\d+)/);if(m){history.replaceState(null,'',location.pathname+location.search);challenge(m[1].split('.'),+m[2])}else home()}
-if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,fdMore,wider,FW,candidates,ents,hintFit}; // test hook, only with #dev in the address
+if(location.hash=='#dev')window.WT={finish,G:()=>G,identify,fits,rarity,P,fdFind,fdMore,wider,storeFind,storeRec,nameShard,FW,candidates,ents,hintFit}; // test hook, only with #dev in the address
