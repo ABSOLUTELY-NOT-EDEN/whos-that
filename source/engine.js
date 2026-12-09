@@ -355,21 +355,24 @@ async function gather(c){
 function evFrom(c,x,le,wp,fa,al){
  const vals=ps=>ps.flatMap(p=>(x[p]||[]).map(s=>s.mainsnak.datavalue?.value?.id).filter(Boolean)),vi=vals(LINK_I),vw=vals(LINK_W),
   gender=(x.P21||[]).map(s=>s.mainsnak.datavalue?.value?.id);
- const T=ids=>ids.map(i=>le[i]?`${le[i].labels?.en?.value||''} (${le[i].descriptions?.en?.value||''})`:'').join('; '),
+ // Linked items' descriptions only when they're about fiction ("Akatsuki (fictional organization in Naruto)"): a job's
+ // dictionary definition ("officer in government…", "Medical practitioners (scot/9118)") made Homer Simpson a Scottish soldier.
+ const FD=d=>/fictional|\b(in|from|of) (the )?[A-Z0-9]|universe|franchise|series|anime|manga|video game|comic|novel|film/.test(d)?d:'',
+  T=(ids,all)=>ids.map(i=>le[i]?`${le[i].labels?.en?.value||''} (${all?le[i].descriptions?.en?.value||'':FD(le[i].descriptions?.en?.value||'')})`:'').join('; '),
   sn=(s,n)=>s.split(/(?<=[a-z\)\]"]\.)\s+/).slice(0,n).join(' '),one=s=>sn(s,1),
   lead=(wp.t+' '+fa.t).trim(),first=one(wp.t)+' '+one(fa.t),
   nm=new RegExp([c.name,...c.alias].filter(Boolean).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')||'^$','gi'),cl=s=>s.replace(nm,' '),
   cats=OLD?[]:[...wp.c,...fa.c],heads=cats.map(HEAD).filter(Boolean).concat(fa.c.filter(k=>k.split(' ').length<3&&!/character|appearance|image|article|stub/i.test(k))).join('; '),
   // AniList only counts if one of its works matches what Wikidata/Wikipedia say they're from.
   // (w has their own name blanked out so it can't count as evidence; wr keeps it, since "Arsène Lupin" is also the franchise.)
-  ctx=norm(`${c.desc} ${T(vw)} ${one(wp.t)}`),A=al&&al.find(a=>a.w.some(t=>t.length>2&&ctx.includes(t))||!ctx&&a.exact),
+  ctx=norm(`${c.desc} ${T(vw,1)} ${one(wp.t)}`),A=al&&al.find(a=>a.w.some(t=>t.length>2&&ctx.includes(t))||!ctx&&a.exact),
   ad=A?A.d:'',aw=A?A.wt:'';
  if(A&&!gender.length&&A.g)gender.push(A.g=='Female'?'Q6581072':A.g=='Male'?'Q6581097':'');
  if(!gender.length){const k=fa.c.join('; ');if(/\bfemales?\b|female characters/i.test(k))gender.push('Q6581072');else if(/\bmales?\b|male characters/i.test(k))gender.push('Q6581097')} // fan wikis file characters under Males/Females
  return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
-  w:cl(`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw)}; ${first}; ${cats.join('; ')}; ${aw}`,
+  w:cl(`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`,
   f:cl(`${c.desc}; ${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
-  b:`${c.desc}; ${T(vw)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")
+  b:`${c.desc}; ${T(vw,1)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")
   lead:lead+' '+ad,gender,co:A?.co}}
 
 async function fandom(v){
