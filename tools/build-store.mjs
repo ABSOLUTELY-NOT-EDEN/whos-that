@@ -209,6 +209,7 @@ for (const e of chars) {
   ids(e, 'P19').forEach(x => PL.add(x));
   const vi = E.LINK_I.flatMap(P => ids(e, P)), vw = E.LINK_W.flatMap(P => ids(e, P));
   [...new Set([...vi, ...vw])].slice(0, 50).forEach(x => LBL.add(x));
+  ['P7047', 'P463'].flatMap(P => ids(e, P)).forEach(x => LBL.add(x));
 }
 log(`${W1.size} works, ${PL.size} places, ${LBL.size} linked items`);
 const WK = await entities([...W1], 'labels|descriptions|sitelinks|claims', new Map(), 3);
@@ -275,7 +276,9 @@ const REAL = new Set();
   const people = new Set(), analogs = new Set();
   for (const e of chars) { const h = ids(e, 'P1074'); if (h.length) { analogs.add(e.id); h.forEach(x => people.add(x)); } }
   const PE = await entities([...people], 'labels|aliases', new Map(), 3);
-  for (const e of PE.values()) [e.labels?.en?.value, ...(e.aliases?.en || []).map(a => a.value)].filter(Boolean).forEach(n => REAL.add(norm(n)));
+  for (const e of PE.values()) [e.labels?.en?.value, ...(e.aliases?.en || []).map(a => a.value)].filter(Boolean).forEach(n => {
+    const k = norm(n); REAL.add(k); const w = k.split(' '); if (w.length > 1 && w[w.length - 1].length >= 4) REAL.add(w[w.length - 1]); // "Hitler", "Lincoln"
+  });
   for (const e of chars) if (analogs.has(e.id) || /\b(as depicted|as portrayed|fictional(i[sz]ed)? (version|depiction|portrayal) of|parody of)\b/i.test(e.descriptions?.en?.value || '')) { REAL.add(norm(e.labels.en.value)); e.real = 1; }
   log(`${analogs.size} fictional versions of ${people.size} real people; ${REAL.size} names left to the live check`);
 }
@@ -330,7 +333,7 @@ const recs = [];
     const Y = [];
     for (const p of ASKS) { c.sf = null; c.sfp = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
     // works' names, for "Name (Series)" guesses
-    const w = [...new Set(['P1441', 'P4584', 'P8345', 'P1080', 'P179', 'P361'].flatMap(P => ids(e, P)).map(i => lbl(i)?.labels?.en?.value).filter(Boolean))].slice(0, 8);
+    const w = [...new Set(['P1441', 'P4584', 'P8345', 'P1080', 'P179', 'P361', 'P7047', 'P463'].flatMap(P => ids(e, P)).map(i => lbl(i)?.labels?.en?.value).filter(Boolean))].slice(0, 10); // + enemy of, member of: "Joker (Batman)", "Itachi (Akatsuki)"
     recs.push({ id: e.id, n: name, a: alias, d: desc.slice(0, 140), f: c.fame, v: c.v, wp, w, Y, O, R }); // Q and Q2 are within Y wherever they'd say yes
     if (++n % 5000 == 0) log(`  worked out ${n}/${chars.length}`);
   }

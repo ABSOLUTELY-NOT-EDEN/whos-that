@@ -28,7 +28,7 @@ P=[
  k:['i',R(AN+'|robot|android|cyborg|droid|mecha|alien|extraterrestrial|demon|devil|ghost|spirit|god|goddess|deity|monster|dragon|vampire|elf|dwarf|troll|ogre|goblin|orc|zombie|undead|artificial intelligence|\\bai\\b|computer program|youkai|y[oō]kai|angel|fairy|giant|titan|golem|kaiju|hollow|shinigami|slime|mermaid|centaur|werewolf|skeleton|toy|doll|puppet|machine|vehicle|car|train|plant|tree')]},
 {id:'monster',g:'who',t:'A monster',q:'?c wdt:P31/wdt:P279* wd:Q276453 .',k:['j',R('monster|kaiju|beast|ogre|troll|goblin|demon|yeti|ghoul|vampire|werewolf|zombie|dragon|cyclops|golem|minotaur|gorgon|hydra|sea serpent|bogeyman|boogeyman|creature')]},
 {id:'superpower',g:'who',t:'A character with superpowers',q:'{?c wdt:P2563 ?x} UNION {?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q188784 wd:Q3855553 wd:Q2248485}}',k:['j',R('super ?power|super ?hero|superhuman|mutant|metahuman|super-?strength|telekine\\w*|telepath\\w*|devil fruit|quirk|stand user|chakra|ki\\b|magic\\w*|sorcer\\w*|wizard|witch|psychic|esper|demigod|god\\b|immortal\\w*|shape-?shift\\w*|teleport\\w*|invisib\\w*|flight|powers|abilities')]},
-{id:'detective',g:'job',t:'A detective',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q842782 wd:Q19385508 wd:Q1058617 wd:Q3656924}',k:['j',R('detective|investigator|sleuth|inspector|private eye|gumshoe|consulting')]},
+{id:'detective',g:'job',t:'A detective',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q842782 wd:Q19385508 wd:Q1058617 wd:Q3656924}',k:['j',R('detective|investigator|sleuth|(?<!safety |health |building |ticket |tax |food |fire |school )inspector|private eye|gumshoe|consulting')]},
 {id:'student',g:'job',t:'A student',q:'?c wdt:P106 ?o . VALUES ?o {wd:Q15360275 wd:Q48282}',k:['j',R('student|pupil|schoolgirl|schoolboy|school ?kid|high[- ]schooler|freshman|sophomore|undergrad\\w*|apprentice|cadet|trainee|academy|attends|classmate')]},
 {id:'military',g:'job',t:'A soldier or military officer',q:'?c wdt:P106 ?o . VALUES ?o {wd:Q189290 wd:Q4991371 wd:Q47064 wd:Q1250916}',k:['j',R('soldier|military|army|navy|naval|admiral|general\\b|lieutenant|colonel|sergeant|corporal|major\\b|commander|marines?\\b|knight|samurai|warrior|mercenary|trooper|stormtrooper|veteran|officer|squad|captain of the guard|ninja|legion')]},
 {id:'pirate',g:'job',t:'A pirate',q:'?c wdt:P106 wd:Q10729326 .',k:['j',R('pirate|buccaneer|corsair|privateer|freebooter|sea ?rover|viking')]},
@@ -360,7 +360,7 @@ function evFrom(c,x,le,wp,fa,al){
   gender=(x.P21||[]).map(s=>s.mainsnak.datavalue?.value?.id);
  // Linked items' descriptions only when they're about fiction ("Akatsuki (fictional organization in Naruto)"): a job's
  // dictionary definition ("officer in government…", "Medical practitioners (scot/9118)") made Homer Simpson a Scottish soldier.
- const FD=d=>/fictional|\b(in|from|of) (the )?[A-Z0-9]|universe|franchise|series|anime|manga|video game|comic|novel|film/.test(d)?d:'',
+ const FD=d=>/fictional|\b(in|from) (the )?[A-Z0-9]|universe|franchise|series|anime|manga|video game|comic|novel|film/.test(d)?d:'',
   T=(ids,all)=>ids.map(i=>le[i]?`${le[i].labels?.en?.value||''} (${all?le[i].descriptions?.en?.value||'':FD(le[i].descriptions?.en?.value||'')})`:'').join('; '),
   sn=(s,n)=>s.split(/(?<=[a-z\)\]"]\.)\s+/).slice(0,n).join(' '),one=s=>sn(s,1),
   lead=(wp.t+' '+fa.t).trim(),first=one(wp.t)+' '+one(fa.t),
@@ -979,7 +979,7 @@ async function storeFind(text,hint,p){
  const m=await Promise.race([nameShard(text),sleep(2500).then(()=>null)]);if(!m)return null;
  const k=norm(text);let ids=m[k],ns=1;
  if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
- if(!ids&&k.length>=4){const near_=Object.keys(m).filter(x=>x[0]!='~'&&Math.abs(x.length-k.length)<=3&&near(k,x));
+ if(!ids&&k.length>=4){const lim=k.length>=8?2:1,near_=Object.keys(m).filter(x=>x[0]!='~'&&Math.abs(x.length-k.length)<=lim&&lev(k,x)<=lim); // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   if(near_.length){ids=[...new Set(near_.flatMap(x=>m[x]))];ns=.88}} // a couple of typos
  if(!ids)return null;
  const rs=await Promise.race([Promise.all(ids.slice(0,8).map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(3000).then(()=>null)]);if(!rs)return null;
