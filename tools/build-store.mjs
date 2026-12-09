@@ -20,7 +20,7 @@ process.on('uncaughtException', e => { log('CRASH', e.stack); process.exit(1); }
 process.on('unhandledRejection', e => { log('CRASH', e?.stack || e); process.exit(1); });
 
 // ---------- network ----------
-async function get(url, opts = {}, tries = 6) {
+async function get(url, opts = {}, tries = 4) {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(70000), headers: { 'User-Agent': UA, Accept: 'application/json', ...(opts.headers || {}) } });
@@ -30,7 +30,7 @@ async function get(url, opts = {}, tries = 6) {
       throw Object.assign(new Error('HTTP ' + r.status), { wait: ra * 1000 });
     } catch (e) {
       if (i >= tries) throw e;
-      await sleep(Math.max(e.wait || 0, 2000 * 2 ** i));
+      await sleep(Math.min(30000, Math.max(e.wait || 0, 2000 * 2 ** i)));
     }
   }
 }
@@ -183,15 +183,14 @@ const classes = (await sparql('SELECT ?ty WHERE { ?ty wdt:P279* wd:Q95074 }')).m
 log(`${classes.length} classes; listing characters…`);
 const charIds = new Set();
 {
-  // the big classes alone, the rest in batches
-  const sizes = await sparql('SELECT ?ty (COUNT(?c) AS ?n) WHERE { ?ty wdt:P279* wd:Q95074 . ?c wdt:P31 ?ty } GROUP BY ?ty').catch(() => []);
-  const big = new Set(sizes.filter(b => +b.n.value > 20000).map(b => qid(b.ty.value)));
-  const rest = classes.filter(c => !big.has(c)), batches = [...[...big].map(c => [c])];
-  for (let i = 0; i < rest.length; i += 300) batches.push(rest.slice(i, i + 300));
-  await pool(batches, 2, async b => {
-    const r = await sparql(`SELECT ?c WHERE { VALUES ?ty { ${b.map(x => 'wd:' + x).join(' ')} } ?c wdt:P31 ?ty }`).catch(e => { log('  list batch failed', b[0], e.message); return []; });
+  // one small query per class: big multi-class queries time out
+  let done = 0, failed = 0;
+  await pool(classes, 4, async ty => {
+    const r = await sparql(`SELECT ?c WHERE { ?c wdt:P31 wd:${ty} }`).catch(() => { failed++; return []; });
     for (const x of r) charIds.add(qid(x.c.value));
+    if (++done % 1000 == 0) log(`  ${done}/${classes.length} classes, ${charIds.size} characters`);
   });
+  log(`listing done (${failed} classes failed)`);
 }
 let IDS = [...charIds].filter(i => /^Q\d+$/.test(i));
 if (LIMIT) IDS = IDS.sort(() => Math.random() - .5).slice(0, LIMIT);
