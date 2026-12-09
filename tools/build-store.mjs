@@ -57,7 +57,7 @@ async function entities(ids, props, map = new Map(), workers = 3) {
   for (let i = 0; i < todo.length; i += 50) batches.push(todo.slice(i, i + 50));
   let done = 0;
   await pool(batches, workers, async b => {
-    const j = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&maxlag=5&languages=en&props=${props}&ids=${b.join('|')}`).catch(() => null);
+    const j = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&languages=en&props=${props}&ids=${b.join('|')}`).catch(() => null);
     for (const [id, e] of Object.entries(j?.entities || {})) if (e.missing === undefined) map.set(id, slim(e));
     if (++done % 200 == 0) log(`  ${props.split('|')[0]}…: ${done}/${batches.length} batches`);
   });
@@ -237,7 +237,7 @@ const WP = new Map(); // title -> {t,c}
   await pool(batches, 2, async b => {
     let cont = {}, redir = {};
     for (let n = 0; n < 10; n++) {
-      const j = await get('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts|categories&exintro=1&explaintext=1&exlimit=20&clshow=!hidden&cllimit=max&maxlag=5&titles='
+      const j = await get('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts|categories&exintro=1&explaintext=1&exlimit=20&clshow=!hidden&cllimit=max&titles='
         + encodeURIComponent(b.join('|')) + Object.entries(cont).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('')).catch(() => null);
       if (!j) break;
       for (const r of j.query?.redirects || []) redir[r.to] = r.from;

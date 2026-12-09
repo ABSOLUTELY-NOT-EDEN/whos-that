@@ -27,10 +27,10 @@ jobs:
       - name: Build the store
         run: node tools/build-store.mjs
       - name: Commit it if it changed
-        if: always()
+        if: success() || failure()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add -A "$OUT" "$OUT-build.log" || git add -A "$OUT-build.log"
           git diff --cached --quiet || git commit -q -m "Rebuild character store ($OUT)"
-          git pull -q --rebase origin main && git push -q
+          git pull -q --rebase -X theirs origin main && git push -q
