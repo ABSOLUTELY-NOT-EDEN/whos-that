@@ -280,11 +280,12 @@ const WP = new Map(); // title -> {t,c}
 const REAL = new Set();
 {
   const people = new Set(), analogs = new Set();
-  for (const e of chars) { const h = ids(e, 'P1074'); if (h.length) { analogs.add(e.id); h.forEach(x => people.add(x)); } }
-  const PE = await entities([...people], 'labels|aliases', new Map(), 3);
+  for (const e of chars) ids(e, 'P1074').forEach(x => people.add(x));
+  const PE0 = await entities([...people], 'labels|aliases|claims', new Map(), 3), PE = new Map([...PE0].filter(([, e]) => ids(e, 'P31').includes('Q5'))); // real humans only: Hamlet is 'based on' Amleth, a legend
   for (const e of PE.values()) [e.labels?.en?.value, ...(e.aliases?.en || []).map(a => a.value)].filter(Boolean).forEach(n => {
     const k = norm(n); REAL.add(k); const w = k.split(' '); if (w.length > 1 && w[w.length - 1].length >= 4) REAL.add(w[w.length - 1]); // "Hitler", "Lincoln"
   });
+  for (const e of chars) if (ids(e, 'P1074').some(x => PE.has(x))) analogs.add(e.id);
   for (const e of chars) if (analogs.has(e.id) || /\b(as depicted|as portrayed|fictional(i[sz]ed)? (version|depiction|portrayal) of|parody of)\b/i.test(e.descriptions?.en?.value || '')) { REAL.add(norm(e.labels.en.value)); e.real = 1; }
   log(`${analogs.size} fictional versions of ${people.size} real people; ${REAL.size} names left to the live check`);
 }

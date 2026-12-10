@@ -389,13 +389,14 @@ function evFrom(c,x,le,wp,fa,al){
 // The character box's family and job fields, as plain phrases: "Metal Lee (Son)" -> "has a son: Metal Lee". Family from a
 // later series (Rock Lee's son is from Boruto) is often only here.
 function boxFacts(h){
- const a=(h.match(/<aside[\s\S]*?<\/aside>/)||[''])[0];if(!a)return'';const out=[];
- for(const m of a.matchAll(/data-source="([^"]+)"[\s\S]*?<div class="pi-data-value[^"]*">([\s\S]*?)<\/div>/g)){
-  const k=m[1].toLowerCase();if(!/famil|relativ|relation|parent|father|mother|child|offspring|son|daughter|spouse|partner|husband|wife|sibling|brother|sister|occupation|profession|job|class|rank|position/.test(k))continue;
-  const items=m[2].replace(/<br\s*\/?>|<li>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&#?\w+;/g,' ').split(/\n|;/).map(x=>x.replace(/\[\d+\]/g,'').trim()).filter(Boolean).slice(0,20);
-  if(/occupation|profession|job|class|rank|position/.test(k)){out.push('occupation: '+items.join(', '));continue}
-  for(const x of items){const r=x.match(/^(.*?)\s*\(([^)]+)\)\s*$/);if(r)out.push(`has a ${r[2].toLowerCase().replace(/^(older|younger|elder|eldest|first|second|third|late|deceased)\s+/,'')}: ${r[1]}`);else out.push(`${k}: ${x}`)}}
- return out.length?out.join('; ')+'. ':''}
+ // the box: a modern <aside> infobox, or an older table one (the Naruto wiki's)
+ const a=(h.match(/<aside[\s\S]*?<\/aside>/)||h.match(/<table[^>]*class="[^"]*infobox[\s\S]*?<\/table>/)||[''])[0];if(!a)return'';
+ const t=a.replace(/<h3[^>]*>([\s\S]*?)<\/h3>/g,'\n$1: ').replace(/<\/th>/g,': ').replace(/<br\s*\/?>|<li>|<\/tr>|<\/div>/gi,'\n')
+  .replace(/<[^>]+>/g,'').replace(/&#?\w+;/g,' ').replace(/\[\d+\]/g,'').replace(/[ \t]+/g,' ');
+ const out=[],ROLE='son|daughter|sons|daughters|child|children|stepson|stepdaughter|adoptive son|adoptive daughter|adopted son|adopted daughter|father|mother|adoptive father|adoptive mother|stepfather|stepmother|parents?|wife|husband|spouse|fiancée?|ex-wife|ex-husband|brother|sister|half-brother|half-sister|twin brother|twin sister|twin|older brother|younger brother|older sister|younger sister|elder brother|elder sister';
+ for(const m of t.matchAll(new RegExp(`([^\\n:;,()]{2,40}?)\\s*\\(((?:${ROLE}))\\)`,'gi')))out.push(`has a ${m[2].toLowerCase().replace(/^(older|younger|elder) /,'')}: ${m[1].trim()}`); // "Metal Lee (Son)"
+ for(const m of t.matchAll(/(?:^|\n)\s*(occupation|profession|occupations|job|class|position|rank)\s*:?\s*\n?\s*([^\n]{2,120})/gi))out.push('occupation: '+m[2].trim());
+ return out.length?[...new Set(out)].slice(0,25).join('; ')+'. ':''}
 async function fandom(v){
  const[w,...t]=v.split(':'),pg=encodeURIComponent(t.join(':')),u=`https://${w}.fandom.com/api.php?format=json&origin=*&redirects=1&`;if(!w||!t.length)return{t:'',c:[]};
  let box='';const[s,c]=await Promise.all([
