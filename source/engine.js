@@ -926,7 +926,9 @@ async function fits(c,p){
   if(deb)return p.y(+deb);
   if(p.q&&!c.al){const v=c.Q2?c.Q2.includes(p.id):await sq(`ASK{${p.q.replace(WD,WD2).replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean).catch(()=>null);if(v!=null)return v}
   return ys.length>0&&p.y(Math.min(...ys))}
- return!!p.k&&(p.k[1].test(ev[p.k[0]])||!!p.k[2]&&p.k[2].test(ev.lead))} // k[2]: a looser test of their full write-up (Deidara calls his explosions "art")
+ // What they are, not what they deal with: "Fictional monster hunters", "Care of Magical Creatures", "Viking fantasy"
+ const tx=p.g=='who'||p.g=='job'?ev[p.k[0]].replace(/\b(?!bounty\b)[\w-]+ (hunters?|slayers?|killers?|tamers?|trainers?|keepers?|experts?|fighters?|fantasy|films?|movies?|games?)\b/gi,' $1').replace(/care of magical creatures|magical creatures|monsters? of the week/gi,' '):ev[p.k[0]];
+ return!!p.k&&(p.k[1].test(tx)||!!p.k[2]&&p.k[2].test(ev.lead))} // k[2]: a looser test of their full write-up (Deidara calls his explosions "art")
 
 // ===== Rarity: how unlikely is anyone else to think of this character for this prompt? =====
 // Four ingredients, each from 0 (obvious) to 1 (rare); obscurity (fame) weighs most.
