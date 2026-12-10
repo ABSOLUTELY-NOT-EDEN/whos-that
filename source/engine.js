@@ -994,7 +994,9 @@ const PV={};
 // Wikidata's answers (Q, Q2), country of origin (O) and what rarity needs (R). Built monthly by tools/build-store.mjs.
 const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(location.search)?'store-test/':'store/', // ?storetest: try a trial build
  shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
- sget=(m,k,u)=>m[k]||(m[k]=fetch(u).then(r=>r.ok?r.json():{}).catch(()=>{delete m[k];return null})),
+ // which build: file addresses carry its date, so a new monthly build is fetched at once and saved copies stay valid
+ SV=typeof fetch=='function'?fetch(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(m=>m.built||'').catch(()=>''):Promise.resolve(''),
+ sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>fetch(u+'?b='+v)).then(r=>r.ok?r.json():{}).catch(()=>{delete m[k];return null})),
  nameShard=t=>{const k=norm(t||'');return k.length<2?Promise.resolve(null):sget(SN,shardOf(k),`${SD}n/${shardOf(k)}.json`)},
  storeRec=async id=>{if(!/^Q\d+$/.test(id))return null;const s=+id.slice(1)%SHARDS;return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
