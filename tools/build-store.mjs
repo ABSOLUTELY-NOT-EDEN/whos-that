@@ -1,3 +1,4 @@
+// v3 (Dec 2026): myths and legends, non-English names, family from fan-wiki boxes (live), stricter keyword checks.
 // Builds store/: the game's built-in character store (Krillion-style). For every fictional character on Wikidata with an
 // English name it works out, ahead of time and with the game's own rules (source/engine.js), which questions they fit
 // and everything needed to score them. In the game a guess is then a lookup in two small static files instead of a
