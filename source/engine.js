@@ -1010,8 +1010,9 @@ async function storeFind(text,hint,p){
  if(!ids)return null;
  const rs=await Promise.race([Promise.all(ids.slice(0,8).map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
  let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns,n:0,hf:0,rank:2,idx:1},r));
- // the one actually called that before one who's also known by it ("Jupiter" is Jupiter, not Zeus)
- cs.sort((a,b)=>(norm(b.name)==k)-(norm(a.name)==k));
+ // the one actually called that counts triple against one who's also known by it: "Jupiter" is Jupiter, not Zeus,
+ // but "Frankenstein" is still Mary Shelley's monster, not a minor comics character called just Frankenstein
+ {const w=c=>(c.fame||0)*(norm(c.name)==k?3:1)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return null}
  for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())
