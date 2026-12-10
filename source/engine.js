@@ -286,7 +286,7 @@ async function identify(text,p,whole,again){
     cs.unshift({id:'WP:'+t+'#'+sec.l,name:sec.l.replace(/\s*\([^)]*\)$/,''),alias:[],desc:`fictional character from ${work}`,wp:'',wps:[t,sec.i],fame:0,ns:1,hf:Math.max(.5,hintFit({desc:'from '+work,works:[work]},hint)),rank:3,ok:true,al:1});break}}}
  // Last resort with a named work: a character who only appears in the work's own Wikipedia article (Januarie, in
  // Chaucer's "The Merchant's Tale"). Their name must appear there, capitalised, at least twice.
- if(hint&&!cs.some(c=>c.hf>0&&[c.name,...(c.alias||[])].some(a=>norm(a)==norm(text))&&c.ns>=.85)&&/^\p{Lu}/u.test(text.trim())){const w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(hint),6e3,0).catch(()=>null),
+ if(hint&&!cs.some(c=>c.hf>=1&&[c.name,...(c.alias||[])].some(a=>norm(a)==norm(text))&&c.ns>=.85)&&/^\p{Lu}/u.test(text.trim())){ // a half match (the opera "The Canterbury Pilgrims" for "Canterbury Tales") doesn't stop itconst w=await get('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srprop=&format=json&origin=*&srsearch='+encodeURIComponent(hint),6e3,0).catch(()=>null),
    t=(w?.query?.search||[]).map(x=>x.title).find(x=>sim(norm(hint),norm(x.replace(/\s*\([^)]*\)$/,'')))>=.8);
   if(t){const j=await get('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&origin=*&titles='+encodeURIComponent(t),6e3,0).catch(()=>null),
     body=Object.values(j?.query?.pages||{})[0]?.extract||'',nm=text.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),
