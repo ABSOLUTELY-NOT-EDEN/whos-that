@@ -149,12 +149,12 @@ P.push(
  {id:'dreamworks',g:'brand',t:'A DreamWorks character',k:['b',R('dreamworks|shrek|kung fu panda|how to train your dragon|madagascar|trolls|the boss baby|megamind|the bad guys|puss in boots')]},
  // Old stories (added Dec 2026; new questions go at the end so the archive's days stay the same)
  {id:'greekmyth',g:'genre',t:'A figure from Greek or Roman mythology',q:'?c wdt:P31/wdt:P279* ?t . VALUES ?t {wd:Q22988604 wd:Q22989102 wd:Q23015925 wd:Q11688446}',
-  k:['j',R('greek mythology|roman mythology|greek myths?|roman myths?|greek god|greek goddess|roman god|roman goddess|olympian|titaness|greek hero|demigod|iliad|aeneid|homeric|metamorphoses|argonauts?|trojan war')]},
+  k:['j',R('greek mythology|roman mythology|greek myths?|roman myths?|greek god|greek goddess|roman god|roman goddess|olympian (god|goddess|gods|deity|deities)|titaness|greek hero|greek demigod|demigod of greek|iliad|aeneid|homeric|metamorphoses|argonauts?|trojan war')]},
  {id:'norse',g:'genre',t:'A figure from Norse (Viking) mythology',q:'?c wdt:P31/wdt:P279* wd:Q16513881 .',
   k:['j',R('norse mythology|norse myths?|norse god|norse goddess|æsir|aesir|vanir|asgard|valhalla|poetic edda|prose edda|eddic|valkyrie|jötunn|jotunn|norse sagas?|icelandic sagas?|ragnarök|ragnarok|germanic mythology')]},
- {id:'shakespeare',g:'genre',t:'A character from Shakespeare',q:'?c wdt:P1441|wdt:P4584 ?w . ?w wdt:P50 wd:Q692 .',k:['j',R("shakespeare|shakespearean|shakespeare's")]},
+ {id:'shakespeare',g:'genre',t:'A character from Shakespeare',q:'?c wdt:P1441|wdt:P4584 ?w . ?w wdt:P50 wd:Q692 .',k:['j',R("(in|from|of) (william )?shakespeare's|(play|tragedy|comedy|history|romance|sonnets?) by (william )?shakespeare|shakespeare (play|tragedy|comedy|character)|shakespearean (character|villain|hero|heroine|fool|clown)|characters in shakespeare|shakespeare characters")]},
  {id:'legend',g:'genre',t:'A character from a medieval legend or tale (King Arthur, Beowulf, Chaucer…)',
-  k:['j',R("chaucer|canterbury tales|arthurian|round table|camelot|beowulf|nibelungenlied|nibelungs?|song of roland|chanson de roland|chansons? de geste|decameron|divine comedy|mabinogion|holy grail|robin hood|sir gawain|middle english|old english poem|medieval (poem|romance|legend|literature|ballad|folklore|tale)|matter of britain|paladins? of charlemagne|charlemagne's paladins")]}
+  k:['j',R("chaucer|canterbury tales|arthurian|round table|camelot|beowulf|nibelungenlied|nibelungs?|song of roland|chanson de roland|chansons? de geste|decameron|mabinogion|holy grail|robin hood|sir gawain|middle english|old english poem|medieval (poem|romance|legend|literature|ballad|folklore|tale)|matter of britain|english folklore|british folklore|anglo-saxon|old english|geats?|geatish|sherwood forest|merry men|celtic legend|welsh legend|irish legend|arthurian legend|legendary (king|knight|hero|outlaw) of|paladins? of charlemagne|charlemagne's paladins")]}
 );
 
 // ===== Wikidata / Wikipedia / Fandom =====
@@ -1010,6 +1010,8 @@ async function storeFind(text,hint,p){
  if(!ids)return null;
  const rs=await Promise.race([Promise.all(ids.slice(0,8).map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
  let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns,n:0,hf:0,rank:2,idx:1},r));
+ // the one actually called that before one who's also known by it ("Jupiter" is Jupiter, not Zeus)
+ cs.sort((a,b)=>(norm(b.name)==k)-(norm(a.name)==k));
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return null}
  for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())
