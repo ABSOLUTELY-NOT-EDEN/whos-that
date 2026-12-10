@@ -1,71 +1,71 @@
 [0.0m] engine: 148 questions, 71 with Wikidata patterns
 [0.0m] listing character classes…
 [0.0m] 8023 classes; listing characters…
-[0.6m]   1000/8023 classes, 80471 characters
-[1.1m]   2000/8023 classes, 134728 characters
-[1.6m]   3000/8023 classes, 135034 characters
-[2.1m]   4000/8023 classes, 135068 characters
-[2.6m]   5000/8023 classes, 137749 characters
-[3.0m]   6000/8023 classes, 138620 characters
-[3.4m]   7000/8023 classes, 138872 characters
-[3.8m]   8000/8023 classes, 139765 characters
-[3.9m] listing done (0 classes failed)
-[3.9m] 139764 characters
-[4.4m]   labels…: 200/2796 batches
-[5.2m]   labels…: 400/2796 batches
-[6.3m]   labels…: 600/2796 batches
-[7.3m]   labels…: 800/2796 batches
-[8.2m]   labels…: 1000/2796 batches
-[9.2m]   labels…: 1200/2796 batches
-[10.2m]   labels…: 1400/2796 batches
-[11.2m]   labels…: 1600/2796 batches
-[12.2m]   labels…: 1800/2796 batches
-[13.3m]   labels…: 2000/2796 batches
-[14.3m]   labels…: 2200/2796 batches
-[15.3m]   labels…: 2400/2796 batches
-[16.3m]   labels…: 2600/2796 batches
-[17.2m] 133469 with English names (fetched 139761)
-[17.2m] 33113 works, 1483 places, 47009 linked items
-[18.7m]   labels…: 200/663 batches
-[19.9m]   labels…: 400/663 batches
-[20.9m]   labels…: 600/663 batches
-[22.0m]   labels…: 200/250 batches
-[22.9m] subclass sets for 94/94 classes
-[23.6m]   wikipedia: 200/1598
-[24.7m]   wikipedia: 400/1598
-[25.6m]   wikipedia: 600/1598
-[26.7m]   wikipedia: 800/1598
-[27.7m]   wikipedia: 1000/1598
-[28.7m]   wikipedia: 1200/1598
-[29.7m]   wikipedia: 1400/1598
-[30.7m] 29892 Wikipedia articles
-[71.7m] readers for 8260 well-known characters (0 unknown)
-[71.9m] 1553 fictional versions of 1715 real people; 4719 names left to the live check
-[72.1m]   worked out 5000/133469
-[72.3m]   worked out 10000/133469
-[72.4m]   worked out 15000/133469
-[72.6m]   worked out 20000/133469
-[72.8m]   worked out 25000/133469
-[73.0m]   worked out 30000/133469
-[73.3m]   worked out 35000/133469
-[73.5m]   worked out 40000/133469
-[73.7m]   worked out 45000/133469
-[73.9m]   worked out 50000/133469
-[74.1m]   worked out 55000/133469
-[74.3m]   worked out 60000/133469
-[74.5m]   worked out 65000/133469
-[74.7m]   worked out 70000/133469
-[74.9m]   worked out 75000/133469
-[75.1m]   worked out 80000/133469
-[75.3m]   worked out 85000/133469
-[75.5m]   worked out 90000/133469
-[75.8m]   worked out 95000/133469
-[76.0m]   worked out 100000/133469
-[76.2m]   worked out 105000/133469
-[76.4m]   worked out 110000/133469
-[76.5m]   worked out 115000/133469
-[76.7m]   worked out 120000/133469
-[76.9m]   worked out 125000/133469
-[77.1m]   worked out 130000/133469
-[77.2m] worked out 131893 characters (0 pattern answers unknown, 0 blocked network calls)
-[77.3m] wrote store/: 131893 characters, 195871 names, 699 name shards
+[1.4m]   1000/8023 classes, 80397 characters
+[1.9m]   2000/8023 classes, 134734 characters
+[2.4m]   3000/8023 classes, 135040 characters
+[2.9m]   4000/8023 classes, 135074 characters
+[3.3m]   5000/8023 classes, 137755 characters
+[3.8m]   6000/8023 classes, 138626 characters
+[4.4m]   7000/8023 classes, 138854 characters
+[5.0m]   8000/8023 classes, 139771 characters
+[5.0m] listing done (0 classes failed)
+[5.0m] 139770 characters
+[5.5m]   labels…: 200/2796 batches
+[6.5m]   labels…: 400/2796 batches
+[7.6m]   labels…: 600/2796 batches
+[8.6m]   labels…: 800/2796 batches
+[9.5m]   labels…: 1000/2796 batches
+[10.5m]   labels…: 1200/2796 batches
+[11.5m]   labels…: 1400/2796 batches
+[12.5m]   labels…: 1600/2796 batches
+[13.5m]   labels…: 1800/2796 batches
+[14.6m]   labels…: 2000/2796 batches
+[15.6m]   labels…: 2200/2796 batches
+[16.5m]   labels…: 2400/2796 batches
+[17.6m]   labels…: 2600/2796 batches
+[18.5m] 133475 with English names (fetched 139767)
+[18.6m] 33114 works, 1483 places, 47010 linked items
+[19.9m]   labels…: 200/663 batches
+[20.9m]   labels…: 400/663 batches
+[22.0m]   labels…: 600/663 batches
+[23.3m]   labels…: 200/250 batches
+[23.7m] subclass sets for 94/94 classes
+[24.4m]   wikipedia: 200/1598
+[25.4m]   wikipedia: 400/1598
+[26.4m]   wikipedia: 600/1598
+[27.4m]   wikipedia: 800/1598
+[28.4m]   wikipedia: 1000/1598
+[29.4m]   wikipedia: 1200/1598
+[30.3m]   wikipedia: 1400/1598
+[31.4m] 29936 Wikipedia articles
+[72.5m] readers for 8261 well-known characters (0 unknown)
+[73.3m] 1553 fictional versions of 1715 real people; 4719 names left to the live check
+[73.5m]   worked out 5000/133475
+[73.7m]   worked out 10000/133475
+[73.9m]   worked out 15000/133475
+[74.1m]   worked out 20000/133475
+[74.4m]   worked out 25000/133475
+[74.6m]   worked out 30000/133475
+[74.8m]   worked out 35000/133475
+[75.0m]   worked out 40000/133475
+[75.2m]   worked out 45000/133475
+[75.4m]   worked out 50000/133475
+[75.6m]   worked out 55000/133475
+[75.8m]   worked out 60000/133475
+[75.9m]   worked out 65000/133475
+[76.1m]   worked out 70000/133475
+[76.2m]   worked out 75000/133475
+[76.4m]   worked out 80000/133475
+[76.6m]   worked out 85000/133475
+[76.8m]   worked out 90000/133475
+[77.0m]   worked out 95000/133475
+[77.1m]   worked out 100000/133475
+[77.3m]   worked out 105000/133475
+[77.5m]   worked out 110000/133475
+[77.6m]   worked out 115000/133475
+[77.8m]   worked out 120000/133475
+[77.9m]   worked out 125000/133475
+[78.1m]   worked out 130000/133475
+[78.2m] worked out 131899 characters (0 pattern answers unknown, 1 blocked network calls)
+[78.3m] wrote store/: 131899 characters, 195883 names, 699 name shards
