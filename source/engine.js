@@ -207,7 +207,7 @@ async function candidates(text,hint){
  return{ids:[...new Set([a[0],b.ids[0],h[0],more[0][0],...a,...b.ids,...h,...more.flat(2)].filter(Boolean))].slice(0,50),sure,bad:o.bad}}
 
 const CH=/fictional|character|protagonist|antagonist|villain|mascot|pok[eé]mon|digimon|mytholog|myth\b|deity|\bgod(dess)?\b|demigod|legendary|folklore|titaness/i, // myths and legends count (Zeus, Thor, King Arthur)
- REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b|\b(z-move|g-max move|max move|signature move|special move|finishing move|pok[eé]mon move|move|attack|technique|ability|spell|item|weapon|type)( (in|of|from|used|that)\b|$)/i; // also moves, items and abilities (Bloom Doom is an attack)
+ REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(one|part) of the [\w' ]*tales\b|\b(vocal |musical |music )?ensemble\b|\bchoir\b|\b(rock |pop |boy |girl )?band from\b|^(an? |the )?(\d{4} )?(short story|poem|novel|play|song|album|single|tale)\b|\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b|\b(z-move|g-max move|max move|signature move|special move|finishing move|pok[eé]mon move|move|attack|technique|ability|spell|item|weapon|type)( (in|of|from|used|that)\b|$)/i; // also moves, items and abilities (Bloom Doom is an attack)
 // Rank by name, then check only the closest few: one tiny query each, all at once.
 const ask=(c,p)=>{const q=`ASK{${p.q.replace(/\?c\b/g,'wd:'+c.id)}}`; // one retry with a longer wait: a slow moment isn't a "no"
  return sq(q).catch(()=>sleep(800).then(()=>sq(q,9e3))).then(j=>j.boolean)};
@@ -247,7 +247,7 @@ async function identify(text,p,whole,again){
  if(!e){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')} // Wikidata refused (rate limit): fan wikis, else retry later
  const all=ids.filter(i=>e[i]?.labels).map((i,n)=>{const x=e[i],c={id:i,name:x.labels.en?.value||Object.values(x.labels)[0]?.value||text,desc:x.descriptions?.en?.value||'',
    alias:(x.aliases?.en||[]).map(a=>a.value),wp:x.sitelinks?.enwiki?.title,fame:fameOf(x)};
-  c.ok=sure.has(i)||CH.test(c.desc)&&!NOTCH.test(c.desc); // a fictional character?
+  c.ok=(sure.has(i)||CH.test(c.desc))&&!NOTCH.test(c.desc); // a fictional character? (not a story, a choir…)
   c.ns=Math.max(sim(text,c.name),...c.alias.map(a=>sim(text,a)*.97),[c.name,...c.alias].some(a=>near(text,a))?.88:0); // how well the name matches (a couple of typos is still a match)
   // ties between same-name characters go to the one from a well-known franchise
   c.n=n;return c});
