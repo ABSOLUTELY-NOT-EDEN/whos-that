@@ -36,7 +36,7 @@ P=[
 {id:'criminal',g:'job',t:'A criminal, thief, gangster or pirate',q:'?c wdt:P106|wdt:P31 ?o . VALUES ?o {wd:Q2159907 wd:Q3562775 wd:Q46961 wd:Q1404030 wd:Q10729326}',
  k:['j',R('criminal|gangster|mobster|mafia|yakuza|triad|cartel|thief|thieves|burglar|outlaw|bandit|pirate|smuggler|assassin|hit ?man|murderer|serial killer|con ?(man|artist)|swindler|drug (lord|dealer)|underworld|supervillain|terroris\\w*|kingpin|crook|robber|heist|fugitive|convict|gang\\b|racketeer|poacher|arsonist|kidnapper|hacker')]},
 {id:'sibling',g:'fam',t:'A character with a sibling',q:'?c wdt:P3373 ?x .',k:['f',R('brother|sister|sibling|twin|half-brother|half-sister')]},
-{id:'parent',g:'fam',t:'A character whose parent is also a character',q:'?c wdt:P22|wdt:P25 ?x .',k:['f',R('(son|daughter|child|heir|offspring) of|(his|her) (father|mother|dad|mom|mum|parents)')]},
+{id:'parent',g:'fam',t:'A character whose parent is also a character',q:'?c wdt:P22|wdt:P25 ?x .',k:['f',R('(son|daughter|child|heir|offspring) of|(his|her) (father|mother|dad|mom|mum|parents)|has an? (adoptive |step|foster |biological )?(father|mother|parent|parents)')]},
 {id:'spouse',g:'fam',t:'A married character',q:'?c wdt:P26 ?x .',k:['f',R('wife|husband|married|spouse|widow|bride|groom')]},
 {id:'japan',g:'from',t:'A character who originated in Japan',o:k=>k.includes('Q17'),k:['w',R('japan|anime|manga|tokusatsu')]},
 NAT('uk','the UK','Q145','british|briton|english|englishman|englishwoman|scottish|scot|welsh|britain|england|scotland|wales|london|londoner'),
@@ -119,7 +119,7 @@ P.push(
  {id:'assassin',g:'job',t:'An assassin, mercenary or bounty hunter',k:['j',R('assassin|mercenary|bounty hunter|hitman|hit man|contract killer|hired gun|hitwoman|sellsword')]},
  {id:'servant',g:'job',t:'A butler, maid or servant',k:['j',R('butler|maid|servant|valet|housekeeper|footman|majordomo|nanny|governess|manservant|chambermaid|handmaiden')]},
  {id:'pilot',g:'job',t:'A pilot or astronaut',k:['j',R('pilot|astronaut|cosmonaut|aviator|airman|aviatrix|starfighter pilot|test pilot|mecha pilot|fighter pilot')]},
- {id:'inventor',g:'job',t:'An inventor or engineer',k:['j',R('inventor|engineer|mechanic|tinkerer|technician|gadgeteer|roboticist|invents|invented')]},
+ {id:'inventor',g:'job',t:'An inventor or engineer',k:['j',R('inventor|engineer|mechanic|tinkerer|technician|gadgeteer|roboticist|invents|invented|inventing|invention|costume developer|support item|gadget maker')]},
  {id:'leader',g:'job',t:'A president, mayor or politician',k:['j',R('president|mayor|politician|senator|prime minister|governor|chancellor|minister|congressman|congresswoman|councillor|councilman|chief of state|statesman|dictator')]},
  {id:'archer',g:'job',t:'A hunter or archer',k:['j',R('hunter|archer|bowman|marksman|markswoman|sniper|huntsman|huntress|crossbow|bow and arrow')]},
  {id:'lawyer',g:'job',t:'A lawyer or judge',k:['j',R('lawyer|attorney|judge|prosecutor|barrister|solicitor|defense attorney|defence attorney|district attorney|magistrate')]},
@@ -132,7 +132,7 @@ P.push(
  {id:'war',g:'genre',t:'A character from a war story',k:['w',R('war film|war novel|war story|war drama|war game|world war|wartime|vietnam war|military fiction|military science fiction')]},
  {id:'sports',g:'genre',t:'A character from a sports story',k:['w',R('sports|baseball|basketball|football|soccer|volleyball|boxing|racing|tennis|wrestling|sports anime|sports manga|sports film|hockey|golf|swimming|skating')]},
  {id:'musical',g:'genre',t:'A character from a musical or opera',k:['w',R('musical|broadway|opera|operetta|west end|musical film|rock opera|stage musical')]},
- {id:'haschild',g:'fam',t:'A character with a child who is also a character',q:'?c wdt:P40 ?x .',k:['f',R('his son|her son|his daughter|her daughter|their son|their daughter|father of|mother of|his children|her children')]},
+ {id:'haschild',g:'fam',t:'A character with a child who is also a character',q:'?c wdt:P40 ?x .',k:['f',R('his son|her son|his daughter|her daughter|their son|their daughter|father of|mother of|his children|her children|has an? (adoptive |step|foster )?(son|daughter|child|children|sons|daughters)')]},
  {id:'adopted',g:'fam',t:'An adopted or foster child',k:['b',R('adopted|adoptive|foster|adopts|was raised by|raised as (their|his|her) own|taken in by|found and raised')]},
  FROM('Q145','the UK','british|english|england|scottish|scotland|welsh|wales|london|londoner|northern irish|cockney|yorkshire|liverpool|manchester'),
  FROM('Q38','Italy','italian|italy|rome|roman|venetian|venice|sicilian|sicily|milan|naples|neapolitan|florence|florentine'),
@@ -146,7 +146,15 @@ P.push(
  {id:'nick',g:'brand',t:'A Nickelodeon character',k:['b',R('nickelodeon|nicktoons|spongebob|rugrats|avatar: the last airbender|the legend of korra|fairly oddparents|danny phantom|jimmy neutron|hey arnold|rocko|invader zim|the loud house|icarly|ren (and|&) stimpy')]},
  {id:'cn',g:'brand',t:'A Cartoon Network character',k:['b',R('cartoon network|adult swim|powerpuff|dexter\'s laboratory|ed, edd|courage the cowardly|adventure time|regular show|steven universe|amazing world of gumball|ben 10|samurai jack|johnny bravo|we bare bears|craig of the creek|codename: kids next door|teen titans go')]},
  {id:'wb',g:'brand',t:'A Looney Tunes or Warner Bros. character',k:['b',R('looney tunes|merrie melodies|warner bros|warner brothers|tiny toon|animaniacs|hanna-barbera|scooby-doo|tom and jerry|the flintstones|the jetsons|yogi bear')]},
- {id:'dreamworks',g:'brand',t:'A DreamWorks character',k:['b',R('dreamworks|shrek|kung fu panda|how to train your dragon|madagascar|trolls|the boss baby|megamind|the bad guys|puss in boots')]}
+ {id:'dreamworks',g:'brand',t:'A DreamWorks character',k:['b',R('dreamworks|shrek|kung fu panda|how to train your dragon|madagascar|trolls|the boss baby|megamind|the bad guys|puss in boots')]},
+ // Old stories (added Dec 2026; new questions go at the end so the archive's days stay the same)
+ {id:'greekmyth',g:'genre',t:'A figure from Greek or Roman mythology',q:'?c wdt:P31/wdt:P279* ?t . VALUES ?t {wd:Q22988604 wd:Q22989102 wd:Q23015925 wd:Q11688446}',
+  k:['j',R('greek mythology|roman mythology|greek myths?|roman myths?|greek god|greek goddess|roman god|roman goddess|olympian|titaness|greek hero|demigod|iliad|aeneid|homeric|metamorphoses|argonauts?|trojan war')]},
+ {id:'norse',g:'genre',t:'A figure from Norse (Viking) mythology',q:'?c wdt:P31/wdt:P279* wd:Q16513881 .',
+  k:['j',R('norse mythology|norse myths?|norse god|norse goddess|æsir|aesir|vanir|asgard|valhalla|poetic edda|prose edda|eddic|valkyrie|jötunn|jotunn|norse sagas?|icelandic sagas?|ragnarök|ragnarok|germanic mythology')]},
+ {id:'shakespeare',g:'genre',t:'A character from Shakespeare',q:'?c wdt:P1441|wdt:P4584 ?w . ?w wdt:P50 wd:Q692 .',k:['j',R("shakespeare|shakespearean|shakespeare's")]},
+ {id:'legend',g:'genre',t:'A character from a medieval legend or tale (King Arthur, Beowulf, Chaucer…)',
+  k:['j',R("chaucer|canterbury tales|arthurian|round table|camelot|beowulf|nibelungenlied|nibelungs?|song of roland|chanson de roland|chansons? de geste|decameron|divine comedy|mabinogion|holy grail|robin hood|sir gawain|middle english|old english poem|medieval (poem|romance|legend|literature|ballad|folklore|tale)|matter of britain|paladins? of charlemagne|charlemagne's paladins")]}
 );
 
 // ===== Wikidata / Wikipedia / Fandom =====
@@ -198,7 +206,7 @@ async function candidates(text,hint){
  const sure=new Set([...a,...more[0],...more[1],...more[2],...more[3][0],...h]);
  return{ids:[...new Set([a[0],b.ids[0],h[0],more[0][0],...a,...b.ids,...h,...more.flat(2)].filter(Boolean))].slice(0,50),sure,bad:o.bad}}
 
-const CH=/fictional|character|protagonist|antagonist|villain|mascot|pok[eé]mon|digimon/i,
+const CH=/fictional|character|protagonist|antagonist|villain|mascot|pok[eé]mon|digimon|mytholog|myth\b|deity|\bgod(dess)?\b|demigod|legendary|folklore|titaness/i, // myths and legends count (Zeus, Thor, King Arthur)
  REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b|\b(z-move|g-max move|max move|signature move|special move|finishing move|pok[eé]mon move|move|attack|technique|ability|spell|item|weapon|type)( (in|of|from|used|that)\b|$)/i; // also moves, items and abilities (Bloom Doom is an attack)
 // Rank by name, then check only the closest few: one tiny query each, all at once.
 const ask=(c,p)=>{const q=`ASK{${p.q.replace(/\?c\b/g,'wd:'+c.id)}}`; // one retry with a longer wait: a slow moment isn't a "no"
@@ -372,20 +380,30 @@ function evFrom(c,x,le,wp,fa,al){
   ad=A?A.d:'',aw=A?A.wt:'';
  if(A&&!gender.length&&A.g)gender.push(A.g=='Female'?'Q6581072':A.g=='Male'?'Q6581097':'');
  if(!gender.length){const k=fa.c.join('; ');if(/\bfemales?\b|female characters/i.test(k))gender.push('Q6581072');else if(/\bmales?\b|male characters/i.test(k))gender.push('Q6581097')} // fan wikis file characters under Males/Females
- return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
+ return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${fa.box||''}${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
   w:cl(`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`,
-  f:cl(`${c.desc}; ${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
+  f:cl(`${c.desc}; ${fa.box||''}${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
   b:`${c.desc}; ${T(vw,1)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")
   lead:lead+' '+ad,gender,co:A?.co}}
 
+// The character box's family and job fields, as plain phrases: "Metal Lee (Son)" -> "has a son: Metal Lee". Family from a
+// later series (Rock Lee's son is from Boruto) is often only here.
+function boxFacts(h){
+ const a=(h.match(/<aside[\s\S]*?<\/aside>/)||[''])[0];if(!a)return'';const out=[];
+ for(const m of a.matchAll(/data-source="([^"]+)"[\s\S]*?<div class="pi-data-value[^"]*">([\s\S]*?)<\/div>/g)){
+  const k=m[1].toLowerCase();if(!/famil|relativ|relation|parent|father|mother|child|offspring|son|daughter|spouse|partner|husband|wife|sibling|brother|sister|occupation|profession|job|class|rank|position/.test(k))continue;
+  const items=m[2].replace(/<br\s*\/?>|<li>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&#?\w+;/g,' ').split(/\n|;/).map(x=>x.replace(/\[\d+\]/g,'').trim()).filter(Boolean).slice(0,20);
+  if(/occupation|profession|job|class|rank|position/.test(k)){out.push('occupation: '+items.join(', '));continue}
+  for(const x of items){const r=x.match(/^(.*?)\s*\(([^)]+)\)\s*$/);if(r)out.push(`has a ${r[2].toLowerCase().replace(/^(older|younger|elder|eldest|first|second|third|late|deceased)\s+/,'')}: ${r[1]}`);else out.push(`${k}: ${x}`)}}
+ return out.length?out.join('; ')+'. ':''}
 async function fandom(v){
  const[w,...t]=v.split(':'),pg=encodeURIComponent(t.join(':')),u=`https://${w}.fandom.com/api.php?format=json&origin=*&redirects=1&`;if(!w||!t.length)return{t:'',c:[]};
- const[s,c]=await Promise.all([
-  get(u+'action=parse&prop=text&section=0&disabletoc=1&page='+pg,8e3,0).then(j=>j.parse.text['*'] // first section as shown on the page, minus infobox/tables
+ let box='';const[s,c]=await Promise.all([
+  get(u+'action=parse&prop=text&section=0&disabletoc=1&page='+pg,8e3,0).then(j=>(box=boxFacts(j.parse.text['*']),j.parse.text['*']) // first section as shown on the page, minus infobox/tables
    .replace(/<aside[\s\S]*?<\/aside>|<table[\s\S]*?<\/table>|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<sup[\s\S]*?<\/sup>|<figure[\s\S]*?<\/figure>/g,'')
    .replace(/<[^>]+>/g,' ').replace(/&#?\w+;/g,' ').replace(/\s+/g,' ').trim().slice(0,1500)).catch(()=>''),
   OLD?[]:get(u+'action=query&prop=categories&clshow=!hidden&cllimit=max&titles='+pg,8e3,0).then(j=>(Object.values(j.query.pages)[0].categories||[]).map(k=>k.title.replace(/^Category:/,''))).catch(()=>[])]);
- return{t:s,c}}
+ return{t:s,c,box}}
 
 // AniList: a large anime and manga character database (free, no key). Gives gender, a written description, and what they appear in.
 const AF={TV:'anime television series',TV_SHORT:'anime series',MOVIE:'anime film',OVA:'anime',ONA:'anime web series',SPECIAL:'anime',MUSIC:'anime',MANGA:'manga',NOVEL:'light novel',ONE_SHOT:'manga'},
@@ -949,6 +967,9 @@ async function rarity(c,p){
  // (Garfield, Simba, Moana): Skilled at most.
  if(out.lead&&out.homeLangs>=60&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.star=1}
  if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
+ // The face of the question: their very name is the theme and they're well known (Frankenstein's monster for "a monster",
+ // Cookie Monster too): the first answer anyone thinks of.
+ if(p.k&&(p.g=='who'||p.g=='job')&&p.k[1].test(c.name)&&(c.fame||0)>=20&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.icon=1}
  return out}
 // What Wikidata says about how central they are: statement count and the works they're in (most famous first).
 async function rowOf(c){const r=(await sq(`SELECT ?st ?w ?wl ?wd ?sl (GROUP_CONCAT(DISTINCT ?gl;separator=", ") AS ?g) WHERE{wd:${c.id} wikibase:statements ?st .

@@ -42,8 +42,10 @@ const qid = u => u.split('/').pop();
 // Run fn over items with n workers.
 async function pool(items, n, fn) { let k = 0; await Promise.all(Array.from({ length: n }, async () => { while (k < items.length) { const i = k++; await fn(items[i], i); } })); }
 // Keep only what's used (labels, sitelink names, statement ranks and values): full Wikidata records are huge.
+const LATIN = /^[\p{Script=Latin}\p{N}\s'’.,:;!?&()\-–]+$/u, LANGS = ['en', 'mul', 'fr', 'es', 'de', 'it', 'pt', 'nl', 'pl', 'sv', 'da', 'nb', 'fi', 'cs', 'ca', 'id'];
+const nameOf = e => { for (const l of LANGS) { const v = e.labels?.[l]?.value; if (v && LATIN.test(v)) return v; } return null; };
 const slim = e => ({
-  id: e.id, labels: e.labels?.en ? { en: { value: e.labels.en.value } } : {}, descriptions: e.descriptions?.en ? { en: { value: e.descriptions.en.value } } : {},
+  id: e.id, labels: nameOf(e) ? { en: { value: nameOf(e) } } : {}, descriptions: e.descriptions?.en ? { en: { value: e.descriptions.en.value } } : {},
   aliases: e.aliases?.en ? { en: e.aliases.en.map(a => ({ value: a.value })) } : {},
   sitelinks: e.sitelinks ? Object.fromEntries(Object.keys(e.sitelinks).map(k => [k, k == 'enwiki' ? { title: e.sitelinks[k].title } : 0])) : undefined,
   claims: e.claims ? Object.fromEntries(Object.entries(e.claims).map(([P, l]) => [P, l.map(x => {
@@ -57,7 +59,7 @@ async function entities(ids, props, map = new Map(), workers = 3) {
   for (let i = 0; i < todo.length; i += 50) batches.push(todo.slice(i, i + 50));
   let done = 0;
   await pool(batches, workers, async b => {
-    const j = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&languages=en&props=${props}&ids=${b.join('|')}`).catch(() => null);
+    const j = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&languages=${LANGS.join('|')}&props=${props}&ids=${b.join('|')}`).catch(() => null);
     for (const [id, e] of Object.entries(j?.entities || {})) if (e.missing === undefined) map.set(id, slim(e));
     if (++done % 200 == 0) log(`  ${props.split('|')[0]}…: ${done}/${batches.length} batches`);
   });
@@ -179,7 +181,9 @@ function ask(c, q) { let g = ASKC.get(q); if (!g) ASKC.set(q, g = parse(q)); con
 // ---------- 1. who's in ----------
 const NOTWP = /^(commons|species|wikidata|meta|mediawiki|sources|outreach|wikimania|incubator)wiki$/;
 log('listing character classes…');
-const classes = (await sparql('SELECT ?ty WHERE { ?ty wdt:P279* wd:Q95074 }')).map(b => qid(b.ty.value));
+// fictional characters, plus myth and legend: deities, mythical characters, legendary figures, mythical creatures
+const ROOTS = ['Q95074', 'Q178885', 'Q4271324', 'Q13002315', 'Q2239243'];
+const classes = [...new Set((await sparql(`SELECT DISTINCT ?ty WHERE { VALUES ?r { ${ROOTS.map(x => 'wd:' + x).join(' ')} } ?ty wdt:P279* ?r }`)).map(b => qid(b.ty.value)))];
 log(`${classes.length} classes; listing characters…`);
 const charIds = new Set();
 {
@@ -198,7 +202,9 @@ log(`${IDS.length} characters`);
 
 // ---------- 2. the characters themselves ----------
 const CH = await entities(IDS, 'labels|aliases|descriptions|sitelinks|claims', new Map(), 3);
-const chars = [...CH.values()].filter(e => e.labels?.en?.value && !ids(e, 'P31').includes('Q5'));
+const ABRAHAMIC = /\b(abrahamic|monotheis\w*|(christian|islamic|jewish|judaic) (god|deity|concept)|in (christianity|islam|judaism))\b/i;
+const chars = [...CH.values()].filter(e => e.labels?.en?.value && !ids(e, 'P31').includes('Q5')
+  && !(ABRAHAMIC.test(e.descriptions?.en?.value || '') || /^(god|allah|yahweh|jehovah|holy spirit|god the father|elohim)$/i.test(e.labels.en.value))); // not the Abrahamic God
 log(`${chars.length} with English names (fetched ${CH.size})`);
 for (const e of chars) NODES.set(e.id, e);
 

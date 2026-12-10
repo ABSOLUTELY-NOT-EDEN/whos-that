@@ -63,7 +63,8 @@ const $=s=>document.querySelector(s),
  why=r=>r.smart?chip(0,`That’s really ${esc(r.smart)}, a real person. Fictional versions of famous real people score 0`):[r.links!=null?chip(r.fame>.5,`Only on fan wikis (${r.links>=1e3?'1000+':r.links} pages mention them)`):chip(r.fame>.5,r.fame>.99?'No Wikipedia article anywhere':`Wikipedia in ${langs(r)} language${langs(r)==1?'':'s'}`),
   r.lead!=null&&chip(!r.lead&&r.role>.5,r.lead?'Main character':r.role>.5?'Side character':'Well-known supporting role'),
   'home' in r&&chip(r.work>.4,r.home?`From ${esc(r.home)}${r.work<.4?' (very famous)':r.work<.7?' (well known)':' (niche)'}`:'Barely documented'),
-  r.theme!=null&&!r.famous&&chip(r.theme,r.theme?'Unexpected for this prompt':'Obvious for this prompt'),
+  r.icon&&chip(0,'The face of this question'),
+  r.theme!=null&&!r.famous&&!r.icon&&chip(r.theme,r.theme?'Unexpected for this prompt':'Obvious for this prompt'),
   r.star&&!r.famous&&chip(0,`Star of ${r.home?esc(r.home):'a very famous work'}`),
   r.amb&&chip(0,`${r.amb}+ characters share that name: add their series in brackets to score higher`),
   r.famous&&chip(0,`Household name (${r.views>=1e3?Math.round(r.views/1e3)+'k':r.views} readers a month)`)].filter(Boolean).join(''),
@@ -259,14 +260,17 @@ async function wider(text,p,cs,b){if(/\(/.test(text))return b;
   more=((await lim(fdMore(text),9e3))||[]).filter(x=>!cs.some(c=>c.id==x.id||norm(c.name)==norm(x.name)&&c.desc==x.desc)).slice(0,10);
  if(!more.length)return b;const ok=await Promise.all(more.map(c=>lim(fits(c,p).catch(()=>null),9e3)));
  const i=more.findIndex((c,k)=>ok[k]&&!used(c));return i>=0?{c:more[i],ok:true}:b}
+// A shared name ("Rebecca") only caps the score when another character of that name also fits: if they're the only
+// Rebecca who's royal, they clearly meant her.
+function unamb(c,cs,p){if(c.amb&&!cs.some(x=>x!==c&&x.Y?.includes(p.id))){c.amb=0;delete c.rp}return c}
 async function best(cs,p){
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
   H=Math.min(cs[0].hf||0,.5),near=cs.filter(c=>c.ns>=cs[0].ns-.03&&(c.hf||0)>=H).slice(0,6).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first; a namesake from another series never replaces it
- if(near.length<2&&!used(cs[0])){const ok=await lim(fits(cs[0],p).catch(()=>null),9e3);return{c:cs[0],ok:ok==null?undefined:ok}} // stored answers make this instant
+ if(near.length<2&&!used(cs[0])){const ok=await lim(fits(cs[0],p).catch(()=>null),9e3);return{c:ok?unamb(cs[0],cs,p):cs[0],ok:ok==null?undefined:ok}} // stored answers make this instant
  // all checked at once, but the answer comes as soon as the first in line fits (stored answers are instant; namesakes
  // further down may still be checking live)
  const ps=near.map(c=>lim(fits(c,p).catch(()=>null),9e3)),ok=[];
- for(let k=0;k<near.length;k++){ok[k]=await ps[k];if(ok[k]&&!used(near[k]))return{c:near[k],ok:true}}
+ for(let k=0;k<near.length;k++){ok[k]=await ps[k];if(ok[k]&&!used(near[k]))return{c:unamb(near[k],cs,p),ok:true}}
  return{c:cs[0],ok:ok[0]===false?false:undefined}}
 
 async function show(c,text,known){
