@@ -103,7 +103,7 @@ function home(){
  <button class="alt" id="b4">Stats<small>${st.streak?`🔥 ${st.streak}-day streak`:`${st.played} played`}</small></button></div></div>
  <ul class="how"><li><b>5 questions</b> a day, <b>${TIME} seconds</b> each. New questions every day at midnight.</li>
  <li><b>Fictional characters only</b> — from games, anime, films, TV, books or comics. Real people don’t count.</li>
- <li>Answers rank <b>Rookie</b> 10 · <b>Skilled</b> 30 · <b>Pro</b> 50 · <b>Veteran</b> 75 · <b>God</b> 100. Obscure side characters from unexpected places score highest.</li><li>Fictional versions of famous real people (Family Guy’s Hitler, Space Jam’s Michael Jordan) are <b>Too smart</b>: they count, but score 0.</li><li>Every daily question hides a <b>💎 gem</b>: one secret answer worth +25. It’s revealed in the answer review.</li></ul>
+ <li>Answers rank <b>Rookie</b> 10 · <b>Skilled</b> 30 · <b>Pro</b> 50 · <b>Veteran</b> 85 · <b>God</b> 100. Obscure side characters from unexpected places score highest.</li><li>Fictional versions of famous real people (Family Guy’s Hitler, Space Jam’s Michael Jordan) are <b>Too smart</b>: they count, but score 0.</li><li>Every daily question hides a <b>💎 gem</b>: one secret answer worth +25. It’s revealed in the answer review.</li></ul>
  <div class="foot"><button class="link" id="hw">How to play</button><span id="tour">Now passing: Inner core</span><span class="tg2"><button class="link" id="mo">${ls('whos-that:still')?'Animation: off':'Animation: on'}</button> · <button class="link" id="sn">${ls('whos-that:mute')?'Sound: off':'Sound: on'}</button></span></div>`;
  $('#b1').onclick=()=>intro(()=>daily(TODAY));$('#b2').onclick=openUnlimited;$('#hw').onclick=()=>intro(home,1);$('#b3').onclick=archive;$('#b4').onclick=statsView;
  $('#mo').onclick=()=>{ls('whos-that:still',ls('whos-that:still')?0:1);home()};$('#sn').onclick=()=>{SFX.toggle();home()}}
@@ -226,10 +226,11 @@ async function timeUp(){
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
  try{let c=picked(text,p);
   if(c){if(!(pick.ok||await lim(fits(c,p).catch(()=>null),15e3)))return miss()}
-  else{const cs=await lim(look(text,p),15e3);c=cs?.[0];
-  if(!c||c.ns<.85)return miss();let b=await lim(best(cs,p),20e3);
+  else{let cs=await lim(look(text,p),15e3).catch(()=>null); // a hiccup: one more try before giving up
+  if(!cs){await sleep(1200);cs=await lim(look(text,p),15e3).catch(()=>null)}
+  cs=cs||[];c=cs[0];let b=c&&c.ns>=.85?await lim(best(cs,p),20e3):null;
   if(!b?.ok&&c.idx){const c2=await lim(identify(text,p,0,1),15e3);if(c2?.length)b=await lim(best(c2,p),20e3)}
-  if(!b?.ok)b=await lim(wider(text,p,cs,b||{c}),20e3);
+  if(!b?.ok)b=await lim(wider(text,p,cs,b||{c}),20e3); // the same wider fan-wiki check a Guess gets (also for a loose first match)
   if(!b?.ok)return miss();c=b.c}
   const r=await lim(c.rp||(c.rp=rarity(c,p)),20e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
   finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:r.R!=null?why(r):[],late:1})}catch{miss()}}

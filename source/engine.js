@@ -932,13 +932,13 @@ async function fits(c,p){
 
 // ===== Rarity: how unlikely is anyone else to think of this character for this prompt? =====
 // Four ingredients, each from 0 (obvious) to 1 (rare); obscurity (fame) weighs most.
-// The total is snapped to a rank: Rookie 10, Skilled 30, Pro 50, Veteran 75, God 100.
+// The total is snapped to a rank: Rookie 10, Skilled 30, Pro 50, Veteran 85, God 100.
 //  fame  - how many Wikipedias have an article on the character (0 = none, 120+ = everywhere)
 //  role  - lead or side character? Leads are named in titles, described as protagonists, appear in many works, are heavily documented
 //  work  - how famous their most famous work is (a side character from a hit film is still easier to think of than one from a cult comic)
 //  theme - for trait prompts (monster, pirate, wizard...): is the work itself ABOUT that trait? A monster from Monsters, Inc. is on-theme;
 //          a monster in a comedy cartoon is off-theme, which is rarer thinking.
-const TIERS=[[10,'Rookie'],[30,'Skilled'],[50,'Pro'],[75,'Veteran'],[100,'God']],
+const TIERS=[[10,'Rookie'],[30,'Skilled'],[50,'Pro'],[85,'Veteran'],[100,'God']],
  lg=n=>Math.min(1,Math.log1p(n)/Math.log1p(120)),
  LEAD=/\b(protagonist|main character|title character|titular|eponymous|lead character|mascot)\b/i;
 async function rarity(c,p){
