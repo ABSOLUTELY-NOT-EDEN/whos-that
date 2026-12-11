@@ -14,18 +14,32 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
     env:
       LIMIT: ''              # a number = a random trial sample; empty = every character
       OUT: store             # the game reads store/ (store-test/ with ?storetest)
+      BUDGET_MIN: '250'      # downloads stop after this; the rest continues next run from the cache
+      AL_PAGES: '8000'       # AniList pages of 50 characters, most popular first, until it runs out
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Restore downloads from earlier builds
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: store-cache-${{ github.run_id }}
+          restore-keys: store-cache-
       - name: Build the store
         run: node tools/build-store.mjs
+      - name: Keep the downloads for the next build
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: store-cache-${{ github.run_id }}
       - name: Commit it if it changed
         if: success() || failure()
         run: |

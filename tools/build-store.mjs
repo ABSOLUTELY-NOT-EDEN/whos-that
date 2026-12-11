@@ -1,4 +1,4 @@
-// v5 (Dec 2026): + AniList characters; v4: myths and legends, non-English names, stricter keyword checks, tighter myth/Shakespeare/legend questions.
+// v6 (Dec 2026): + fan-wiki characters, time budget, download cache; v5: + AniList; v4: myths and legends, non-English names, stricter keyword checks, tighter myth/Shakespeare/legend questions.
 // Builds store/: the game's built-in character store (Krillion-style). For every fictional character on Wikidata with an
 // English name it works out, ahead of time and with the game's own rules (source/engine.js), which questions they fit
 // and everything needed to score them. In the game a guess is then a lookup in two small static files instead of a
@@ -12,8 +12,13 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, existsS
 import vm from 'node:vm';
 
 const UA = 'WhosThatGame/1.0 (https://github.com/ABSOLUTELY-NOT-EDEN/whos-that; store builder)';
-const SHARDS = 512, SRC = process.env.SRC || 'source', LIMIT = +(process.env.LIMIT || 0), OUT = process.env.OUT || 'store';
+const SHARDS = +(process.env.SHARDS || 2048), SRC = process.env.SRC || 'source', LIMIT = +(process.env.LIMIT || 0), OUT = process.env.OUT || 'store';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Time budget: downloads stop here so the store is always written (GitHub stops a job at 6 hours). What was fetched is
+// kept in .cache/ (saved between runs by the workflow), so the next build carries on where this one stopped.
+const DEADLINE = Date.now() + (+(process.env.BUDGET_MIN || 270)) * 60000, late = () => Date.now() > DEADLINE;
+const CACHE = '.cache', cget = f => { try { return JSON.parse(readFileSync(`${CACHE}/${f}`, 'utf8')); } catch { return null; } },
+  cput = (f, v) => { mkdirSync(`${CACHE}/${f.split('/').slice(0, -1).join('/')}`, { recursive: true }); writeFileSync(`${CACHE}/${f}`, JSON.stringify(v)); };
 const T0 = Date.now(), LOG = (process.env.OUT || 'store') + '-build.log';
 const log = (...a) => { const l = `[${((Date.now() - T0) / 60000).toFixed(1)}m] ${a.join(' ')}`; console.error(l); appendFileSync(LOG, l + '\n'); };
 writeFileSync(LOG, '');
@@ -72,7 +77,7 @@ let netCalls = 0;
 const ctx = vm.createContext({ self: {}, console, setTimeout, clearTimeout, AbortController, URL, fetch: () => { netCalls++; return Promise.reject(new Error('no network in the store builder')); } });
 vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
 vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
-const E = vm.runInContext('({P,fits,rarity,evFrom,alMap,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2})', ctx);
+const E = vm.runInContext('({P,fits,rarity,evFrom,alMap,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
 const { norm } = E;
 const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
 log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
@@ -353,9 +358,14 @@ try {
   const PAGES = +(process.env.AL_PAGES || 2000), seen = new Map(); // name -> Wikidata records' text, to skip characters already in
   for (const r of recs) for (const n of [r.n, ...r.a]) { const k = norm(n); (seen.get(k) || seen.set(k, []).get(k)).push(norm(`${r.d} ${r.w.join(' ')}`)); }
   const Q = `query($p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage}characters(sort:FAVOURITES_DESC){id favourites name{full alternative}gender description media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}format countryOfOrigin startDate{year}genres}}}}}`;
-  let added = 0, dup = 0, page = 1, fails = 0;
+  let added = 0, dup = 0, page = 1, fails = 0; const alEnd = Date.now() + (DEADLINE - Date.now()) * .55; // AniList gets just over half the time left; fan wikis the rest
   for (; page <= PAGES; page++) {
-    const j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 6).catch(e => { fails++; return null; });
+    let j = cget(`al/${page}.json`), fresh = false;
+    if (!j || Date.now() - (j.at || 0) > 45 * 864e5) { // a cached page is good for 45 days
+      if (late() || Date.now() > alEnd) { log(`  anilist: time budget reached at page ${page}`); break; }
+      j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 6).catch(e => { fails++; return null; });
+      if (j?.data) { j.at = Date.now(); cput(`al/${page}.json`, j); fresh = true; }
+    }
     const list = j?.data?.Page?.characters || [];
     for (const x of list) {
       const full = x.name?.full; if (!full || !LATIN.test(full)) continue;
@@ -371,10 +381,54 @@ try {
     }
     if (page % 100 == 0) log(`  anilist: page ${page}, ${added} added, ${dup} already in`);
     if (!j?.data?.Page?.pageInfo?.hasNextPage && j) break;
-    await sleep(2100); // AniList allows 30-90 requests a minute depending on load
+    if (fresh) await sleep(2100); // AniList allows 30-90 requests a minute depending on load
   }
   log(`AniList: ${added} characters added, ${dup} already in from Wikidata (${page - 1} pages, ${fails} failed)`);
 } catch (e) { log('AniList step failed (store still written without it):', e.stack); }
+
+// ---------- 8c. Fan wikis: characters only they have ----------
+// Names, series and page from each wiki's character category; the answers the series alone settles (Naruto: anime,
+// ninja…) are worked out here, the rest is checked live from the page (one quick fetch instead of a 40-wiki search).
+try {
+  const have = new Map(); // name -> descriptions/works already in, to skip characters Wikidata or AniList has
+  for (const r of recs) for (const n of [r.n, ...(r.a || [])]) { const k = norm(n); (have.get(k) || have.set(k, []).get(k)).push(`${r.d} ${(r.w || []).join(' ')}`); }
+  const wikis = Object.keys(E.FW), CAP = +(process.env.FD_CAP || 40000), CATS = ['Characters', 'Individuals', 'Character', 'Characters (franchise)', 'Male characters', 'Female characters'];
+  const SKIP = /^(list of|lists of|category:|template:|file:|user:)|\/|(episode|chapter|volume|season|disambiguation|gallery|transcript|appearances|relationships|history|quotes)/i;
+  let added = 0, dupd = 0, done = 0;
+  await pool(wikis, 4, async w => {
+    const fw = E.FW[w], seenW = new Set(); let n = 0;
+    for (const cat of CATS) {
+      if (n >= CAP) break;
+      let cont = '', got = 0;
+      for (let pg = 0; pg < 200 && n < CAP; pg++) {
+        const cf = `fd/${w}/${cat}/${pg}.json`; let j = cget(cf);
+        if (!j || Date.now() - (j.at || 0) > 45 * 864e5) {
+          if (late()) break;
+          j = await get(`https://${w}.fandom.com/api.php?action=query&format=json&list=categorymembers&cmnamespace=0&cmlimit=500&cmtitle=Category:${encodeURIComponent(cat)}${cont}`, {}, 3).catch(() => null);
+          if (j?.query) { j.at = Date.now(); cput(cf, j); }
+        }
+        const ms = j?.query?.categorymembers || [];
+        for (const m of ms) {
+          got++; const t = m.title; if (SKIP.test(t)) continue;
+          const name = t.replace(/\s*\([^)]*\)\s*$/, '').trim(), k = norm(name);
+          if (!name || name.length > 40 || !LATIN.test(name) || seenW.has(k)) continue; seenW.add(k);
+          if ((have.get(k) || []).some(x => fw[1].test(x))) { dupd++; continue; } // already in, same series
+          const id = `FD:${w}:${t}`, desc = `fictional ${E.FG.has?.(w) ? 'video game ' : ''}character from ${fw[0]}`;
+          const c = { id, name, alias: [], desc, wp: '', fame: 0, ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2, al: 1, v: 0, fd: `${w}:${t}` };
+          c.evp = Promise.resolve(E.evFrom(c, {}, {}, { t: '', c: [] }, { t: '', c: [] }, null));
+          const Y = []; for (const p of ASKS) { c.sf = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
+          recs.push({ id, n: name, a: [], d: desc, f: 0, v: 0, wp: '', w: [fw[0]], Y, O: [], al: 1, fd: c.fd });
+          n++; added++;
+        }
+        if (!j?.continue?.cmcontinue) break; cont = '&cmcontinue=' + encodeURIComponent(j.continue.cmcontinue);
+        if (!cget(`fd/${w}/${cat}/${pg + 1}.json`)) await sleep(250);
+      }
+      if (got > 50 && cat == 'Characters') break; // the usual category worked; the others are fallbacks
+    }
+    if (++done % 50 == 0) log(`  fan wikis: ${done}/${wikis.length}, ${added} added, ${dupd} already in`);
+  });
+  log(`Fan wikis: ${added} characters added from ${wikis.length} wikis, ${dupd} already in`);
+} catch (e) { log('Fan-wiki step failed (store still written without it):', e.stack); }
 
 // ---------- 9. write ----------
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
@@ -395,10 +449,19 @@ for (const [s, m] of Object.entries(N)) {
     if (k[0] == '~' && m[k].length > 6) delete m[k]; // a common word ("john") is no shortcut
     else keys++;
   }
-  writeFileSync(`${OUT}/n/${s}.json`, JSON.stringify(m));
+}
+// big two-letter files ("ma") are split by three letters; the game learns which from meta.json
+const split = [];
+for (const [s, m] of Object.entries(N)) {
+  const body = JSON.stringify(m);
+  if (body.length < 120000) { writeFileSync(`${OUT}/n/${s}.json`, body); continue; }
+  split.push(s); const sub = {};
+  for (const [k, v] of Object.entries(m)) { const b = k.replace(/^~/, ''), t = (b.slice(0, 3).replace(/[^a-z0-9]/g, '_') + '__').slice(0, 3); (sub[t] ||= {})[k] = v; }
+  for (const [t, mm] of Object.entries(sub)) writeFileSync(`${OUT}/n/${t}.json`, JSON.stringify(mm));
 }
 const C = {};
-for (const r of recs) { const s = +r.id.replace(/\D/g, '') % SHARDS; const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
+const shardId = id => /^FD:/.test(id) ? [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % SHARDS : +id.replace(/\D/g, '') % SHARDS;
+for (const r of recs) { const s = shardId(r.id); const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
 for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.stringify(C[s] || {}));
-writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 10), characters: recs.length, keys, shards: SHARDS }));
+writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), characters: recs.length, keys, shards: SHARDS, split }));
 log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);
