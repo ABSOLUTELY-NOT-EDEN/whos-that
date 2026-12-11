@@ -358,12 +358,13 @@ try {
   const PAGES = +(process.env.AL_PAGES || 2000), seen = new Map(); // name -> Wikidata records' text, to skip characters already in
   for (const r of recs) for (const n of [r.n, ...r.a]) { const k = norm(n); (seen.get(k) || seen.set(k, []).get(k)).push(norm(`${r.d} ${r.w.join(' ')}`)); }
   const Q = `query($p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage}characters(sort:FAVOURITES_DESC){id favourites name{full alternative}gender description media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}format countryOfOrigin startDate{year}genres}}}}}`;
-  let added = 0, dup = 0, page = 1, fails = 0; const alEnd = Date.now() + (DEADLINE - Date.now()) * .55; // AniList gets just over half the time left; fan wikis the rest
+  let added = 0, dup = 0, page = 1, fails = 0, streak = 0; const alEnd = Date.now() + (DEADLINE - Date.now()) * .55; // AniList gets just over half the time left; fan wikis the rest
   for (; page <= PAGES; page++) {
     let j = cget(`al/${page}.json`), fresh = false;
     if (!j || Date.now() - (j.at || 0) > 45 * 864e5) { // a cached page is good for 45 days
       if (late() || Date.now() > alEnd) { log(`  anilist: time budget reached at page ${page}`); break; }
-      j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 6).catch(e => { fails++; return null; });
+      j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 2).catch(e => { fails++; streak++; return null; });
+      if (j?.data) streak = 0; else if (streak >= 5) { log(`  anilist: refusing requests (5 failures in a row) at page ${page}; carrying on next build`); break; }
       if (j?.data) { j.at = Date.now(); cput(`al/${page}.json`, j); fresh = true; }
     }
     const list = j?.data?.Page?.characters || [];
@@ -391,7 +392,7 @@ try {
 // ninja…) are worked out here, the rest is checked live from the page (one quick fetch instead of a 40-wiki search).
 try {
   const have = new Map(); // name -> descriptions/works already in, to skip characters Wikidata or AniList has
-  for (const r of recs) for (const n of [r.n, ...(r.a || [])]) { const k = norm(n); (have.get(k) || have.set(k, []).get(k)).push(`${r.d} ${(r.w || []).join(' ')}`); }
+  for (const r of recs) for (const n of [r.n, ...(r.a || [])]) { const k = norm(n); (have.get(k) || have.set(k, []).get(k)).push(`${r.d} ${(r.w || []).join(' ')}`.toLowerCase()); } // the wikis' series patterns are lowercase
   const wikis = Object.keys(E.FW), CAP = +(process.env.FD_CAP || 40000), CATS = ['Characters', 'Individuals', 'Character', 'Characters (franchise)', 'Male characters', 'Female characters'];
   const SKIP = /^(list of|lists of|category:|template:|file:|user:)|\/|(episode|chapter|volume|season|disambiguation|gallery|transcript|appearances|relationships|history|quotes)/i;
   let added = 0, dupd = 0, done = 0;
@@ -434,8 +435,8 @@ try {
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
 mkdirSync(`${OUT}/n`, { recursive: true }); mkdirSync(`${OUT}/c`, { recursive: true });
 const shard = k => { const s = k.slice(0, 2).replace(/[^a-z0-9]/g, '_'); return s.length == 2 ? s : s + '_'; };
-const N = {}; // shard -> { key: [ids] }  ("~key" = one word of a longer name, e.g. "luffy")
-const add = (k, id, fame, tok) => { if (!k || k.length < 2 || REAL.has(k)) return; const s = shard(k), K = (tok ? '~' : '') + k; const m = N[s] ||= {}; (m[K] ||= []).push([id, fame]); };
+const N = Object.create(null); // shard -> { key: [ids] } (no prototype: a character called "constructor" broke a build)  ("~key" = one word of a longer name, e.g. "luffy")
+const add = (k, id, fame, tok) => { if (!k || k.length < 2 || REAL.has(k)) return; const s = shard(k), K = (tok ? '~' : '') + k; const m = N[s] ||= Object.create(null); (m[K] ||= []).push([id, fame]); };
 for (const r of recs) {
   const full = new Set([r.n, ...r.a].map(norm).filter(Boolean));
   for (const k of full) add(k, r.id, r.f);
@@ -455,13 +456,13 @@ const split = [];
 for (const [s, m] of Object.entries(N)) {
   const body = JSON.stringify(m);
   if (body.length < 120000) { writeFileSync(`${OUT}/n/${s}.json`, body); continue; }
-  split.push(s); const sub = {};
-  for (const [k, v] of Object.entries(m)) { const b = k.replace(/^~/, ''), t = (b.slice(0, 3).replace(/[^a-z0-9]/g, '_') + '__').slice(0, 3); (sub[t] ||= {})[k] = v; }
+  split.push(s); const sub = Object.create(null);
+  for (const [k, v] of Object.entries(m)) { const b = k.replace(/^~/, ''), t = (b.slice(0, 3).replace(/[^a-z0-9]/g, '_') + '__').slice(0, 3); (sub[t] ||= Object.create(null))[k] = v; }
   for (const [t, mm] of Object.entries(sub)) writeFileSync(`${OUT}/n/${t}.json`, JSON.stringify(mm));
 }
-const C = {};
+const C = Object.create(null);
 const shardId = id => /^FD:/.test(id) ? [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % SHARDS : +id.replace(/\D/g, '') % SHARDS;
-for (const r of recs) { const s = shardId(r.id); const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
+for (const r of recs) { const s = shardId(r.id); const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= Object.create(null))[id] = rest; }
 for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.stringify(C[s] || {}));
 writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), characters: recs.length, keys, shards: SHARDS, split }));
 log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);
