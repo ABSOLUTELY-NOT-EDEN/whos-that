@@ -1079,12 +1079,16 @@ const PV={};
 const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(location.search)?'store-test/':'store/', // ?storetest: try a trial build
  shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
  // which build: file addresses carry its date, so a new monthly build is fetched at once and saved copies stay valid
- SV=typeof fetch=='function'?fetch(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(m=>m.built||'').catch(()=>''):Promise.resolve(''),
+ // meta.json: which build (file addresses carry it), how many character files, which name files are split by three letters
+ SM=typeof fetch=='function'?fetch(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({})):Promise.resolve({}),
+ SV=SM.then(m=>m.built||''),
  sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>fetch(u+'?b='+v)).then(r=>r.ok?r.json():{}).catch(()=>{delete m[k];return null})),
- nameShard=t=>{const k=norm(t||'');return k.length<2?Promise.resolve(null):sget(SN,shardOf(k),`${SD}n/${shardOf(k)}.json`)},
- storeRec=async id=>{if(!/^(Q|AL)\d+$/.test(id))return null;const s=+id.replace(/\D/g,'')%SHARDS;return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
+ nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM,s2=shardOf(k),s=(m.split||[]).includes(s2)?(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3):s2;return sget(SN,s,`${SD}n/${s}.json`)},
+ storeRec=async id=>{if(!/^(Q\d+|AL\d+|FD:.+)$/.test(id))return null;const n=(await SM).shards||SHARDS,
+  s=/^FD:/.test(id)?[...id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%n:+id.replace(/\D/g,'')%n; // fan-wiki pages: by a hash of the id
+  return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
- withRec=(c,r)=>Object.assign(c,{al:r.al||c.al,Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
+ withRec=(c,r)=>Object.assign(c,{al:r.al||c.al,fd:r.fd||c.fd,Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
 async function storeFind(text,hint,p){
  const m=await Promise.race([nameShard(text),sleep(6000).then(()=>null)]);if(!m)return null;
  const k=norm(text);let ids=m[k],ns=1;
