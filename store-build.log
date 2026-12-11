@@ -1,71 +1,87 @@
-[0.0m] engine: 148 questions, 71 with Wikidata patterns
+[0.0m] engine: 220 questions, 94 with Wikidata patterns
 [0.0m] listing character classes…
 [0.0m] 8023 classes; listing characters…
-[1.4m]   1000/8023 classes, 80397 characters
-[1.9m]   2000/8023 classes, 134734 characters
-[2.4m]   3000/8023 classes, 135040 characters
-[2.9m]   4000/8023 classes, 135074 characters
-[3.3m]   5000/8023 classes, 137755 characters
-[3.8m]   6000/8023 classes, 138626 characters
-[4.4m]   7000/8023 classes, 138854 characters
-[5.0m]   8000/8023 classes, 139771 characters
-[5.0m] listing done (0 classes failed)
-[5.0m] 139770 characters
-[5.5m]   labels…: 200/2796 batches
-[6.5m]   labels…: 400/2796 batches
-[7.6m]   labels…: 600/2796 batches
-[8.6m]   labels…: 800/2796 batches
-[9.5m]   labels…: 1000/2796 batches
-[10.5m]   labels…: 1200/2796 batches
-[11.5m]   labels…: 1400/2796 batches
-[12.5m]   labels…: 1600/2796 batches
-[13.5m]   labels…: 1800/2796 batches
-[14.6m]   labels…: 2000/2796 batches
-[15.6m]   labels…: 2200/2796 batches
-[16.5m]   labels…: 2400/2796 batches
-[17.6m]   labels…: 2600/2796 batches
-[18.5m] 133475 with English names (fetched 139767)
-[18.6m] 33114 works, 1483 places, 47010 linked items
-[19.9m]   labels…: 200/663 batches
-[20.9m]   labels…: 400/663 batches
-[22.0m]   labels…: 600/663 batches
-[23.3m]   labels…: 200/250 batches
-[23.7m] subclass sets for 94/94 classes
-[24.4m]   wikipedia: 200/1598
-[25.4m]   wikipedia: 400/1598
-[26.4m]   wikipedia: 600/1598
-[27.4m]   wikipedia: 800/1598
-[28.4m]   wikipedia: 1000/1598
-[29.4m]   wikipedia: 1200/1598
-[30.3m]   wikipedia: 1400/1598
-[31.4m] 29936 Wikipedia articles
-[72.5m] readers for 8261 well-known characters (0 unknown)
-[73.3m] 1553 fictional versions of 1715 real people; 4719 names left to the live check
-[73.5m]   worked out 5000/133475
-[73.7m]   worked out 10000/133475
-[73.9m]   worked out 15000/133475
-[74.1m]   worked out 20000/133475
-[74.4m]   worked out 25000/133475
-[74.6m]   worked out 30000/133475
-[74.8m]   worked out 35000/133475
-[75.0m]   worked out 40000/133475
-[75.2m]   worked out 45000/133475
-[75.4m]   worked out 50000/133475
-[75.6m]   worked out 55000/133475
-[75.8m]   worked out 60000/133475
-[75.9m]   worked out 65000/133475
-[76.1m]   worked out 70000/133475
-[76.2m]   worked out 75000/133475
-[76.4m]   worked out 80000/133475
-[76.6m]   worked out 85000/133475
-[76.8m]   worked out 90000/133475
-[77.0m]   worked out 95000/133475
-[77.1m]   worked out 100000/133475
-[77.3m]   worked out 105000/133475
-[77.5m]   worked out 110000/133475
-[77.6m]   worked out 115000/133475
-[77.8m]   worked out 120000/133475
-[77.9m]   worked out 125000/133475
-[78.1m]   worked out 130000/133475
-[78.2m] worked out 131899 characters (0 pattern answers unknown, 1 blocked network calls)
-[78.3m] wrote store/: 131899 characters, 195883 names, 699 name shards
+[5.8m]   1000/8023 classes, 80483 characters
+[13.1m]   2000/8023 classes, 137638 characters
+[15.7m]   3000/8023 classes, 138017 characters
+[16.6m]   4000/8023 classes, 138032 characters
+[19.0m]   5000/8023 classes, 140701 characters
+[21.2m]   6000/8023 classes, 141584 characters
+[23.0m]   7000/8023 classes, 141836 characters
+[25.5m]   8000/8023 classes, 142729 characters
+[25.9m] listing done (0 classes failed)
+[25.9m] 142728 characters
+[26.4m]   labels…: 200/2855 batches
+[27.2m]   labels…: 400/2855 batches
+[28.2m]   labels…: 600/2855 batches
+[29.2m]   labels…: 800/2855 batches
+[30.2m]   labels…: 1000/2855 batches
+[31.2m]   labels…: 1200/2855 batches
+[32.2m]   labels…: 1400/2855 batches
+[33.2m]   labels…: 1600/2855 batches
+[34.2m]   labels…: 1800/2855 batches
+[35.2m]   labels…: 2000/2855 batches
+[36.3m]   labels…: 2200/2855 batches
+[37.2m]   labels…: 2400/2855 batches
+[38.3m]   labels…: 2600/2855 batches
+[39.2m]   labels…: 2800/2855 batches
+[40.0m] 136440 with English names (fetched 142725)
+[40.0m] 33196 works, 1482 places, 47094 linked items
+[41.0m]   labels…: 200/664 batches
+[42.1m]   labels…: 400/664 batches
+[43.0m]   labels…: 600/664 batches
+[44.1m]   labels…: 200/250 batches
+[45.0m] subclass sets for 108/108 classes
+[45.4m]   wikipedia: 200/1598
+[46.2m]   wikipedia: 400/1598
+[47.2m]   wikipedia: 600/1598
+[48.2m]   wikipedia: 800/1598
+[49.2m]   wikipedia: 1000/1598
+[50.2m]   wikipedia: 1200/1598
+[51.2m]   wikipedia: 1400/1598
+[52.3m] 29946 Wikipedia articles
+[93.9m] readers for 8259 well-known characters (1 unknown)
+[94.0m] 1568 fictional versions of 1729 real people; 4786 names left to the live check
+[94.5m]   worked out 5000/136440
+[94.8m]   worked out 10000/136440
+[95.2m]   worked out 15000/136440
+[95.6m]   worked out 20000/136440
+[96.0m]   worked out 25000/136440
+[96.5m]   worked out 30000/136440
+[96.9m]   worked out 35000/136440
+[97.4m]   worked out 40000/136440
+[97.8m]   worked out 45000/136440
+[98.2m]   worked out 50000/136440
+[98.7m]   worked out 55000/136440
+[99.0m]   worked out 60000/136440
+[99.4m]   worked out 65000/136440
+[99.8m]   worked out 70000/136440
+[100.1m]   worked out 75000/136440
+[100.6m]   worked out 80000/136440
+[101.0m]   worked out 85000/136440
+[101.5m]   worked out 90000/136440
+[102.0m]   worked out 95000/136440
+[102.3m]   worked out 100000/136440
+[102.8m]   worked out 105000/136440
+[103.1m]   worked out 110000/136440
+[103.5m]   worked out 115000/136440
+[103.9m]   worked out 120000/136440
+[104.3m]   worked out 125000/136440
+[104.6m]   worked out 130000/136440
+[105.0m] worked out 134849 characters (0 pattern answers unknown, 1 blocked network calls)
+[109.4m]   anilist: page 100, 2740 added, 2256 already in
+[184.8m]   anilist: time budget reached at page 151
+[184.8m] AniList: 2740 characters added, 2256 already in from Wikidata (150 pages, 50 failed)
+[188.5m]   fan wikis: 50/411, 86779 added, 21 already in
+[190.1m]   fan wikis: 100/411, 127977 added, 29 already in
+[191.1m]   fan wikis: 150/411, 151434 added, 33 already in
+[191.9m]   fan wikis: 200/411, 171576 added, 33 already in
+[192.8m]   fan wikis: 250/411, 194466 added, 40 already in
+[204.9m]   fan wikis: 300/411, 199523 added, 40 already in
+[208.4m]   fan wikis: 350/411, 204223 added, 57 already in
+[208.9m]   fan wikis: 400/411, 212527 added, 57 already in
+[209.1m] Fan wikis: 215874 characters added from 411 wikis, 57 already in
+[209.1m] CRASH TypeError: m[K].push is not a function
+    at add (file:///home/runner/work/whos-that/whos-that/tools/build-store.mjs:438:167)
+    at file:///home/runner/work/whos-that/whos-that/tools/build-store.mjs:441:25
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
