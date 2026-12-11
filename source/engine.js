@@ -986,7 +986,8 @@ const FIX={'artist|Q714051':true},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
- if(p.n)return c.said?[c.said,c.name].some(p.n):[c.name,...c.alias].some(p.n); // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
+ if(p.n){const sp=c.said&&norm(c.said)!=norm(c.name)&&near(norm(c.said),norm(c.name)); // "Coby" is just another spelling of Koby: Koby's the name
+  return c.said?(sp?[c.name]:[c.said,c.name]).some(p.n):[c.name,...c.alias].some(p.n)} // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
  if(c.sf==null&&p.q&&!c.al)c.sf=c.Q?c.Q.includes(p.id):await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
