@@ -944,13 +944,15 @@ async function anilist(c,find){
  const a=new AbortController(),t=setTimeout(()=>a.abort(),6e3);
  try{const j=await fetch('https://graphql.anilist.co',{method:'POST',signal:a.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
    body:JSON.stringify({query:'query($s:String){Page(perPage:4){characters(search:$s,sort:SEARCH_MATCH){id favourites name{full alternative}gender description media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}format countryOfOrigin startDate{year}genres}}}}}',variables:{s:c.name}})}).then(r=>r.json());
-  return j.data.Page.characters.map(x=>(x.ns=Math.max(sim(c.name,x.name.full||''),...(x.name.alternative||[]).map(n=>sim(c.name,n))),x)).filter(x=>x.ns>.85).map(x=>{const m=x.media.nodes;
+  return j.data.Page.characters.map(x=>(x.ns=Math.max(sim(c.name,x.name.full||''),...(x.name.alternative||[]).map(n=>sim(c.name,n))),x)).filter(x=>x.ns>.85).map(x=>alMap(x,c.name))}
+ catch{return null}finally{clearTimeout(t)}}
+// An AniList character as the checker reads it (also used by tools/build-store.mjs).
+function alMap(x,asked){const m=x.media.nodes;
    return{id:x.id,fav:x.favourites||0,ns:x.ns,name:x.name.full,alt:(x.name.alternative||[]).filter(Boolean),from:m[0]?.title.english||m[0]?.title.romaji||'anime',
-    g:x.gender,exact:norm(x.name.full||'')==norm(c.name),co:m[0]?.countryOfOrigin,
+    g:x.gender,exact:norm(x.name.full||'')==norm(asked||''),co:m[0]?.countryOfOrigin,
     d:(x.description||'').replace(/~![\s\S]*?!~/g,'').replace(/<[^>]+>|__|\*\*|[_*#>]|\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim().slice(0,1500),
     w:m.flatMap(n=>[n.title.english,n.title.romaji]).filter(Boolean).map(norm),
-    wt:m.map(n=>`${n.title.english||n.title.romaji} (${AC[n.countryOfOrigin]||''} ${AF[n.format]||''}, ${n.startDate?.year||''}, ${n.genres.join(' ')})`).join('; ')}})}
- catch{return null}finally{clearTimeout(t)}}
+    wt:m.map(n=>`${n.title.english||n.title.romaji} (${AC[n.countryOfOrigin]||''} ${AF[n.format]||''}, ${n.startDate?.year||''}, ${n.genres.join(' ')})`).join('; ')}}
 
 // Country of origin: the character's own, else first appearance, else earliest work. (Stored characters carry it: c.O.)
 const orig=c=>c.O?Promise.resolve(c.O):originOf(c.id).catch(()=>[]);
@@ -1079,9 +1081,9 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  SV=typeof fetch=='function'?fetch(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(m=>m.built||'').catch(()=>''):Promise.resolve(''),
  sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>fetch(u+'?b='+v)).then(r=>r.ok?r.json():{}).catch(()=>{delete m[k];return null})),
  nameShard=t=>{const k=norm(t||'');return k.length<2?Promise.resolve(null):sget(SN,shardOf(k),`${SD}n/${shardOf(k)}.json`)},
- storeRec=async id=>{if(!/^Q\d+$/.test(id))return null;const s=+id.slice(1)%SHARDS;return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
+ storeRec=async id=>{if(!/^(Q|AL)\d+$/.test(id))return null;const s=+id.replace(/\D/g,'')%SHARDS;return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
- withRec=(c,r)=>Object.assign(c,{Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
+ withRec=(c,r)=>Object.assign(c,{al:r.al||c.al,Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
 async function storeFind(text,hint,p){
  const m=await Promise.race([nameShard(text),sleep(6000).then(()=>null)]);if(!m)return null;
  const k=norm(text);let ids=m[k],ns=1;

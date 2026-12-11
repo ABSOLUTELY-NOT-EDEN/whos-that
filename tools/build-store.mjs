@@ -1,4 +1,4 @@
-// v4 (Dec 2026): myths and legends, non-English names, stricter keyword checks, tighter myth/Shakespeare/legend questions.
+// v5 (Dec 2026): + AniList characters; v4: myths and legends, non-English names, stricter keyword checks, tighter myth/Shakespeare/legend questions.
 // Builds store/: the game's built-in character store (Krillion-style). For every fictional character on Wikidata with an
 // English name it works out, ahead of time and with the game's own rules (source/engine.js), which questions they fit
 // and everything needed to score them. In the game a guess is then a lookup in two small static files instead of a
@@ -72,7 +72,7 @@ let netCalls = 0;
 const ctx = vm.createContext({ self: {}, console, setTimeout, clearTimeout, AbortController, URL, fetch: () => { netCalls++; return Promise.reject(new Error('no network in the store builder')); } });
 vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
 vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
-const E = vm.runInContext('({P,fits,rarity,evFrom,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2})', ctx);
+const E = vm.runInContext('({P,fits,rarity,evFrom,alMap,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2})', ctx);
 const { norm } = E;
 const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
 log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
@@ -348,6 +348,34 @@ const recs = [];
   log(`worked out ${recs.length} characters (${unk} pattern answers unknown, ${netCalls} blocked network calls)`);
 }
 
+// ---------- 8b. AniList: anime and manga characters Wikidata doesn't have ----------
+try {
+  const PAGES = +(process.env.AL_PAGES || 2000), seen = new Map(); // name -> Wikidata records' text, to skip characters already in
+  for (const r of recs) for (const n of [r.n, ...r.a]) { const k = norm(n); (seen.get(k) || seen.set(k, []).get(k)).push(norm(`${r.d} ${r.w.join(' ')}`)); }
+  const Q = `query($p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage}characters(sort:FAVOURITES_DESC){id favourites name{full alternative}gender description media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}format countryOfOrigin startDate{year}genres}}}}}`;
+  let added = 0, dup = 0, page = 1, fails = 0;
+  for (; page <= PAGES; page++) {
+    const j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 6).catch(e => { fails++; return null; });
+    const list = j?.data?.Page?.characters || [];
+    for (const x of list) {
+      const full = x.name?.full; if (!full || !LATIN.test(full)) continue;
+      const a = E.alMap(x, full), titles = a.w.filter(t => t.length > 2);
+      if ([full, ...a.alt].some(n => (seen.get(norm(n)) || []).some(t => titles.some(w => t.includes(w))))) { dup++; continue; } // already in from Wikidata
+      const alias = a.alt.filter(n => LATIN.test(n) && n.length > 1 && n.length < 40).slice(0, 10), id = 'AL' + x.id;
+      const c = { id, name: full, alias, desc: `fictional character from ${a.from}`, wp: '', fame: Math.min(120, Math.round(a.fav / 100)), ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2, al: 1, v: 0 };
+      c.evp = Promise.resolve(E.evFrom(c, {}, {}, { t: '', c: [] }, { t: '', c: [] }, [a]));
+      const Y = []; for (const p of ASKS) { c.sf = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
+      const w = [...new Set(x.media.nodes.flatMap(n => [n.title.english, n.title.romaji]).filter(Boolean))].slice(0, 6);
+      recs.push({ id, n: full, a: alias, d: c.desc.slice(0, 140), f: c.fame, v: 0, wp: '', w, Y, O: [], al: 1 });
+      added++;
+    }
+    if (page % 100 == 0) log(`  anilist: page ${page}, ${added} added, ${dup} already in`);
+    if (!j?.data?.Page?.pageInfo?.hasNextPage && j) break;
+    await sleep(2100); // AniList allows 30-90 requests a minute depending on load
+  }
+  log(`AniList: ${added} characters added, ${dup} already in from Wikidata (${page - 1} pages, ${fails} failed)`);
+} catch (e) { log('AniList step failed (store still written without it):', e.stack); }
+
 // ---------- 9. write ----------
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
 mkdirSync(`${OUT}/n`, { recursive: true }); mkdirSync(`${OUT}/c`, { recursive: true });
@@ -370,7 +398,7 @@ for (const [s, m] of Object.entries(N)) {
   writeFileSync(`${OUT}/n/${s}.json`, JSON.stringify(m));
 }
 const C = {};
-for (const r of recs) { const s = +r.id.slice(1) % SHARDS; const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
+for (const r of recs) { const s = +r.id.replace(/\D/g, '') % SHARDS; const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= {})[id] = rest; }
 for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.stringify(C[s] || {}));
 writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 10), characters: recs.length, keys, shards: SHARDS }));
 log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);

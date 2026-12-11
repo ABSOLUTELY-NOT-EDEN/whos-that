@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     env:
       LIMIT: ''              # a number = a random trial sample; empty = every character
       OUT: store             # the game reads store/ (store-test/ with ?storetest)
