@@ -19,6 +19,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DEADLINE = Date.now() + (+(process.env.BUDGET_MIN || 270)) * 60000, late = () => Date.now() > DEADLINE;
 const CACHE = '.cache', cget = f => { try { return JSON.parse(readFileSync(`${CACHE}/${f}`, 'utf8')); } catch { return null; } },
   cput = (f, v) => { mkdirSync(`${CACHE}/${f.split('/').slice(0, -1).join('/')}`, { recursive: true }); writeFileSync(`${CACHE}/${f}`, JSON.stringify(v)); };
+// Many small values (one per character or article) kept in hashed bucket files, each good for `days`.
+const hash = s => [...String(s)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+function buckets(prefix, n, days) {
+  const mem = new Map(), dirty = new Set();
+  const load = b => { let m = mem.get(b); if (!m) { const j = cget(`${prefix}/${b}.json`); m = j && Date.now() - j.at < days * 864e5 ? j.v : {}; mem.set(b, m); } return m; };
+  return {
+    has: k => Object.hasOwn(load(hash(k) % n), k),
+    get: k => { const m = load(hash(k) % n); return Object.hasOwn(m, k) ? m[k] : undefined; },
+    set: (k, v) => { const b = hash(k) % n; load(b)[k] = v; dirty.add(b); },
+    save: () => { for (const b of dirty) cput(`${prefix}/${b}.json`, { at: Date.now(), v: mem.get(b) }); dirty.clear(); }
+  };
+}
+// a whole value, good for `days`
+const keep = async (f, days, fn) => { const j = cget(f); if (j && Date.now() - j.at < days * 864e5) return j.v; const v = await fn(); cput(f, { at: Date.now(), v }); return v; };
 const T0 = Date.now(), LOG = (process.env.OUT || 'store') + '-build.log';
 const log = (...a) => { const l = `[${((Date.now() - T0) / 60000).toFixed(1)}m] ${a.join(' ')}`; console.error(l); appendFileSync(LOG, l + '\n'); };
 writeFileSync(LOG, '');
@@ -61,14 +75,17 @@ const slim = e => ({
 });
 // wbgetentities, 50 at a time, into a map. Entities that fail twice are skipped.
 async function entities(ids, props, map = new Map(), workers = 3) {
-  const todo = [...new Set(ids)].filter(i => !map.has(i)), batches = [];
+  const K = buckets('wd/' + props.replace(/\W+/g, '-'), 400, 25); // Wikidata records, kept 25 days
+  for (const i of new Set(ids)) if (!map.has(i) && K.has(i)) { const v = K.get(i); if (v) map.set(i, v); }
+  const todo = [...new Set(ids)].filter(i => !map.has(i) && !K.has(i)), batches = [];
   for (let i = 0; i < todo.length; i += 50) batches.push(todo.slice(i, i + 50));
   let done = 0;
   await pool(batches, workers, async b => {
     const j = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&languages=${LANGS.join('|')}&props=${props}&ids=${b.join('|')}`).catch(() => null);
-    for (const [id, e] of Object.entries(j?.entities || {})) if (e.missing === undefined) map.set(id, slim(e));
+    if (j?.entities) for (const id of b) { const e = j.entities[id]; if (e && e.missing === undefined) { const v = slim(e); map.set(id, v); K.set(id, v); } else K.set(id, null); }
     if (++done % 200 == 0) log(`  ${props.split('|')[0]}…: ${done}/${batches.length} batches`);
   });
+  K.save(); log(`  ${props.split('|')[0]}…: ${todo.length} fetched, ${ids.length - todo.length} from the cache`);
   return map;
 }
 
@@ -189,9 +206,9 @@ const NOTWP = /^(commons|species|wikidata|meta|mediawiki|sources|outreach|wikima
 log('listing character classes…');
 // fictional characters, plus myth and legend: deities, mythical characters, legendary figures, mythical creatures
 const ROOTS = ['Q95074', 'Q178885', 'Q4271324', 'Q13002315', 'Q2239243'];
-const classes = [...new Set((await sparql(`SELECT DISTINCT ?ty WHERE { VALUES ?r { ${ROOTS.map(x => 'wd:' + x).join(' ')} } ?ty wdt:P279* ?r }`)).map(b => qid(b.ty.value)))];
+const classes = await keep('wd-classes.json', 25, async () => [...new Set((await sparql(`SELECT DISTINCT ?ty WHERE { VALUES ?r { ${ROOTS.map(x => 'wd:' + x).join(' ')} } ?ty wdt:P279* ?r }`)).map(b => qid(b.ty.value)))]);
 log(`${classes.length} classes; listing characters…`);
-const charIds = new Set();
+const charIds = new Set(await keep('wd-ids.json', 25, async () => { const charIds = new Set();
 {
   // one small query per class: big multi-class queries time out
   let done = 0, failed = 0;
@@ -202,6 +219,7 @@ const charIds = new Set();
   });
   log(`listing done (${failed} classes failed)`);
 }
+return [...charIds]; }));
 let IDS = [...charIds].filter(i => /^Q\d+$/.test(i));
 if (LIMIT) IDS = IDS.sort(() => Math.random() - .5).slice(0, LIMIT);
 log(`${IDS.length} characters`);
@@ -235,16 +253,18 @@ const lbl = i => CH.get(i) || WK.get(i) || LB.get(i);
 // ---------- 4. subclass sets for the patterns ----------
 const targets = new Set();
 for (const p of QP) for (const m of p.q.matchAll(/VALUES \?\w+ \{([^}]*)\}|wdt:P279\* wd:(Q\d+)/g)) (m[1] || m[2]).match(/Q\d+/g).forEach(x => targets.add(x));
-await pool([...targets], 2, async K => {
+{ const got = await keep('wd-subclasses.json', 25, async () => { const o = {}; await pool([...targets], 2, async K => {
   const r = await sparql(`SELECT ?s WHERE { ?s wdt:P279* wd:${K} }`).catch(() => null);
-  if (r) CL[K] = new Set(r.map(b => qid(b.s.value)));
-});
+  if (r) o[K] = r.map(b => qid(b.s.value));
+}); return o; }); for (const [k, v] of Object.entries(got)) CL[k] = new Set(v); }
 log(`subclass sets for ${Object.keys(CL).length}/${targets.size} classes`);
 
 // ---------- 5. Wikipedia: lead text and category tags ----------
 const WP = new Map(); // title -> {t,c}
 {
-  const titles = [...new Set(chars.map(e => e.sitelinks?.enwiki?.title).filter(Boolean))], batches = [];
+  const WC = buckets('wp', 400, 25), all = [...new Set(chars.map(e => e.sitelinks?.enwiki?.title).filter(Boolean))], batches = [];
+  for (const t of all) if (WC.has(t)) WP.set(t, WC.get(t));
+  const titles = all.filter(t => !WC.has(t));
   for (let i = 0; i < titles.length; i += 20) batches.push(titles.slice(i, i + 20));
   let done = 0;
   await pool(batches, 2, async b => {
@@ -264,7 +284,8 @@ const WP = new Map(); // title -> {t,c}
     }
     if (++done % 200 == 0) log(`  wikipedia: ${done}/${batches.length}`);
   });
-  log(`${WP.size} Wikipedia articles`);
+  for (const t of titles) WC.set(t, WP.get(t) || { t: '', c: [] }); WC.save();
+  log(`${WP.size} Wikipedia articles (${titles.length} fetched)`);
 }
 
 // ---------- 6. readers (only matters for the well known: caps at Rookie/Skilled) ----------
@@ -272,13 +293,17 @@ const WP = new Map(); // title -> {t,c}
   const d = new Date(), m = x => x.toISOString().slice(0, 7).replace('-', '') + '0100';
   const from = m(new Date(Date.UTC(d.getUTCFullYear() - 1, d.getUTCMonth(), 1))), to = m(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)));
   const famous = chars.filter(e => e.sitelinks?.enwiki && E.fameOf(e) >= 8);
-  await pool(famous, 4, async e => {
+  const VC = buckets('views', 50, 25);
+  for (const e of famous) if (VC.has(e.id)) e.views = VC.get(e.id);
+  await pool(famous.filter(e => e.views === undefined), 4, async e => {
     try {
       const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(e.sitelinks.enwiki.title.replace(/ /g, '_'))}/monthly/${from}/${to}`, {}, 5);
       const v = (j?.items || []).map(x => x.views); e.views = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0;
     } catch { e.views = -1; }
+    if (e.views >= 0) VC.set(e.id, e.views);
     await sleep(100);
   });
+  VC.save();
   log(`readers for ${famous.length} well-known characters (${famous.filter(e => e.views < 0).length} unknown)`);
 }
 
@@ -354,22 +379,27 @@ const recs = [];
 }
 
 // ---------- 8b. AniList: anime and manga characters Wikidata doesn't have ----------
+// The 5,000 most favourited first (AniList stops a sorted list at 100 pages), then every character by id, 50 at a time.
+// Each answer is cached, so a build carries on where the last one stopped.
 try {
-  const PAGES = +(process.env.AL_PAGES || 2000), seen = new Map(); // name -> Wikidata records' text, to skip characters already in
+  const seen = new Map(), got = new Set(); // name -> Wikidata records' text, to skip characters already in
   for (const r of recs) for (const n of [r.n, ...r.a]) { const k = norm(n); (seen.get(k) || seen.set(k, []).get(k)).push(norm(`${r.d} ${r.w.join(' ')}`)); }
-  const Q = `query($p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage}characters(sort:FAVOURITES_DESC){id favourites name{full alternative}gender description media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}format countryOfOrigin startDate{year}genres}}}}}`;
-  let added = 0, dup = 0, page = 1, fails = 0, streak = 0; const alEnd = Date.now() + (DEADLINE - Date.now()) * .55; // AniList gets just over half the time left; fan wikis the rest
-  for (; page <= PAGES; page++) {
-    let j = cget(`al/${page}.json`), fresh = false;
-    if (!j || Date.now() - (j.at || 0) > 45 * 864e5) { // a cached page is good for 45 days
-      if (late() || Date.now() > alEnd) { log(`  anilist: time budget reached at page ${page}`); break; }
-      j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 4).catch(e => { fails++; streak++; return null; });
-      if (j?.data) streak = 0; else { if (streak >= 5) { log(`  anilist: 5 failures in a row at page ${page}; pausing 2 minutes`); await sleep(120000); streak = 0; } page--; continue; } // try the page again
-      if (j?.data) { j.at = Date.now(); cput(`al/${page}.json`, j); fresh = true; }
+  const F = `id favourites name{full alternative}gender description media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}format countryOfOrigin startDate{year}genres}}`;
+  const QP_ = `query($p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage}characters(sort:FAVOURITES_DESC){${F}}}}`, QI = `query($ids:[Int]){Page(perPage:50){characters(id_in:$ids){${F}}}}`;
+  let added = 0, dup = 0, fails = 0, streak = 0, fetched = 0; const alEnd = Date.now() + (DEADLINE - Date.now()) * .55; // AniList gets just over half the time left; fan wikis the rest
+  async function fetchAL(cf, query, variables) { // cached; null when out of time
+    let j = cget(cf);
+    if (j && Date.now() - (j.at || 0) < 60 * 864e5) return j;
+    for (;;) {
+      if (late() || Date.now() > alEnd) return null;
+      j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) }, 4).catch(() => { fails++; streak++; return null; });
+      if (j?.data) { streak = 0; j.at = Date.now(); cput(cf, j); fetched++; await sleep(2100); return j; } // AniList allows 30-90 requests a minute
+      if (streak >= 5) { log(`  anilist: 5 failures in a row; pausing 2 minutes`); await sleep(120000); streak = 0; }
     }
-    const list = j?.data?.Page?.characters || [];
+  }
+  async function take(list) {
     for (const x of list) {
-      const full = x.name?.full; if (!full || !LATIN.test(full)) continue;
+      const full = x.name?.full; if (!full || !LATIN.test(full) || got.has(x.id)) continue; got.add(x.id);
       const a = E.alMap(x, full), titles = a.w.filter(t => t.length > 2);
       if ([full, ...a.alt].some(n => (seen.get(norm(n)) || []).some(t => titles.some(w => t.includes(w))))) { dup++; continue; } // already in from Wikidata
       const alias = a.alt.filter(n => LATIN.test(n) && n.length > 1 && n.length < 40).slice(0, 10), id = 'AL' + x.id;
@@ -380,11 +410,17 @@ try {
       recs.push({ id, n: full, a: alias, d: c.desc.slice(0, 140), f: c.fame, v: 0, wp: '', w, Y, O: [], al: 1 });
       added++;
     }
-    if (page % 100 == 0) log(`  anilist: page ${page}, ${added} added, ${dup} already in`);
-    if (!j?.data?.Page?.pageInfo?.hasNextPage && j) break;
-    if (fresh) await sleep(2100); // AniList allows 30-90 requests a minute depending on load
   }
-  log(`AniList: ${added} characters added, ${dup} already in from Wikidata (${page - 1} pages, ${fails} failed)`);
+  let page = 1, start = 1, stopped = false;
+  for (; page <= 100; page++) { const j = await fetchAL(`al/${page}.json`, QP_, { p: page }); if (!j) { stopped = true; break; } await take(j.data.Page.characters || []); }
+  const MAXID = +(process.env.AL_MAXID || 340000), empty = [];
+  for (; !stopped && start <= MAXID; start += 50) {
+    const j = await fetchAL(`al/ids-${start}.json`, QI, { ids: Array.from({ length: 50 }, (_, i) => start + i) });
+    if (!j) { stopped = true; break; }
+    await take(j.data.Page.characters || []);
+    if ((start - 1) % 25000 == 0) log(`  anilist: ids to ${start + 49}, ${added} added, ${dup} already in`);
+  }
+  log(`AniList: ${added} characters added, ${dup} already in (${fetched} fetched, ${fails} failed; ${stopped ? `stopped at id ${start}, carrying on next build` : 'all ids read'})`);
 } catch (e) { log('AniList step failed (store still written without it):', e.stack); }
 
 // ---------- 8c. Fan wikis: characters only they have ----------
