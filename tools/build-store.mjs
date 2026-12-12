@@ -36,7 +36,7 @@ async function get(url, opts = {}, tries = 4) {
       throw Object.assign(new Error('HTTP ' + r.status), { wait: ra * 1000 });
     } catch (e) {
       if (i >= tries) throw e;
-      await sleep(Math.min(30000, Math.max(e.wait || 0, 2000 * 2 ** i)));
+      await sleep(Math.min(e.wait ? 90000 : 30000, Math.max(e.wait || 0, 2000 * 2 ** i))); // a server's "come back in N seconds" is honoured (AniList asks for ~60)
     }
   }
 }
@@ -363,8 +363,8 @@ try {
     let j = cget(`al/${page}.json`), fresh = false;
     if (!j || Date.now() - (j.at || 0) > 45 * 864e5) { // a cached page is good for 45 days
       if (late() || Date.now() > alEnd) { log(`  anilist: time budget reached at page ${page}`); break; }
-      j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 2).catch(e => { fails++; streak++; return null; });
-      if (j?.data) streak = 0; else if (streak >= 5) { log(`  anilist: refusing requests (5 failures in a row) at page ${page}; carrying on next build`); break; }
+      j = await get('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: Q, variables: { p: page } }) }, 4).catch(e => { fails++; streak++; return null; });
+      if (j?.data) streak = 0; else { if (streak >= 5) { log(`  anilist: 5 failures in a row at page ${page}; pausing 2 minutes`); await sleep(120000); streak = 0; } page--; continue; } // try the page again
       if (j?.data) { j.at = Date.now(); cput(`al/${page}.json`, j); fresh = true; }
     }
     const list = j?.data?.Page?.characters || [];
@@ -388,47 +388,95 @@ try {
 } catch (e) { log('AniList step failed (store still written without it):', e.stack); }
 
 // ---------- 8c. Fan wikis: characters only they have ----------
-// Names, series and page from each wiki's character category; the answers the series alone settles (Naruto: anime,
-// ninja…) are worked out here, the rest is checked live from the page (one quick fetch instead of a 40-wiki search).
+// Names, series and page from each wiki's character categories (and subcategories, two levels down); the answers the
+// series alone settles (Naruto: anime, ninja…) are worked out here, the rest is checked live from the page.
+// The game's own wikis (FW) plus EXTRA below: franchises picked by working back from the questions (soaps, sitcoms,
+// fighting games, RPGs, mecha, magical girls, isekai, kids' books, comic strips…). The Villains and Heroes wikis are
+// read whole (nearly every article is a character) and go last, so the characters already in are recognised.
+const EXTRA = `eastenders|EastEnders;homeandaway|Home and Away;daysofourlives|Days of Our Lives;theyoungandtherestless|The Young and the Restless;doctors|Doctors (TV series);neighbours|Neighbours;emmerdale|Emmerdale;coronationstreet|Coronation Street;hollyoaks|Hollyoaks;theoffice|The Office;friends|Friends;brooklyn99|Brooklyn Nine-Nine;parksandrecreation|Parks and Recreation;seinfeld|Seinfeld;frasier|Frasier;bigbangtheory|The Big Bang Theory;fawltytowers|Fawlty Towers;onlyfoolsandhorses|Only Fools and Horses;himym|How I Met Your Mother;streetfighter|Street Fighter|g;tekken|Tekken|g;snk|SNK|g;blazblue|BlazBlue|g;soulcalibur|Soulcalibur|g;kof|The King of Fighters|g;mortalkombat|Mortal Kombat|g;genshin-impact|Genshin Impact|g;honkai-star-rail|Honkai: Star Rail|g;masseffect|Mass Effect|g;dragonage|Dragon Age|g;dragonquest|Dragon Quest|g;overwatch|Overwatch|g;apexlegends|Apex Legends|g;borderlands|Borderlands|g;gearsofwar|Gears of War|g;warhammer40k|Warhammer 40,000|g;roalddahl|Roald Dahl's books;mrmen|Mr. Men;goosebumps|Goosebumps;thomasthetankengine|Thomas & Friends;redwall|Redwall;narnia|The Chronicles of Narnia;wimpykid|Diary of a Wimpy Kid;divergent|Divergent;percyjackson|Percy Jackson;shadowhunters|The Shadowhunter Chronicles;calvinandhobbes|Calvin and Hobbes (comic strip);popeye|Popeye (comic strip);tintin|The Adventures of Tintin (comic);asterix|Asterix (comic);dilbert|Dilbert (comic strip);gundam|Gundam (mecha anime);evangelion|Neon Genesis Evangelion (mecha anime);codegeass|Code Geass (mecha anime);prettycure|Pretty Cure (magical girl anime);sailormoon|Sailor Moon (magical girl anime);overlord|Overlord (isekai);rezero|Re:Zero (isekai);mushokutensei|Mushoku Tensei (isekai);konosuba|KonoSuba (isekai);swordartonline|Sword Art Online (isekai);mario|Super Mario|g;kirby|Kirby|g;sonic|Sonic the Hedgehog|g;spyro|Spyro|g;crashbandicoot|Crash Bandicoot|g;zelda|The Legend of Zelda|g;donkeykong|Donkey Kong|g;pikmin|Pikmin|g;animalcrossing|Animal Crossing|g;metroid|Metroid|g;splatoon|Splatoon|g;pokemon|Pokémon|g;beyblade|Beyblade;bakugan|Bakugan;yugioh|Yu-Gi-Oh!;transformers|Transformers (Hasbro);looneytunes|Looney Tunes;tomandjerry|Tom and Jerry;spongebob|SpongeBob SquarePants;avatar|Avatar: The Last Airbender;dannyphantom|Danny Phantom;fairlyoddparents|The Fairly OddParents;adventuretime|Adventure Time;regularshow|Regular Show;gravityfalls|Gravity Falls;rickandmorty|Rick and Morty;futurama|Futurama;stevenuniverse|Steven Universe;americandad|American Dad!;simpsons|The Simpsons;kingofthehill|King of the Hill;archer|Archer;southpark|South Park;bojackhorseman|BoJack Horseman;bobsburgers|Bob's Burgers;peppapig|Peppa Pig;bluey|Bluey;paw-patrol|PAW Patrol;bleach|Bleach;dragonball|Dragon Ball;jojo|JoJo's Bizarre Adventure;hunterxhunter|Hunter × Hunter;fairytail|Fairy Tail;myheroacademia|My Hero Academia;jujutsu-kaisen|Jujutsu Kaisen;chainsaw-man|Chainsaw Man;demonslayer|Demon Slayer;attackontitan|Attack on Titan;onepunchman|One-Punch Man;deathnote|Death Note;mob-psycho-100|Mob Psycho 100;haikyuu|Haikyu!! (sports anime);tokyoghoul|Tokyo Ghoul;inazuma-eleven|Inazuma Eleven (sports);frieren|Frieren;oshinoko|Oshi no Ko;danganronpa|Danganronpa|g;dandadan|Dandadan;aceattorney|Ace Attorney (Capcom)|g;silenthill|Silent Hill|g;touhou|Touhou Project|g;deltarune|Deltarune|g;minecraft|Minecraft|g;poppyplaytime|Poppy Playtime|g;leagueoflegends|League of Legends|g;dota2|Dota 2|g;diablo|Diablo|g;yakuza|Yakuza (Sega)|g;xenogears|Xenogears|g;suikoden|Suikoden|g;atelier|Atelier|g;nier|NieR|g;wheeloftime|The Wheel of Time (novel);discworld|Discworld (novel);dune|Dune (novel);hitchhikers|The Hitchhiker's Guide to the Galaxy;foundation|Foundation (novel);memory-alpha|Star Trek;twinpeaks|Twin Peaks;strangerthings|Stranger Things;breakingbad|Breaking Bad;greysanatomy|Grey's Anatomy;thesopranos|The Sopranos;house|House (TV series);er|ER (TV series);vampirediaries|The Vampire Diaries;lost|Lost (TV series);trueblood|True Blood;charmed|Charmed;smallville|Smallville;arrow|the Arrowverse (DC);gotham|Gotham (DC);titans|Titans (DC);agentsofshield|the Marvel Cinematic Universe;warriors|Warriors (novel series);dc|DC Comics;marvel|Marvel Comics;disney|Disney;dreamworks|DreamWorks;muppet|the Muppets and Sesame Street;starwars|Star Wars;harrypotter|Harry Potter (Wizarding World);tardis|Doctor Who;lego|Lego`.split(';').map(x => x.split('|'));
 try {
-  const have = new Map(); // name -> descriptions/works already in, to skip characters Wikidata or AniList has
-  for (const r of recs) for (const n of [r.n, ...(r.a || [])]) { const k = norm(n); (have.get(k) || have.set(k, []).get(k)).push(`${r.d} ${(r.w || []).join(' ')}`.toLowerCase()); } // the wikis' series patterns are lowercase
-  const wikis = Object.keys(E.FW), CAP = +(process.env.FD_CAP || 40000), CATS = ['Characters', 'Individuals', 'Character', 'Characters (franchise)', 'Male characters', 'Female characters'];
-  const SKIP = /^(list of|lists of|category:|template:|file:|user:)|\/|(episode|chapter|volume|season|disambiguation|gallery|transcript|appearances|relationships|history|quotes)/i;
+  const have = new Map(); // name -> descriptions/works already in, to skip characters already in
+  const remember = (k, t) => (have.get(k) || have.set(k, []).get(k)).push(t.toLowerCase());
+  for (const r of recs) for (const n of [r.n, ...(r.a || [])]) remember(norm(n), `${r.d} ${(r.w || []).join(' ')}`); // the wikis' series patterns are lowercase
+  const esc = s => s.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const W = new Map(); // wiki -> [label, series regex (lowercase), game?]
+  for (const [w, f] of Object.entries(E.FW)) W.set(w, [f[0], f[1], E.FG.has?.(w)]);
+  for (const [w, label, g] of EXTRA) if (!W.has(w)) W.set(w, [label, new RegExp(esc(label.replace(/\s*\(.*\)$/, '').replace(/^the /i, ''))), !!g]);
+  const BIG = new Set(['marvel', 'dc', 'starwars', 'warriors', 'tardis', 'memory-alpha', 'disney', 'simpsons', 'spongebob', 'genshin-impact']);
+  const CAP = +(process.env.FD_CAP || 40000), BIGCAP = 150000;
+  const CATS = ['Characters', 'Individuals', 'Males', 'Females', 'Male characters', 'Female characters', 'Humans', 'Character', 'Characters (franchise)', 'Muppet Characters', 'Sesame Street Characters', '20th century individuals', '21st century individuals', '19th century individuals'];
+  const SKIP = /^(list of|lists of|category:|template:|file:|user:)|\/|\b(episode|chapter|volume|season|disambiguation|gallery|transcript|appearances|relationships|history|quotes|soundtrack|merchandise|timeline)\b/i;
+  const SUBSKIP = /image|gallery|stub|episode|location|place|item|weapon|organi[sz]ation|group|team|template|quote|song|music|staff|voice|actor|actress|cast|crew|real.world|merch|redirect|disambig|object|vehicle|ship|planet|species list|book|comic|issue|card/i;
   let added = 0, dupd = 0, done = 0;
-  await pool(wikis, 4, async w => {
-    const fw = E.FW[w], seenW = new Set(); let n = 0;
-    for (const cat of CATS) {
-      if (n >= CAP) break;
-      let cont = '', got = 0;
-      for (let pg = 0; pg < 200 && n < CAP; pg++) {
-        const cf = `fd/${w}/${cat}/${pg}.json`; let j = cget(cf);
-        if (!j || Date.now() - (j.at || 0) > 45 * 864e5) {
-          if (late()) break;
-          j = await get(`https://${w}.fandom.com/api.php?action=query&format=json&list=categorymembers&cmnamespace=0&cmlimit=500&cmtitle=Category:${encodeURIComponent(cat)}${cont}`, {}, 3).catch(() => null);
-          if (j?.query) { j.at = Date.now(); cput(cf, j); }
-        }
-        const ms = j?.query?.categorymembers || [];
-        for (const m of ms) {
-          got++; const t = m.title; if (SKIP.test(t)) continue;
-          const name = t.replace(/\s*\([^)]*\)\s*$/, '').trim(), k = norm(name);
-          if (!name || name.length > 40 || !LATIN.test(name) || seenW.has(k)) continue; seenW.add(k);
-          if ((have.get(k) || []).some(x => fw[1].test(x))) { dupd++; continue; } // already in, same series
-          const id = `FD:${w}:${t}`, desc = `fictional ${E.FG.has?.(w) ? 'video game ' : ''}character from ${fw[0]}`;
-          const c = { id, name, alias: [], desc, wp: '', fame: 0, ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2, al: 1, v: 0, fd: `${w}:${t}` };
-          c.evp = Promise.resolve(E.evFrom(c, {}, {}, { t: '', c: [] }, { t: '', c: [] }, null));
-          const Y = []; for (const p of ASKS) { c.sf = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
-          recs.push({ id, n: name, a: [], d: desc, f: 0, v: 0, wp: '', w: [fw[0]], Y, O: [], al: 1, fd: c.fd });
-          n++; added++;
-        }
-        if (!j?.continue?.cmcontinue) break; cont = '&cmcontinue=' + encodeURIComponent(j.continue.cmcontinue);
-        if (!cget(`fd/${w}/${cat}/${pg + 1}.json`)) await sleep(250);
-      }
-      if (got > 50 && cat == 'Characters') break; // the usual category worked; the others are fallbacks
+  async function api(w, q, cf) { // one cached API call
+    let j = cget(cf);
+    if (!j || Date.now() - (j.at || 0) > 45 * 864e5) {
+      if (late()) return null;
+      j = await get(`https://${w}.fandom.com/api.php?format=json&${q}`, {}, 3).catch(() => null);
+      if (j?.query) { j.at = Date.now(); cput(cf, j); await sleep(200); }
     }
-    if (++done % 50 == 0) log(`  fan wikis: ${done}/${wikis.length}, ${added} added, ${dupd} already in`);
+    return j;
+  }
+  async function members(w, cat, type, onPage) { // every member of one category (ns0 pages or subcategories)
+    let cont = '';
+    for (let pg = 0; pg < 400; pg++) {
+      const j = await api(w, `action=query&list=categorymembers&cmtype=${type}&cmlimit=500&cmtitle=Category:${encodeURIComponent(cat)}${cont}`, `fd/${w}/c-${type}-${cat.replace(/[^\w-]/g, '_')}/${pg}.json`);
+      for (const m of j?.query?.categorymembers || []) if (onPage(m.title) === false) return;
+      if (!j?.continue?.cmcontinue) return; cont = '&cmcontinue=' + encodeURIComponent(j.continue.cmcontinue);
+    }
+  }
+  async function allPages(w, onPage) { // whole wiki, for wikis that are nothing but characters
+    let cont = '';
+    for (let pg = 0; pg < 400; pg++) {
+      const j = await api(w, `action=query&list=allpages&apnamespace=0&apfilterredir=nonredirects&aplimit=500${cont}`, `fd/${w}/all/${pg}.json`);
+      for (const m of j?.query?.allpages || []) if (onPage(m.title) === false) return;
+      if (!j?.continue?.apcontinue) return; cont = '&apcontinue=' + encodeURIComponent(j.continue.apcontinue);
+    }
+  }
+  async function addWiki(w, label, re, game, cross) {
+    const cap = BIG.has(w) || cross ? BIGCAP : CAP, seenW = new Set(), pending = []; let n = 0;
+    const take = t => {
+      if (n >= cap) return false;
+      if (SKIP.test(t)) return;
+      const paren = (t.match(/\(([^)]*)\)\s*$/) || [])[1] || '', name = t.replace(/\s*\([^)]*\)\s*$/, '').trim(), k = norm(name);
+      if (!name || name.length > 40 || !LATIN.test(name) || seenW.has(k) || /^(the )?(list|history|timeline)\b/i.test(name)) return; seenW.add(k);
+      // cross-franchise wikis (Villains, Heroes): the series is in brackets ("Joker (DC)")
+      const series = cross ? (paren && !/^(\d{4}|film|tv|novel|book|game|video game|comics?|anime|manga|character)$/i.test(paren) ? paren : '') : label;
+      const known = have.get(k) || [];
+      if (cross ? known.some(x => !series || x.includes(series.toLowerCase())) : known.some(x => re.test(x))) { dupd++; return; } // already in, same series
+      pending.push([t, name, series]); n++;
+    };
+    if (cross) await allPages(w, take);
+    else {
+      const cats = new Set(CATS), done2 = new Set();
+      for (let depth = 0; depth < 3 && n < cap; depth++) {
+        const next = new Set();
+        for (const cat of cats) {
+          if (done2.has(cat) || n >= cap) continue; done2.add(cat);
+          await members(w, cat, 'page', take);
+          if (depth < 2) await members(w, cat, 'subcat', t => { const c = t.replace(/^Category:/, ''); if (!SUBSKIP.test(c) && next.size < 150) next.add(c); });
+        }
+        cats.clear(); for (const c of next) cats.add(c);
+      }
+    }
+    for (const [t, name, series] of pending) {
+      const id = `FD:${w}:${t}`, kind = cross == 'v' ? 'villain' : cross == 'h' ? 'hero' : 'character';
+      const desc = `fictional ${game ? 'video game ' : ''}${kind}${series ? ' from ' + series : ''}`;
+      const c = { id, name, alias: [], desc, wp: '', fame: 0, ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2, al: 1, v: 0, fd: `${w}:${t}` };
+      c.evp = Promise.resolve(E.evFrom(c, {}, {}, { t: '', c: [] }, { t: '', c: [] }, null));
+      const Y = []; for (const p of ASKS) { c.sf = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
+      recs.push({ id, n: name, a: [], d: desc.slice(0, 140), f: 0, v: 0, wp: '', w: series ? [series] : [], Y, O: [], al: 1, fd: c.fd });
+      remember(norm(name), `${desc}`); added++;
+    }
+    return n;
+  }
+  await pool([...W.keys()], 4, async w => {
+    const [label, re, game] = W.get(w);
+    await addWiki(w, label, re, game, false);
+    if (++done % 50 == 0) log(`  fan wikis: ${done}/${W.size}, ${added} added, ${dupd} already in`);
   });
-  log(`Fan wikis: ${added} characters added from ${wikis.length} wikis, ${dupd} already in`);
+  for (const [w, kind] of [['villains', 'v'], ['hero', 'h']]) { const n = await addWiki(w, '', null, false, kind); log(`  ${w} wiki: ${n} characters`); }
+  log(`Fan wikis: ${added} characters added from ${W.size + 2} wikis, ${dupd} already in`);
 } catch (e) { log('Fan-wiki step failed (store still written without it):', e.stack); }
 
 // ---------- 9. write ----------
