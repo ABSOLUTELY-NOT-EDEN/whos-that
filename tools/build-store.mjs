@@ -1,4 +1,4 @@
-// v6 (Dec 2026): + fan-wiki characters, time budget, download cache; v5: + AniList; v4: myths and legends, non-English names, stricter keyword checks, tighter myth/Shakespeare/legend questions.
+// v8 (Dec 2026): AniList by id, everything cached between builds; v7: question-led fan wikis, Villains/Heroes wikis; v6: fan wikis, time budget
 // Builds store/: the game's built-in character store (Krillion-style). For every fictional character on Wikidata with an
 // English name it works out, ahead of time and with the game's own rules (source/engine.js), which questions they fit
 // and everything needed to score them. In the game a guess is then a lookup in two small static files instead of a
