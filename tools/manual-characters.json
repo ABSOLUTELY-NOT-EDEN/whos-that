@@ -16,6 +16,8 @@
     {"n": "Louis", "a": [], "d": "longshoreman friend of Eddie in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 3,
      "Y": ["book", "film", "musical", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
     {"n": "Mike", "a": [], "d": "longshoreman friend of Eddie in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 3,
-     "Y": ["book", "film", "musical", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]}
+     "Y": ["book", "film", "musical", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
+    {"n": "Moira", "a": ["Moira Strand"], "d": "Offred's defiant best friend in Margaret Atwood's novel The Handmaid's Tale", "w": ["The Handmaid's Tale"], "f": 5,
+     "Y": ["book", "novel", "female", "scifi", "postapoc", "tv", "film", "fAnglo", "e5099", "e6089", "e7099", "e8009", "e20c", "epre2k"]}
   ]
 }
