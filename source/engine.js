@@ -1100,9 +1100,18 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
  // which build: file addresses carry its date, so a new monthly build is fetched at once and saved copies stay valid
  // meta.json: which build (file addresses carry it), how many character files, which name files are split by three letters
- SM=typeof fetch=='function'?fetch(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({})):Promise.resolve({}),
+ // Some networks leave the connection to github.io dead after a few seconds idle, and the next request then hangs
+ // ~10 s before the browser notices. So a store file that hasn't arrived in 0.7 s is also asked for from GitHub's
+ // raw-file server (a separate connection, same files) and whichever answers first is used.
+ MIR=typeof location!='undefined'&&/\.github\.io$/.test(location.hostname)&&SD=='store/'?'https://raw.githubusercontent.com/ABSOLUTELY-NOT-EDEN/whos-that/main/':'',
+ hf=(u,o)=>new Promise((res,rej)=>{let pend=0,done=0,mir=0,t;
+  const go=(x,own)=>{pend++;fetch(x,o).then(r=>{if(done)return;if(r.ok||own&&r.status==404){done=1;clearTimeout(t);res(r)}else lost(own)},()=>lost(own))},
+  lost=own=>{pend--;if(done)return;if(own&&MIR&&!mir){clearTimeout(t);return two()}if(!pend){done=1;rej(Error('net'))}},
+  two=()=>{if(done||mir)return;mir=1;go(MIR+u.replace(/^\.?\//,''),0)};
+  go(u,1);if(MIR)t=setTimeout(two,700)}),
+ SM=typeof fetch=='function'?hf(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({})):Promise.resolve({}),
  SV=SM.then(m=>m.built||''),
- sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>fetch(u+'?b='+v)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again
+ sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>hf(u+'?b='+v)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again
  nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM,s2=shardOf(k),s=(m.split||[]).includes(s2)?(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3):s2;return sget(SN,s,`${SD}n/${s}.json`)},
  storeRec=async id=>{if(!/^(Q\d+|AL\d+|FD:.+)$/.test(id))return null;const n=(await SM).shards||SHARDS,
   s=/^FD:/.test(id)?[...id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%n:+id.replace(/\D/g,'')%n; // fan-wiki pages: by a hash of the id
