@@ -54,7 +54,7 @@ const G_=(g,ids)=>`{${W} ?w wdt:P136/wdt:P279* ?ge . VALUES ?ge {${ids}}}`,
  OC=ids=>`?c wdt:P106|wdt:P31 ?o . VALUES ?o {${ids}}`,
  FROM=(q,t,re)=>NAT('from'+q,t,q,re),
  DEC=(a,b,t)=>({id:'y'+a,g:'era',t,q:`${WD} FILTER(YEAR(?d)>=${a}&&YEAR(?d)<${b})`,y:y=>y>=a&&y<b}),
- SPAN=(id,a,b,t)=>({...DEC(a,b,t),id});
+ SPAN=(id,a,b,t)=>({...DEC(a,b,t),id,ya:a,yb:b});
 P.push(
  {id:'cartoon',g:'m',t:'A cartoon character',q:M('wd:Q15711870','wd:Q202866 wd:Q581714 wd:Q17517379'),k:['w',R('animated|cartoon|animation')]},
  {id:'fantasy',g:'genre',t:'A character from a fantasy story',q:G_(0,'wd:Q132311'),k:['w',R('fantasy|sword and sorcery|fairy tale')]},
@@ -999,10 +999,13 @@ const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
 //  4. Wikidata's structured data   5. everything written about them (Wikipedia, Fandom, AniList, category tags)
 // Corrections learned from player reports, after review. 'promptId|Qid': true = counts, false = doesn't.
 // Add entries here when reports show the checker got it wrong; they override every other rule.
+const DECR={old:[-5000,1950],pre1900:[-5000,1900],ancient:[-5000,1500],y1800:[1800,1900],y1900:[1900,1930],y1930:[1930,1940],y1940:[1940,1950],y1950:[1950,1980],y1960:[1960,1970],y1970:[1970,1980],y1980:[1980,1990],'90s':[1990,2000],y2000:[2000,2010],'2010s':[2010,2020],y2020:[2020,2030]};
 const FIX={'artist|Q714051':true},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
+ if(p.ya!=null&&c.Y){const rs=c.Y.map(t=>DECR[t]).filter(Boolean); // wide era questions, from the decade the store already found for them
+  if(rs.some(([a,b])=>a>=p.ya&&b<=p.yb))return true;if(rs.length&&!OLD&&rs.every(([a,b])=>b<=p.ya||a>=p.yb))return false}
  if(p.n){const sp=c.said&&norm(c.said)!=norm(c.name)&&near(norm(c.said),norm(c.name)); // "Coby" is just another spelling of Koby: Koby's the name
   return c.said?(sp?[c.name]:[c.said,c.name]).some(p.n):[c.name,...c.alias].some(p.n)} // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
