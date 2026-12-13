@@ -1088,7 +1088,7 @@ async function rarity(c,p){
  if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
  // The face of the question: their very name is the theme and they're well known (Frankenstein's monster for "a monster",
  // Cookie Monster too): the first answer anyone thinks of.
- if(p.k&&(p.g=='who'||p.g=='job')&&p.k[1].test(c.name)&&(c.fame||0)>=20&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.icon=1}
+ if(p.k?.[1]&&(p.g=='who'||p.g=='job')&&p.k[1].test(c.name)&&(c.fame||0)>=20&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.icon=1}
  return out}
 // What Wikidata says about how central they are: statement count and the works they're in (most famous first).
 async function rowOf(c){const r=(await sq(`SELECT ?st ?w ?wl ?wd ?sl (GROUP_CONCAT(DISTINCT ?gl;separator=", ") AS ?g) WHERE{wd:${c.id} wikibase:statements ?st .

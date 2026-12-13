@@ -19,6 +19,8 @@ js=open('/tmp/wt.min.js').read()
 h=h.replace('/*JS*/',js.replace('</script','<\\/script'))
 open('dist/index.html','w').write(h)
 import shutil,os
-os.makedirs('site',exist_ok=True);shutil.copy('dist/index.html','site/index.html');shutil.copy('dist/db.js','site/db.js')
+os.makedirs('site',exist_ok=True);import hashlib
+dv=hashlib.md5(open('dist/db.js','rb').read()).hexdigest()[:8] # a new db.js is fetched as soon as it changes, not when the browser's copy expires
+open('site/index.html','w').write(open('dist/index.html').read().replace('<script src="db.js" async>',f'<script src="db.js?v={dv}" async>'));shutil.copy('dist/db.js','site/db.js')
 if os.path.exists('src/ex.js'):shutil.copy('src/ex.js','site/ex.js')
 PY
