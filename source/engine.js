@@ -161,7 +161,8 @@ P.push(
  // ===== More questions (added Dec 2026). APPEND ONLY. =====
  // How they first appeared
  {id:'manga',g:'m',t:'A manga character',q:M('wd:Q87576284','wd:Q8274 wd:Q21198342'),k:['w',R('manga|manhwa|manhua|shōnen|shonen|shōjo|shojo|seinen')]},
- {id:'kidsbook',g:'m',t:'A character from a children’s book',k:['w',R("children's (book|novel|literature|picture book|series)|picture book|bedtime stor\\w*|nursery rhyme|young adult novel")]},
+ {id:'kidsbook',g:'m',t:'A character from a children’s book',k:['w',R("children's (book|novel|literature|picture book|series)|picture book|bedtime stor\\w*|nursery rhyme|young adult novel"),
+  R("children's (book|novel|author|writer|literature|picture book|series)|picture book|(julia donaldson|axel scheffler|roald dahl|dr\\.? seuss|beatrix potter|a\\. ?a\\. milne|enid blyton|eric carle|maurice sendak|judith kerr|michael bond|roger hargreaves|jacqueline wilson|david walliams|jeff kinney|dav pilkey|lauren child|mo willems|tove jansson|astrid lindgren|quentin blake|jill murphy|francesca simon|martin handford)")]}, // k[2]: their own write-up ("character created by Julia Donaldson")
  {id:'soap',g:'m',t:'A soap opera character',k:['w',R('soap opera|soap|telenovela|serial drama')]},
  {id:'sitcom',g:'m',t:'A sitcom character',k:['w',R('sitcom|situation comedy')]},
  {id:'strip',g:'m',t:'A comic strip character',k:['w',R('comic strip|newspaper strip|newspaper comic|syndicated strip|webcomic|web comic')]},
