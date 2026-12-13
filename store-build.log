@@ -1,4 +1,4 @@
-[0.0m] engine: 220 questions, 94 with Wikidata patterns
+[0.0m] engine: 232 questions, 106 with Wikidata patterns
 [0.0m] listing character classes…
 [0.0m] 8024 classes; listing characters…
 [0.0m] 144748 characters
@@ -9,60 +9,63 @@
 [0.1m]   claims…: 0 fetched, 1481 from the cache
 [0.1m]   labels…: 0 fetched, 12463 from the cache
 [0.1m] subclass sets for 108/108 classes
-[0.2m] 31952 Wikipedia articles (0 fetched)
-[0.2m] readers for 8261 well-known characters (0 unknown)
-[0.2m]   labels…: 0 fetched, 1729 from the cache
-[0.2m] 1568 fictional versions of 1729 real people; 4786 names left to the live check
-[0.5m]   worked out 5000/138458
+[0.1m] 31952 Wikipedia articles (0 fetched)
+[0.1m] readers for 8261 well-known characters (0 unknown)
+[0.1m]   labels…: 0 fetched, 1729 from the cache
+[0.1m] 1568 fictional versions of 1729 real people; 4777 names left to the live check
+[0.4m]   worked out 5000/138458
 [0.7m]   worked out 10000/138458
 [1.0m]   worked out 15000/138458
 [1.3m]   worked out 20000/138458
-[1.6m]   worked out 25000/138458
-[2.0m]   worked out 30000/138458
-[2.3m]   worked out 35000/138458
-[2.7m]   worked out 40000/138458
-[2.9m]   worked out 45000/138458
-[3.2m]   worked out 50000/138458
-[3.5m]   worked out 55000/138458
-[3.9m]   worked out 60000/138458
-[4.1m]   worked out 65000/138458
-[4.4m]   worked out 70000/138458
-[4.7m]   worked out 75000/138458
-[5.0m]   worked out 80000/138458
-[5.3m]   worked out 85000/138458
-[5.6m]   worked out 90000/138458
-[6.1m]   worked out 95000/138458
-[6.4m]   worked out 100000/138458
-[6.7m]   worked out 105000/138458
-[7.0m]   worked out 110000/138458
-[7.3m]   worked out 115000/138458
-[7.7m]   worked out 120000/138458
-[8.0m]   worked out 125000/138458
-[8.3m]   worked out 130000/138458
-[8.7m]   worked out 135000/138458
-[8.8m] worked out 136867 characters (0 pattern answers unknown, 1 blocked network calls)
-[9.0m]   anilist: ids to 50, 2749 added, 2265 already in
-[9.9m]   anilist: ids to 25050, 21303 added, 4653 already in
-[10.7m]   anilist: ids to 50050, 39479 added, 5619 already in
-[11.1m]   anilist: ids to 75050, 49405 added, 6041 already in
-[11.4m]   anilist: ids to 100050, 56797 added, 6344 already in
-[15.7m]   anilist: ids to 125050, 58458 added, 6487 already in
-[34.3m]   anilist: ids to 150050, 67921 added, 7179 already in
-[52.9m]   anilist: ids to 175050, 77851 added, 7486 already in
-[71.5m]   anilist: ids to 200050, 88351 added, 7822 already in
-[90.0m]   anilist: ids to 225050, 97318 added, 8159 already in
-[108.4m]   anilist: ids to 250050, 105118 added, 8394 already in
-[126.8m]   anilist: ids to 275050, 112386 added, 8684 already in
-[141.5m] AniList: 119868 characters added, 8952 already in (3514 fetched, 0 failed; stopped at id 294951, carrying on next build)
-[164.6m]   fan wikis: 50/445, 221739 added, 22155 already in
-[247.8m]   fan wikis: 100/445, 313946 added, 24634 already in
-[250.2m]   fan wikis: 150/445, 316522 added, 24847 already in
-[250.2m]   fan wikis: 200/445, 316522 added, 24847 already in
-[250.2m]   fan wikis: 250/445, 316522 added, 24847 already in
-[250.2m]   fan wikis: 300/445, 316522 added, 24847 already in
-[250.2m]   fan wikis: 350/445, 316522 added, 24847 already in
-[250.2m]   fan wikis: 400/445, 316522 added, 24847 already in
-[250.4m]   villains wiki: 0 characters
+[1.5m]   worked out 25000/138458
+[1.8m]   worked out 30000/138458
+[2.1m]   worked out 35000/138458
+[2.4m]   worked out 40000/138458
+[2.7m]   worked out 45000/138458
+[3.0m]   worked out 50000/138458
+[3.3m]   worked out 55000/138458
+[3.6m]   worked out 60000/138458
+[3.8m]   worked out 65000/138458
+[4.1m]   worked out 70000/138458
+[4.3m]   worked out 75000/138458
+[4.6m]   worked out 80000/138458
+[4.7m]   worked out 85000/138458
+[5.0m]   worked out 90000/138458
+[5.3m]   worked out 95000/138458
+[5.6m]   worked out 100000/138458
+[5.8m]   worked out 105000/138458
+[6.1m]   worked out 110000/138458
+[6.3m]   worked out 115000/138458
+[6.6m]   worked out 120000/138458
+[6.9m]   worked out 125000/138458
+[7.2m]   worked out 130000/138458
+[7.6m]   worked out 135000/138458
+[7.7m] worked out 136876 characters (0 pattern answers unknown, 1 blocked network calls)
+[7.8m]   anilist: ids to 50, 2749 added, 2265 already in
+[8.5m]   anilist: ids to 25050, 21303 added, 4653 already in
+[9.2m]   anilist: ids to 50050, 39477 added, 5621 already in
+[9.6m]   anilist: ids to 75050, 49403 added, 6043 already in
+[9.9m]   anilist: ids to 100050, 56795 added, 6346 already in
+[9.9m]   anilist: ids to 125050, 58456 added, 6489 already in
+[10.3m]   anilist: ids to 150050, 67919 added, 7181 already in
+[10.6m]   anilist: ids to 175050, 77849 added, 7488 already in
+[11.0m]   anilist: ids to 200050, 88349 added, 7824 already in
+[11.3m]   anilist: ids to 225050, 97316 added, 8161 already in
+[11.5m]   anilist: ids to 250050, 105116 added, 8396 already in
+[11.8m]   anilist: ids to 275050, 112384 added, 8686 already in
+[12.1m]   anilist: ids to 300050, 121891 added, 9031 already in
+[12.4m]   anilist: ids to 325050, 133651 added, 9458 already in
+[12.7m] AniList: 141767 characters added, 9678 already in (0 fetched, 0 failed; all ids read)
+[18.3m]   fan wikis: 50/445, 217038 added, 22658 already in
+[22.8m]   fan wikis: 100/445, 343131 added, 25830 already in
+[55.0m]   fan wikis: 150/445, 367153 added, 29632 already in
+[121.3m]   fan wikis: 200/445, 391647 added, 31350 already in
+[183.9m]   fan wikis: 250/445, 408637 added, 33069 already in
+[219.5m]   fan wikis: 300/445, 432172 added, 34879 already in
+[232.5m]   fan wikis: 350/445, 439000 added, 36831 already in
+[239.7m]   fan wikis: 400/445, 456841 added, 37785 already in
+[250.4m]   villains wiki: 13706 characters
 [250.4m]   hero wiki: 0 characters
-[250.4m] Fan wikis: 322784 characters added from 447 wikis, 24847 already in
-[250.6m] wrote store/: 579519 characters, 682462 names, 988 name shards
+[250.4m] Fan wikis: 493942 characters added from 447 wikis, 52607 already in
+[250.7m] fam.json: 32009 names
+[250.7m] wrote store/: 772585 characters, 867330 names, 1022 name shards
