@@ -228,7 +228,7 @@ async function timeUp(){
   if(c){if(!(pick.ok||await lim(fits(c,p).catch(()=>null),15e3)))return miss()}
   else{let cs=await lim(look(text,p),15e3).catch(()=>null); // a hiccup: one more try before giving up
   if(!cs){await sleep(1200);cs=await lim(look(text,p),15e3).catch(()=>null)}
-  cs=cs||[];c=cs[0];let b=c&&c.ns>=.85?await lim(best(cs,p),20e3):null;
+  cs=await lim(typoCheck(text,p,cs||[]),9e3)||cs||[];c=cs[0];let b=c&&c.ns>=.85?await lim(best(cs,p),20e3):null;
   if(!b?.ok&&c.idx&&!p.n){const c2=await lim(identify(text,p,0,1),15e3);if(c2?.length)b=await lim(best(c2,p),20e3)}
   if(!b?.ok)b=await lim(wider(text,p,cs,b||{c}),20e3); // the same wider fan-wiki check a Guess gets (also for a loose first match)
   if(!b?.ok)return miss();c=b.c}
@@ -248,10 +248,18 @@ async function guess(text){
   try{cs=await look(text,prompt_())}catch{return busy(0,'Couldn’t reach the character database right now. Press Guess again in a moment.')}}
  if(!$('#q'))return;
  if(!cs.length)return busy(0,cs.real?`“${cs.real.name}”${cs.real.desc?` (${cs.real.desc})`:''} isn’t a fictional character. Only made-up characters count — from games, anime, films, TV, books or comics.`:`No fictional character like “${text}” found. Try another spelling or their full name.`);
+ if(prompt_().n&&cs[0]?.idx&&cs[0].ns<.9&&cs[0].fame<10){busy(1,'Checking the spelling…');cs=await typoCheck(text,prompt_(),cs)}
  alts=cs;busy(1,'Checking…');let b=await best(cs,prompt_());
  if(!b.ok&&cs[0]?.idx&&!prompt_().n){const c2=await identify(text,prompt_(),0,1).catch(()=>null);if(c2?.length){const b2=await best(c2,prompt_());if(b2.ok){alts=c2;b=b2}}} // the index's pick doesn't fit: a lesser-known namesake might
  if(!b.ok){busy(1,'Checking other characters called that…');b=await wider(text,prompt_(),cs,b)}
  show(b.c,text,b.ok)}
+
+// Name questions judge the name itself, so a misspelling mustn't be fixed into an obscure character it happens to fit
+// ("Cirby" for C: the index's nearest is a minor "Ciry", but they meant Kirby). When the index only matched a typo,
+// ask the live search too (it corrects any letter, the first included) and judge whoever's better known.
+async function typoCheck(text,p,cs){const c=cs[0];if(!p.n||!c?.idx||c.ns>=.9||c.fame>=10)return cs;
+ const l=(await Promise.race([identify(text,p,0,1),sleep(8e3).then(()=>null)]).catch(()=>null))?.[0];
+ return l&&l.id!=c.id&&(l.fame||0)>(c.fame||0)?[l,...cs.filter(x=>x.id!=l.id)]:cs}
 
 // Same-name characters ("Julia": Sesame Street, Cowboy Bebop, Nineteen Eighty-Four…): check the closest few against
 // the question at once and pick the first that fits and isn't used yet, so autocorrect lands on the one that counts.

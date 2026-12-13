@@ -317,7 +317,7 @@ const REAL = new Set();
     const k = norm(n); REAL.add(k); const w = k.split(' '); if (w.length > 1 && w[w.length - 1].length >= 4) REAL.add(w[w.length - 1]); // "Hitler", "Lincoln"
   });
   for (const e of chars) if (ids(e, 'P1074').some(x => PE.has(x))) analogs.add(e.id);
-  for (const e of chars) if (analogs.has(e.id) || /\b(as depicted|as portrayed|fictional(i[sz]ed)? (version|depiction|portrayal) of|parody of)\b/i.test(e.descriptions?.en?.value || '')) { REAL.add(norm(e.labels.en.value)); e.real = 1; }
+  for (const e of chars) if (analogs.has(e.id) || /\b(as depicted|as portrayed|fictional(i[sz]ed)? (version|depiction|portrayal) of)\b/i.test(e.descriptions?.en?.value || '')) { REAL.add(norm(e.labels.en.value)); e.real = 1; }
   log(`${analogs.size} fictional versions of ${people.size} real people; ${REAL.size} names left to the live check`);
 }
 
@@ -520,7 +520,8 @@ if (existsSync(OUT)) rmSync(OUT, { recursive: true });
 mkdirSync(`${OUT}/n`, { recursive: true }); mkdirSync(`${OUT}/c`, { recursive: true });
 const shard = k => { const s = k.slice(0, 2).replace(/[^a-z0-9]/g, '_'); return s.length == 2 ? s : s + '_'; };
 const N = Object.create(null); // shard -> { key: [ids] } (no prototype: a character called "constructor" broke a build)  ("~key" = one word of a longer name, e.g. "luffy")
-const add = (k, id, fame, tok) => { if (!k || k.length < 2 || REAL.has(k)) return; const s = shard(k), K = (tok ? '~' : '') + k; const m = N[s] ||= Object.create(null); (m[K] ||= []).push([id, fame]); };
+// a real person's name stays off the fast path, unless a well-known character is called that too (Cinderella, Lincoln Loud)
+const add = (k, id, fame, tok) => { if (!k || k.length < 2 || REAL.has(k) && (tok || !(fame >= 15))) return; const s = shard(k), K = (tok ? '~' : '') + k; const m = N[s] ||= Object.create(null); (m[K] ||= []).push([id, fame]); };
 for (const r of recs) {
   const full = new Set([r.n, ...r.a].map(norm).filter(Boolean));
   for (const k of full) add(k, r.id, r.f);
