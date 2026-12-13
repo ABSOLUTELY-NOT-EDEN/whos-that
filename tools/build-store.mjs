@@ -549,5 +549,15 @@ const C = Object.create(null);
 const shardId = id => /^FD:/.test(id) ? [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % SHARDS : +id.replace(/\D/g, '') % SHARDS;
 for (const r of recs) { const s = shardId(r.id); const { id, ...rest } = r; for (const k of ['a', 'w', 'Y', 'O']) if (!rest[k].length) delete rest[k]; if (!rest.wp) delete rest.wp; (C[s] ||= Object.create(null))[id] = rest; }
 for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.stringify(C[s] || {}));
+// the better-known characters' names in one small file, for typo-matching anywhere in a name: the name files are split
+// by their first two or three letters, so "Mikey Mouse" (a slip in the third letter) would never meet Mickey Mouse
+{ const F = Object.create(null);
+  for (const r of recs) if ((r.f || 0) >= 5) {
+    const full = [r.n, ...r.a].map(norm).filter(Boolean), ws = r.f >= 15 ? full.flatMap(k => k.split(' ')).filter(w => w.length >= 4) : []; // "Narto": Naruto Uzumaki
+    for (const k of new Set(full)) if (k.length >= 4 && (!REAL.has(k) || r.f >= 15)) (F[k] ||= []).push([r.id, r.f]);
+    for (const w of new Set(ws)) if (!full.includes(w)) (F['~' + w] ||= []).push([r.id, r.f]); // one word of the name: a weaker match
+  }
+  for (const k of Object.keys(F)) F[k] = F[k].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+  writeFileSync(`${OUT}/fam.json`, JSON.stringify(F)); log(`fam.json: ${Object.keys(F).length} names`); }
 writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), characters: recs.length, keys, shards: SHARDS, split }));
 log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);

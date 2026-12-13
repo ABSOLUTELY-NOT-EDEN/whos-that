@@ -1119,28 +1119,33 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
   return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
  withRec=(c,r)=>Object.assign(c,{al:r.al||c.al,fd:r.fd||c.fd,Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
+// The better-known characters' names, all in one file (store/fam.json): a slip anywhere in a name still finds them
+// ("Mikey Mouse" is in a different name file from Mickey Mouse). Fetched the first time it's needed, or once the page is idle.
+const SF={},famNames=()=>sget(SF,'f',`${SD}fam.json`).then(F=>{if(F)Object.defineProperty(F,'__f',{value:1});return F});
+if(typeof window!='undefined')setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>famNames()),6000);
 const TYPO1={c:['k','s'],k:['c','q'],q:['k','c'],s:['c','z'],z:['s','x'],x:['z'],g:['j'],j:['g','y'],y:['i','j'],i:['y','e'],e:['i','a'],a:['e','o'],o:['a','u'],u:['o'],v:['w','b'],w:['v'],b:['v','p'],p:['b'],d:['t'],t:['d'],f:['v'],m:['n'],n:['m']};
 async function storeFind(text,hint,p){
  const m=await Promise.race([nameShard(text),sleep(6000).then(()=>null)]);if(!m)return null;
  const k=norm(text);let ids=m[k],ns=1,tok=[];
  if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
  else if(ids&&m['~'+k])tok=m['~'+k].filter(i=>!ids.includes(i)).slice(0,4); // "Wanda": Wanda Maximoff as well as the minor characters called just Wanda
- let far=new Set();
+ let far=new Set(),ftok=new Set();
  if(!ids&&k.length>=4){const lim=k.length>=8?2:1,L=k.length>=5?2:lim, // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   // a slip in the first letter lives in another name file: "Cirby" is Kirby, "Sinderella" Cinderella
   vs=[...new Set((TYPO1[k[0]]||[]).map(a=>a+k.slice(1)))],
-  ms=[m,...((await Promise.race([Promise.all(vs.map(v=>nameShard(v).catch(()=>null))),sleep(3000).then(()=>[])]))||[]).filter(Boolean)],hits=[];
-  for(const M of new Set(ms))for(const x of Object.keys(M))if(x[0]!='~'&&Math.abs(x.length-k.length)<=L){const d=lev(k,x);if(d<=L)hits.push([x,d,M])}
+  ms=[m,...((await Promise.race([Promise.all([...vs.map(v=>nameShard(v).catch(()=>null)),famNames()]),sleep(3000).then(()=>[])]))||[]).filter(Boolean)],hits=[];
+  for(const M of new Set(ms))for(const x of Object.keys(M)){const t=x[0]=='~';if(t&&!M.__f)continue;const y=t?x.slice(1):x;if(Math.abs(y.length-k.length)<=L){const d=lev(k,y);if(d<=L)hits.push([x,d,M])}}
   hits.sort((a,b)=>a[1]-b[1]);const n1=hits.filter(h=>h[1]<=lim),n2=hits.filter(h=>h[1]>lim).slice(0,10);
   // two slips only reach the well known ("Zelder" is Zelda, not an obscure Zelger one letter away): checked below
-  if(hits.length){ids=[...new Set([...n1.map(h=>h[2][h[0]][0]),...n2.map(h=>h[2][h[0]][0]),...n1.flatMap(h=>h[2][h[0]])])];far=new Set(n2.map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[2][h[0]].includes(i))));ns=.88}}
+  if(hits.length){ids=[...new Set([...n1.map(h=>h[2][h[0]][0]),...n2.map(h=>h[2][h[0]][0]),...n1.flatMap(h=>h[2][h[0]])])];far=new Set(n2.map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[2][h[0]].includes(i))));ftok=new Set(n1.filter(h=>h[0][0]=='~').map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[0][0]!='~'&&h[2][h[0]].includes(i))));ns=.88}}
  if(!ids)return null;
  const rs=await Promise.race([Promise.all([...ids.slice(0,ns==.88?14:8),...tok].map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
- let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),n:0,hf:0,rank:2,idx:1},r)).filter(c=>!c.far||c.fame>=10);
- if(cs.some(c=>!c.far&&c.fame>=10))cs=cs.filter(c=>!c.far); // one slip to someone well known beats two ("Cirby": Kirby, not Circe)
+ let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),ft:ftok.has(id),n:0,hf:0,rank:2,idx:1},r)).filter(c=>!c.far||c.fame>=10);
+ {const nb=Math.max(0,...cs.filter(c=>!c.far&&!c.ft).map(c=>c.fame||0));cs=cs.filter(c=>!c.far||nb<Math.max(10,c.fame/2))} // one slip to someone well known beats two ("Cirby": Kirby, not Circe)
  // the one actually called that counts triple against one who's also known by it: "Jupiter" is Jupiter, not Zeus,
  // but "Frankenstein" is still Mary Shelley's monster, not a minor comics character called just Frankenstein
- {const w=c=>(c.fame||0)*(norm(c.name)==k?3:c.tk?.8:c.far?.7:1)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
+ {const f1=c=>{if(ns!=.88)return 1;const ns_=[c.name,...c.alias].filter(Boolean),b=ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);return norm(b)[0]==k[0]?1:.6}, // a typo: slips in the first letter are rarer ("Narto" is Naruto, not Barto)
+  w=c=>(c.fame||0)*(norm(c.name)==k?3:c.tk||c.ft?.8:c.far?.7:1)*f1(c)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return null}
  for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())
