@@ -531,8 +531,8 @@ let keys = 0;
 for (const [s, m] of Object.entries(N)) {
   for (const k of Object.keys(m)) {
     m[k] = m[k].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-    if (k[0] == '~' && m[k].length > 6) delete m[k]; // a common word ("john") is no shortcut
-    else keys++;
+    if (k[0] == '~' && m[k].length > 8) m[k] = m[k].slice(0, 8); // a shared first name ("Annabeth", "Dumbledore"): the best-known few, not none
+    keys++;
   }
 }
 // big two-letter files ("ma") are split by three letters; the game learns which from meta.json

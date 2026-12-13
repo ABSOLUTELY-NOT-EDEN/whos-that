@@ -1102,7 +1102,7 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  // meta.json: which build (file addresses carry it), how many character files, which name files are split by three letters
  SM=typeof fetch=='function'?fetch(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({})):Promise.resolve({}),
  SV=SM.then(m=>m.built||''),
- sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>fetch(u+'?b='+v)).then(r=>r.ok?r.json():{}).catch(()=>{delete m[k];return null})),
+ sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>fetch(u+'?b='+v)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again
  nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM,s2=shardOf(k),s=(m.split||[]).includes(s2)?(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3):s2;return sget(SN,s,`${SD}n/${s}.json`)},
  storeRec=async id=>{if(!/^(Q\d+|AL\d+|FD:.+)$/.test(id))return null;const n=(await SM).shards||SHARDS,
   s=/^FD:/.test(id)?[...id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%n:+id.replace(/\D/g,'')%n; // fan-wiki pages: by a hash of the id
@@ -1111,16 +1111,17 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  withRec=(c,r)=>Object.assign(c,{al:r.al||c.al,fd:r.fd||c.fd,Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
 async function storeFind(text,hint,p){
  const m=await Promise.race([nameShard(text),sleep(6000).then(()=>null)]);if(!m)return null;
- const k=norm(text);let ids=m[k],ns=1;
+ const k=norm(text);let ids=m[k],ns=1,tok=[];
  if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
+ else if(ids&&m['~'+k])tok=m['~'+k].filter(i=>!ids.includes(i)).slice(0,4); // "Wanda": Wanda Maximoff as well as the minor characters called just Wanda
  if(!ids&&k.length>=4){const lim=k.length>=8?2:1,near_=Object.keys(m).filter(x=>x[0]!='~'&&Math.abs(x.length-k.length)<=lim&&lev(k,x)<=lim); // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   if(near_.length){ids=[...new Set(near_.flatMap(x=>m[x]))];ns=.88}} // a couple of typos
  if(!ids)return null;
- const rs=await Promise.race([Promise.all(ids.slice(0,8).map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
- let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns,n:0,hf:0,rank:2,idx:1},r));
+ const rs=await Promise.race([Promise.all([...ids.slice(0,8),...tok].map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
+ let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),n:0,hf:0,rank:2,idx:1},r));
  // the one actually called that counts triple against one who's also known by it: "Jupiter" is Jupiter, not Zeus,
  // but "Frankenstein" is still Mary Shelley's monster, not a minor comics character called just Frankenstein
- {const w=c=>(c.fame||0)*(norm(c.name)==k?3:1)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
+ {const w=c=>(c.fame||0)*(norm(c.name)==k?3:c.tk?.8:1)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return null}
  for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())
