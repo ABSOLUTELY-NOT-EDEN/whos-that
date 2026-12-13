@@ -1096,19 +1096,20 @@ const PV={};
 // store/n/<xx>.json: name -> character ids (most famous first), by the name's first two letters ("~word": one word of a longer name)
 // store/c/<n>.json: the characters themselves, by id number % 512: names, description, works, the questions they fit (Y),
 // Wikidata's answers (Q, Q2), country of origin (O) and what rarity needs (R). Built monthly by tools/build-store.mjs.
+let HS=0; // when GitHub's raw-file server last beat github.io
 const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(location.search)?'store-test/':'store/', // ?storetest: try a trial build
  shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
  // which build: file addresses carry its date, so a new monthly build is fetched at once and saved copies stay valid
  // meta.json: which build (file addresses carry it), how many character files, which name files are split by three letters
  // Some networks leave the connection to github.io dead after a few seconds idle, and the next request then hangs
- // ~10 s before the browser notices. So a store file that hasn't arrived in 0.7 s is also asked for from GitHub's
+ // ~10 s before the browser notices. So a store file that hasn't arrived in 0.45 s is also asked for from GitHub's
  // raw-file server (a separate connection, same files) and whichever answers first is used.
  MIR=typeof location!='undefined'&&/\.github\.io$/.test(location.hostname)&&SD=='store/'?'https://raw.githubusercontent.com/ABSOLUTELY-NOT-EDEN/whos-that/main/':'',
  hf=(u,o)=>new Promise((res,rej)=>{let pend=0,done=0,mir=0,t;
-  const go=(x,own)=>{pend++;fetch(x,o).then(r=>{if(done)return;if(r.ok||own&&r.status==404){done=1;clearTimeout(t);res(r)}else lost(own)},()=>lost(own))},
+  const go=(x,own)=>{pend++;fetch(x,o).then(r=>{if(done)return;if(r.ok||own&&r.status==404){done=1;clearTimeout(t);if(!own)HS=Date.now();res(r)}else lost(own)},()=>lost(own))},
   lost=own=>{pend--;if(done)return;if(own&&MIR&&!mir){clearTimeout(t);return two()}if(!pend){done=1;rej(Error('net'))}},
   two=()=>{if(done||mir)return;mir=1;go(MIR+u.replace(/^\.?\//,''),0)};
-  go(u,1);if(MIR)t=setTimeout(two,700)}),
+  go(u,1);if(MIR)t=setTimeout(two,Date.now()-HS<20e3?0:450)}), // github.io just stalled: ask both at once for a while
  SM=typeof fetch=='function'?hf(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({})):Promise.resolve({}),
  SV=SM.then(m=>m.built||''),
  sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>hf(u+'?b='+v)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again
