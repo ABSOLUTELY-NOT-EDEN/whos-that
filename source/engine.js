@@ -14,7 +14,9 @@ AN='dog|puppy|cat|kitten|bear|fox|rabbit|bunny|hare|mouse|mice|rat|duck|goose|bi
 R=s=>new RegExp('\\b(?:'+s+')(?:e?s)?\\b','i'),
 // Where the character is from inside their story (citizenship, birthplace, or "a German detective"), not where the work was made.
 NAT=(id,t,q,re)=>({id,g:'from',x:1,nat:re,natq:q,t:`A character from ${t} (within their story)`,
- q:`{?c wdt:P27|wdt:P172 wd:${q}} UNION {?c wdt:P19/wdt:P17 wd:${q}} UNION {?c wdt:P19 wd:${q}}`,k:['i',R(re)]}),
+ q:[].concat(q).map(q=>`{?c wdt:P27|wdt:P172 wd:${q}} UNION {?c wdt:P19/wdt:P17 wd:${q}} UNION {?c wdt:P19 wd:${q}}`).join(' UNION '),k:['i',R(re)]}),
+// several countries in one question (q: a list), for the ones too hard on their own; 'from': the single-country questions it covers
+NATS=(id,t,qs,res,from)=>({...NAT(id,t,qs,res.join('|')),from}),
 P=[
 {id:'game',g:'m',t:'A video game character',q:M('wd:Q1569167','wd:Q7889'),k:['w',R('video ?game|videogame|game series|visual novel')]},
 {id:'anime',g:'m',t:'A character from anime or manga',q:M('wd:Q80447738 wd:Q87576284','wd:Q1107 wd:Q8274 wd:Q63952888 wd:Q21198342 wd:Q20650540'),k:['w',R('anime|manga|light novel')]},
@@ -249,10 +251,17 @@ P.push(
  SPAN('e2000on',2000,3000,'A character from something released in 2000 or later'),
  SPAN('e2010on',2010,3000,'A character from something released in 2010 or later'),
  SPAN('epre80',-5000,1980,'A character created before 1980'),
- SPAN('epre2k',-5000,2000,'A character created before 2000')
+ SPAN('epre2k',-5000,2000,'A character created before 2000'),
+// ===== Grouped countries (added Dec 2026): the hard single-country questions are retired (see OFF) =====
+NATS("fIbLat","Spain, Mexico, Brazil or Portugal",["Q29","Q96","Q155","Q45"],["spanish|spain|madrid|barcelona|castilian|andalusian|catalan|seville","mexico|mexican|mexico city|aztec|mayan","brazil|brazilian|rio de janeiro|são paulo|sao paulo","portugal|portuguese|lisbon"],["fromQ29","fromQ96","fromQ155"]),
+NATS("fAnglo","Canada, Australia, New Zealand or Ireland",["Q16","Q408","Q664","Q27"],["canadian|canada|toronto|vancouver|montreal|quebec|québécois|ontario","australia|australian|aussie|sydney|melbourne|outback","ireland|irish|dublin|irishman|irishwoman|leprechaun","new zealand|kiwi|auckland|wellington"],["fromQ16","fromQ408","fromQ27"]),
+NATS("fEast","Russia, Poland or Sweden",["Q159","Q36","Q34"],["russian|russia|soviet|moscow|siberian|siberia|saint petersburg","poland|polish(?! (off|up))|warsaw|kraków|krakow","sweden|swedish|stockholm|swede"],["fromQ159","fromQ36","fromQ34"]),
+NATS("fAsia","China, South Korea or India",["Q148","Q884","Q668"],["chinese|china|beijing|shanghai|hong kong|cantonese","south korean|korean|korea|seoul|busan","india|indian(?! ocean| chief| tribe| reservation)|mumbai|delhi|bollywood|kolkata|chennai|bengali|punjabi|tamil"],["fromQ148","fromQ884","fromQ668"]),
+NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["netherlands|dutch|holland|amsterdam|dutchman","belgium|belgian|brussels|flemish|walloon","switzerland|swiss|geneva|zurich|bern"],["fromQ55","fromQ31"])
 );
 // Retired questions: still in P (past days in the archive point at them by position), never dealt again.
-const OFF=new Set(['90s','2010s','y1930','y1940','y1960','y1970','y1980','y2000','y2020']);for(const p of P)if(OFF.has(p.id))p.off=1;
+const OFF=new Set(['90s','2010s','y1930','y1940','y1960','y1970','y1980','y2000','y2020',
+ 'fromQ884','fromQ148','fromQ16','fromQ159','fromQ29','fromQ668','fromQ155','fromQ96','fromQ408','fromQ27','fromQ79','fromQ34','fromQ36','fromQ55','fromQ31']);for(const p of P)if(OFF.has(p.id))p.off=1; // single decades; countries too hard on their own (now grouped)
 
 
 // ===== Wikidata / Wikipedia / Fandom =====
@@ -1004,11 +1013,13 @@ const FIX={'artist|Q714051':true},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
+ if(p.from&&c.Y&&p.from.some(i=>c.Y.includes(i)))return true; // grouped countries: the store already knows the single-country answers
  if(p.ya!=null&&c.Y){const rs=c.Y.map(t=>DECR[t]).filter(Boolean); // wide era questions, from the decade the store already found for them
   if(rs.some(([a,b])=>a>=p.ya&&b<=p.yb))return true;if(rs.length&&!OLD&&rs.every(([a,b])=>b<=p.ya||a>=p.yb))return false}
  if(p.n){const sp=c.said&&norm(c.said)!=norm(c.name)&&near(norm(c.said),norm(c.name)); // "Coby" is just another spelling of Koby: Koby's the name
   return c.said?(sp?[c.name]:[c.said,c.name]).some(p.n):[c.name,...c.alias].some(p.n)} // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
+ if(!OLD&&p.nat&&known(c,p))return true; // the country questions' famous answers (db.js) - not their franchises
  if(c.sf==null&&p.q&&!c.al)c.sf=c.Q?c.Q.includes(p.id):await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
  const ev=await evidence(c);
@@ -1016,9 +1027,9 @@ async function fits(c,p){
  if(p.nat){if(R(p.nat).test(ev.i.replace(new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' ')))return true;
   // Nothing in their story says where they're from? Then the work's own country stands in (Peppa Pig: UK, Totoro: Japan),
   // unless the text names another country for them.
-  {const os=P.filter(x=>x.nat&&x.nat!=p.nat).map(x=>x.nat),o=os.join('|'),bare=ev.i.replace(new RegExp(`\\b(?:${o})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' ');
+  {const mine=[].concat(p.natq),os=P.filter(x=>x.nat&&x.nat!=p.nat&&![].concat(x.natq).some(q=>mine.includes(q))).map(x=>x.nat),o=os.join('|'),bare=ev.i.replace(new RegExp(`\\b(?:${o})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'gi'),' ');
    if(c.al||R(o).test(bare))return false} // another country named for them (not just for a work they're in)
-  const k=await orig(c);if(k.includes(p.natq))return true;
+  const k=await orig(c);if([].concat(p.natq).some(q=>k.includes(q)))return true;
   return new RegExp(`\\b(?:${p.nat})\\b(?:[\\s-]+[\\w'-]+){0,3}?[\\s-]+(?:comics?|novels?|books?|films?|movies?|series|shows?|television|tv|webtoons?|manhwa|manhua|animat\\w*|video games?|games?|anime|manga|authors?|writers?|novelists?|cartoonists?|artists?|directors?|studios?|publishers?|literature|folklore|fairy tales?|dramas?|sitcoms?|soap operas?|franchises?|children's|media|broadcaster|production|cinema|creators?|poets?|playwrights?|operas?)\\b`,'i').test(ev.i)} // "from the British children's animated series": the work is British
  if(p.o){const k=c.al?[]:await orig(c);if(k.length)return p.o(k);if(ev.co)return p.o([ORIG[ev.co]||ev.co])}
  if(p.k?.[0]=='g'){if(ev.gender.length)return ev.gender.includes('Q6581072');

@@ -515,6 +515,14 @@ try {
   log(`Fan wikis: ${added} characters added from ${W.size + 2} wikis, ${dupd} already in`);
 } catch (e) { log('Fan-wiki step failed (store still written without it):', e.stack); }
 
+// ---------- 8b. characters added by hand (tools/manual-characters.json): well known, but in no database ----------
+try {
+  const M = JSON.parse(readFileSync(new URL('./manual-characters.json', import.meta.url), 'utf8')).chars, have = new Set(recs.map(r => r.id));
+  for (const c of M) { const id = 'FD:manual:' + c.n; if (have.has(id)) continue;
+    recs.push({ id, n: c.n, a: c.a || [], d: c.d || '', f: c.f || 0, v: 0, wp: '', w: c.w || [], Y: c.Y || [], O: [], al: 1, fd: 'manual:' + c.n }); }
+  log(`${M.length} characters added by hand`);
+} catch (e) { log('manual characters skipped:', e.message); }
+
 // ---------- 9. write ----------
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
 mkdirSync(`${OUT}/n`, { recursive: true }); mkdirSync(`${OUT}/c`, { recursive: true });

@@ -265,7 +265,8 @@ async function typoCheck(text,p,cs){const c=cs[0];if(!p.n||!c?.idx||c.ns>=.9||c.
 // the question at once and pick the first that fits and isn't used yet, so autocorrect lands on the one that counts.
 // None of the namesakes fit: look on the big fan wikis for others with that name ("Nero"/"Secre" for a bird: Secre Swallowtail).
 async function wider(text,p,cs,b){if(/\(/.test(text)||p.n)return b;
- const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
+ const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>false, // the same character can answer several questions in a set
+ 
   more=((await lim(fdMore(text),9e3))||[]).filter(x=>!cs.some(c=>c.id==x.id||norm(c.name)==norm(x.name)&&c.desc==x.desc)).slice(0,10);
  if(!more.length)return b;const ok=await Promise.all(more.map(c=>lim(fits(c,p).catch(()=>null),9e3)));
  const i=more.findIndex((c,k)=>ok[k]&&!used(c));return i>=0?{c:more[i],ok:true}:b}
@@ -273,7 +274,8 @@ async function wider(text,p,cs,b){if(/\(/.test(text)||p.n)return b;
 // Rebecca who's royal, they clearly meant her.
 function unamb(c,cs,p){if(c.amb&&!cs.some(x=>x!==c&&x.Y?.includes(p.id))){c.amb=0;delete c.rp}return c}
 async function best(cs,p){
- const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>G.S.a.some(a=>a?.id==c.id),
+ const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]),used=c=>false, // the same character can answer several questions in a set
+ 
   H=Math.min(cs[0].hf||0,.5),near=cs.filter(c=>c.ns>=cs[0].ns-.03&&(c.hf||0)>=H).slice(0,6).map((c,i)=>[c,i]).sort((a,b)=>(b[0].hf||0)-(a[0].hf||0)||a[1]-b[1]).map(x=>x[0]); // the series they named first; a namesake from another series never replaces it
  if(p.n)near.splice(1); // name questions: every namesake shares the name typed, so judge the one shown (Coby → Koby, not an obscure Coby)
  if(near.length<2&&!used(cs[0])){const ok=await lim(fits(cs[0],p).catch(()=>null),9e3);return{c:ok?unamb(cs[0],cs,p):cs[0],ok:ok==null?undefined:ok}} // stored answers make this instant
@@ -287,7 +289,7 @@ async function show(c,text,known){
  const p=prompt_();busy(1,`Checking ${c.name}…`);let ok=known;if(ok===undefined)try{ok=await fits(c,p)}catch{ok=null} // null = couldn't check, not "doesn't fit"
  if(!$('#q'))return;busy(0);
  if(ok&&!c.rp)c.rp=rarity(c,p); // score it now, so lock-in is instant
- const used=G.S.a.some(a=>a?.id==c.id);
+ const used=false; // reusing a character is allowed
  const q=$('#q'),hn=(text.match(/\(([^)]+)\)\s*$/)||[])[1];if(q){q.value=c.name+(hn?` (${hn})`:'');pick={p:p.id,v:norm(q.value),c,ok}} // autocorrect: the box now shows who they meant (keeping the series they named), no "did you mean" list
  $('#res').innerHTML=`<div class="m ${ok&&!used?'yes':'no'}"><div class="nm">${esc(c.name)}</div>
   <div class="ds">${esc(c.desc||'fictional character')} · ${wdl(c.id)}</div>
