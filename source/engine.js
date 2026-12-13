@@ -1014,6 +1014,7 @@ const FIX={'artist|Q714051':true},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
+ if(c.fd?.startsWith?.('manual:')&&!p.n&&!(OLD||known(c,p)))return!!c.Y?.includes(p.id); // hand-added characters: their list of questions is the whole answer
  if(p.from&&c.Y&&p.from.some(i=>c.Y.includes(i)))return true; // grouped countries: the store already knows the single-country answers
  if(p.ya!=null&&c.Y){const rs=c.Y.map(t=>DECR[t]).filter(Boolean); // wide era questions, from the decade the store already found for them
   if(rs.some(([a,b])=>a>=p.ya&&b<=p.yb))return true;if(rs.length&&!OLD&&rs.every(([a,b])=>b<=p.ya||a>=p.yb))return false}
