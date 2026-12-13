@@ -26,7 +26,7 @@ function daySet(d){const n=num(d)-1,s=SCHED.slice(n*10,n*10+10);
  if(s.length==10)return[0,2,4,6,8].map(i=>P[parseInt(s.slice(i,i+2),36)]);
  const r=rng('whos-that:'+d),gs=[...new Set(P.map(p=>p.g))]; // beyond the schedule: generate
  for(let i=gs.length-1;i>0;i--){const j=r()*(i+1)|0;[gs[i],gs[j]]=[gs[j],gs[i]]}
- return gs.slice(0,5).map(x=>{const o=P.filter(p=>p.g==x);return o[r()*o.length|0]})}
+ return gs.slice(0,5).map(x=>{const o=P.filter(p=>p.g==x&&!p.off);return o[r()*o.length|0]})}
 // Unlimited: endless sets of 5, built like a daily set. 100 different sets, then they repeat.
 // Each player gets their own random order (a private seed kept on their device), so sets differ between players.
 const SALT=()=>ls('whos-that:salt')||(ls('whos-that:salt',Math.random().toString(36).slice(2,10)),ls('whos-that:salt'));
@@ -35,16 +35,16 @@ const SALT=()=>ls('whos-that:salt')||(ls('whos-that:salt',Math.random().toString
 // deck is reshuffled, with the questions played most recently moved to its back.
 const DECKS={};
 function deal(c){if(DECKS[c])return DECKS[c];
- const r=rng('whos-that:deck:'+SALT()+':'+c),d=[...P];
+ const r=rng('whos-that:deck:'+SALT()+':'+c),d=P.filter(p=>!p.off);
  for(let i=d.length-1;i>0;i--){const j=r()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
- const per=Math.floor(P.length/5),sets=[];
+ const per=Math.floor(P.filter(p=>!p.off).length/5),sets=[];
  if(c>0){const rec={};deal(c-1).forEach((s,j)=>{if(j>=per/2)s.forEach(p=>rec[p.id]=j)});d.sort((a,b)=>(rec[a.id]??-1)-(rec[b.id]??-1))} // recently played questions go to the back
  while(sets.length<per){const s=[],gs=new Set();
   for(let i=0;i<d.length&&s.length<5;i++)if(!gs.has(d[i].g)){gs.add(d[i].g);s.push(...d.splice(i--,1))}
   while(s.length<5&&d.length)s.push(d.shift());sets.push(s)}
  return DECKS[c]=sets}
-function uSet(n){const per=Math.floor(P.length/5);return deal(Math.floor(n/per))[n%per]}
-const randPrompt=prev=>{let p;do p=P[Math.random()*P.length|0];while(prev&&p.g==prev.g);return p},
+function uSet(n){const per=Math.floor(P.filter(p=>!p.off).length/5);return deal(Math.floor(n/per))[n%per]}
+const randPrompt=prev=>{let p;do p=P[Math.random()*P.length|0];while(p.off||prev&&p.g==prev.g);return p},
  byId=id=>P.find(p=>p.id==id);
 
 // ===== Helpers =====

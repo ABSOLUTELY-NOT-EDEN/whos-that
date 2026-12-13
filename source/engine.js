@@ -53,7 +53,8 @@ const G_=(g,ids)=>`{${W} ?w wdt:P136/wdt:P279* ?ge . VALUES ?ge {${ids}}}`,
  BR=ids=>`VALUES ?co {${ids}} {?c wdt:P123|wdt:P272|wdt:P1080/wdt:P123 ?co} UNION {${W} ?w wdt:P272|wdt:P750|wdt:P123|wdt:P178 ?co}`,
  OC=ids=>`?c wdt:P106|wdt:P31 ?o . VALUES ?o {${ids}}`,
  FROM=(q,t,re)=>NAT('from'+q,t,q,re),
- DEC=(a,b,t)=>({id:'y'+a,g:'era',t,q:`${WD} FILTER(YEAR(?d)>=${a}&&YEAR(?d)<${b})`,y:y=>y>=a&&y<b});
+ DEC=(a,b,t)=>({id:'y'+a,g:'era',t,q:`${WD} FILTER(YEAR(?d)>=${a}&&YEAR(?d)<${b})`,y:y=>y>=a&&y<b}),
+ SPAN=(id,a,b,t)=>({...DEC(a,b,t),id});
 P.push(
  {id:'cartoon',g:'m',t:'A cartoon character',q:M('wd:Q15711870','wd:Q202866 wd:Q581714 wd:Q17517379'),k:['w',R('animated|cartoon|animation')]},
  {id:'fantasy',g:'genre',t:'A character from a fantasy story',q:G_(0,'wd:Q132311'),k:['w',R('fantasy|sword and sorcery|fairy tale')]},
@@ -235,8 +236,24 @@ P.push(
  {id:'postapoc',g:'genre',t:'A character from a post-apocalyptic or dystopian story',k:['w',R('post-apocalyptic|post apocalyptic|apocalypse|dystopia|dystopian|wasteland|nuclear war|zombie apocalypse|the last of us|fallout|mad max|the hunger games|nineteen eighty-four')]},
  {id:'isekai',g:'genre',t:'An isekai character (sent to another world)',k:['w',R('isekai|another world|transported to|reincarnated|parallel world|trapped in a (video )?game')]},
  {id:'mecha',g:'genre',t:'A character from a mecha or giant-robot story',k:['w',R('mecha|giant robots?|gundam|evangelion|macross|code geass|pacific rim|voltron|mobile suit|transformers|super sentai')]},
- {id:'magicalgirl',g:'genre',t:'A magical girl or her friends',k:['w',R('magical girl|mahou shoujo|sailor moon|precure|pretty cure|madoka|cardcaptor|winx|tokyo mew mew')]}
+ {id:'magicalgirl',g:'genre',t:'A magical girl or her friends',k:['w',R('magical girl|mahou shoujo|sailor moon|precure|pretty cure|madoka|cardcaptor|winx|tokyo mew mew')]},
+ // ===== Wider eras (added Dec 2026): the single-decade questions are retired (kept for the archive, see OFF) =====
+ SPAN('e3079',1930,1980,'A character from something released between 1930 and 1979'),
+ SPAN('e1949',1900,1950,'A character from something released between 1900 and 1949'),
+ SPAN('e5099',1950,2000,'A character from something released between 1950 and 1999'),
+ SPAN('e6089',1960,1990,'A character from something released between 1960 and 1989'),
+ SPAN('e7099',1970,2000,'A character from something released between 1970 and 1999'),
+ SPAN('e8009',1980,2010,'A character from something released between 1980 and 2009'),
+ SPAN('e9019',1990,2020,'A character from something released between 1990 and 2019'),
+ SPAN('e20c',1900,2000,'A character from the 20th century (something released 1900–1999)'),
+ SPAN('e2000on',2000,3000,'A character from something released in 2000 or later'),
+ SPAN('e2010on',2010,3000,'A character from something released in 2010 or later'),
+ SPAN('epre80',-5000,1980,'A character created before 1980'),
+ SPAN('epre2k',-5000,2000,'A character created before 2000')
 );
+// Retired questions: still in P (past days in the archive point at them by position), never dealt again.
+const OFF=new Set(['90s','2010s','y1930','y1940','y1960','y1970','y1980','y2000','y2020']);for(const p of P)if(OFF.has(p.id))p.off=1;
+
 
 // ===== Wikidata / Wikipedia / Fandom =====
 const API='https://www.wikidata.org/w/api.php?format=json&origin=*&',SQ='https://query.wikidata.org/sparql?format=json&query=',

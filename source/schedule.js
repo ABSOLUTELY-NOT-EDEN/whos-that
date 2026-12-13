@@ -15,7 +15,7 @@ for(let d=new Date(EPOCH+'T12:00Z');d.toISOString().slice(0,10)<=END;d.setUTCDat
  else{const r=rng('whos-that:'+day),gs=[...groups];
   for(let i=gs.length-1;i>0;i--){const j=r()*(i+1)|0;[gs[i],gs[j]]=[gs[j],gs[i]]}
   // in each chosen category, use the question that has waited longest (random among ties)
-  ids=gs.slice(0,5).map(g=>{const all=P.filter(p=>p.g==g),oldest=Math.min(...all.map(p=>last[p.id]??-1)),o=all.filter(p=>(last[p.id]??-1)==oldest);return o[r()*o.length|0].id})}
+  ids=gs.slice(0,5).map(g=>{const all=P.filter(p=>p.g==g&&!p.off),oldest=Math.min(...all.map(p=>last[p.id]??-1)),o=all.filter(p=>(last[p.id]??-1)==oldest);return o[r()*o.length|0].id})}
  out[day]=ids;ids.forEach(i=>last[i]=n++)}
 fs.writeFileSync(FILE,JSON.stringify(out));
 // compact form for the page: 2 base-36 characters per question = 10 per day

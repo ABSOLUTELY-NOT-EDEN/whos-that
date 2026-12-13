@@ -96,7 +96,7 @@ vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
 vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
 const E = vm.runInContext('({P,fits,rarity,evFrom,alMap,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
 const { norm } = E;
-const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
+const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n && !p.off), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
 log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
 
 // ---------- Wikidata "truthy" values (what wdt: means: preferred rank if any, else normal) ----------
