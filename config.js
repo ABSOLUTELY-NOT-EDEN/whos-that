@@ -7,7 +7,7 @@ window.WHOS_THAT = {
 
   // Unlimited-mode unlock. Daily and Archive are always free. To charge for unlimited:
   //  1. Make a one-off product (e.g. Lemon Squeezy, Ko-fi Shop, Gumroad or a Stripe Payment Link) priced at £2.
-  //  2. Set its "after payment" redirect to  https://absolutely-not-eden.github.io/whos-that/#unlock=YOUR-CODE
+  //  2. Set its "after payment" redirect to  https://whosthatgame.co.uk/#unlock=YOUR-CODE
   //     (and/or show YOUR-CODE in the receipt, so buyers can type it on another device).
   //  3. Put the product's checkout link below and set on: true.
   // key is the SHA-256 of YOUR-CODE in capitals (the code itself is never in the site). See tools/unlock-key.html.
