@@ -1143,6 +1143,9 @@ async function rarity(c,p){
  // The lead of a very widely known work is a household name even when readers go to the work's article, not theirs
  // (Garfield, Simba, Moana): Skilled at most.
  if(out.lead&&out.homeLangs>=60&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.star=1}
+ // On a studio or franchise question, the lead of its flagship work is the first answer anyone gives (Shrek and Po
+ // for DreamWorks, Naruto for Naruto): Rookie.
+ if((p.g=='brand'||p.g=='world')&&out.lead&&out.homeLangs>=60&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.star=1}
  if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
  // The face of the question: their very name is the theme and they're well known (Frankenstein's monster for "a monster",
  // Cookie Monster too): the first answer anyone thinks of.
