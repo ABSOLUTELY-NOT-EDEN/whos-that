@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Who's that?</title>
+<!-- Lives at absolutely-not-eden.github.io/whos-that-saves/ (same browser storage as the old github.io/whos-that address).
+     Hands that address's saved games to whosthatgame.co.uk in the link, then sends the player straight back. -->
+<script>
+var d={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^whos-that/.test(k))d[k]=localStorage.getItem(k)}}catch(e){}
+var t='';try{t=decodeURIComponent(location.hash.slice(1))}catch(e){}if(!/^#(c|unlock)=[\w.%-]+$/.test(t))t='';
+location.replace('https://whosthatgame.co.uk/#import='+encodeURIComponent(JSON.stringify(d))+(t?'&then='+encodeURIComponent(t):''));
+</script>

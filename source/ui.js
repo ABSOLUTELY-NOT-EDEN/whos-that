@@ -1,8 +1,9 @@
-// Moved from whos-that-game.netlify.app: the old address forwards here with the player's saved games in the link
-// (#import=...), so streaks and stats carry over. Only fills in what this device doesn't have yet.
-try{const m=location.hash.match(/^#import=(.*)$/);if(m){const d=JSON.parse(decodeURIComponent(m[1]));
+// Saved games arriving from an old address, in the link (#import=...): from whos-that-game.netlify.app, and from the
+// github.io address via the bridge page (tools/saves-bridge, served from the whos-that-saves repo; shell.html sends
+// each device there once). &then= carries a challenge or unlock link through the hop. Only fills in what's missing.
+try{const m=location.hash.match(/^#import=([^&]*)(?:&then=(.*))?$/);if(m){const d=JSON.parse(decodeURIComponent(m[1]));
  for(const k in d)if(/^whos-that/.test(k)&&localStorage.getItem(k)==null)localStorage.setItem(k,d[k]);
- history.replaceState(null,'',location.pathname+location.search)}}catch{}
+ history.replaceState(null,'',location.pathname+location.search+(m[2]?decodeURIComponent(m[2]):''))}}catch{}
 // ===== Unlimited unlock (off until config.js sets pay.on) =====
 // Daily and Archive are always free. With pay.on, players get one free unlimited set a day; a one-off payment unlocks the rest.
 // The payment page sends buyers back to  #unlock=CODE  (or they type the code). Only a SHA-256 of the code is stored here.
