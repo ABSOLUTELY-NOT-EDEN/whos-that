@@ -1139,13 +1139,15 @@ async function rarity(c,p){
  // pop = languages/60 + monthly English Wikipedia readers/40,000. 1.6+ = Rookie (Batman, Spider-Man, Darth Vader, Joker, Hal Jordan),
  // 0.9+ = Skilled at most (Two-Face, Jason Todd, Robin, Thor). Being from a big franchise alone isn't enough.
  try{const v=await views(c);out.views=v;out.pop=Math.max(Math.min(c.fame||0,150)/60+v/4e4,ALIST.has(c.id)?1.6:0);
-  const cap=out.pop>=1.6?TIERS[0]:out.pop>=.9?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
+  // Shakespeare's supporting cast get readers from the paintings, songs and set texts (Ophelia: ~60,000 a month), not
+  // from being the first answer anyone gives: Skilled at most for them; the title characters are handled below
+  const cap=out.pop>=1.6&&!(p.id=='shakespeare'&&!out.lead)?TIERS[0]:out.pop>=.9?TIERS[1]:null;if(cap&&cap[0]<out.pts){out.pts=cap[0];out.tier=cap[1];out.famous=1}}catch{}
  // The lead of a very widely known work is a household name even when readers go to the work's article, not theirs
  // (Garfield, Simba, Moana): Skilled at most.
  if(out.lead&&out.homeLangs>=60&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.star=1}
  // On a studio or franchise question, the lead of its flagship work is the first answer anyone gives (Shrek and Po
  // for DreamWorks, Naruto for Naruto): Rookie.
- if((p.g=='brand'||p.g=='world')&&out.lead&&out.homeLangs>=60&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.star=1}
+ if((p.g=='brand'||p.g=='world'||p.id=='shakespeare')&&out.lead&&out.homeLangs>=60&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.star=1}
  if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
  // The face of the question: their very name is the theme and they're well known (Frankenstein's monster for "a monster",
  // Cookie Monster too): the first answer anyone thinks of.
