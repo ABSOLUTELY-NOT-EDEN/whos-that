@@ -314,7 +314,7 @@ NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["neth
 {id:'undertale',g:'world',t:'An Undertale or Deltarune character',k:['w',R('undertale|deltarune')]}
 );
 // Retired questions: still in P (past days in the archive point at them by position), never dealt again.
-const OFF=new Set(['90s','2010s','y1930','y1940','y1960','y1970','y1980','y2000','y2020',
+const OFF=new Set(['long','90s','2010s','y1930','y1940','y1960','y1970','y1980','y2000','y2020',
  'fromQ884','fromQ148','fromQ16','fromQ159','fromQ29','fromQ668','fromQ155','fromQ96','fromQ408','fromQ27','fromQ79','fromQ34','fromQ36','fromQ55','fromQ31']);for(const p of P)if(OFF.has(p.id))p.off=1; // single decades; countries too hard on their own (now grouped)
 
 
