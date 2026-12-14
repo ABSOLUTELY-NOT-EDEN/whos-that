@@ -166,7 +166,7 @@ P.push(
  {id:'soap',g:'m',t:'A soap opera character',k:['w',R('soap opera|soap|telenovela|serial drama')]},
  {id:'sitcom',g:'m',t:'A sitcom character',k:['w',R('sitcom|situation comedy')]},
  {id:'strip',g:'m',t:'A comic strip character',k:['w',R('comic strip|newspaper strip|newspaper comic|syndicated strip|webcomic|web comic')]},
- {id:'fightgame',g:'m',t:'A fighting game character',k:['w',R('fighting game|street fighter|mortal kombat|tekken|super smash bros\\w*|king of fighters|guilty gear|soulcalibur|dead or alive|virtua fighter|blazblue|darkstalkers|marvel vs\\.? capcom')]},
+ {id:'fightgame',g:'m',t:'A character playable in a fighting game (Street Fighter, Smash Bros., Dragon Ball FighterZ…)',k:['w',R('fighting game|street fighter|mortal kombat|tekken|super smash bros\\w*|king of fighters|guilty gear|soulcalibur|dead or alive|virtua fighter|blazblue|darkstalkers|marvel vs\\.? capcom|dragon ball fighterz|budokai|sparking|jump force|injustice|all star battle|ultimate ninja storm|persona 4 arena|pokk[eé]n')]},
  {id:'rpg',g:'m',t:'A role-playing game character',k:['w',R("role-playing (video )?game|role playing game|rpg|jrpg|action rpg|mmorpg|final fantasy|dragon quest|persona [345]|the elder scrolls|fallout|mass effect|baldur's gate|pokémon|pokemon|kingdom hearts|tales of|genshin impact|honkai|xenoblade|fire emblem|shin megami tensei|octopath|nier|dark souls|elden ring|the witcher|dragon age|chrono trigger|earthbound|undertale|yakuza: like a dragon")]},
  {id:'platformer',g:'m',t:'A character from a platform game',k:['w',R('platform game|platformer|platforming|super mario|sonic the hedgehog|crash bandicoot|spyro|donkey kong|mega man|rayman|banjo-kazooie|kirby|celeste|hollow knight|ratchet (&|and) clank|jak and daxter')]},
  {id:'shooter',g:'m',t:'A shooter game character',k:['w',R('first-person shooter|third-person shooter|shooter game|shooter video game|hero shooter|battle royale|halo|call of duty|overwatch|valorant|apex legends|fortnite|doom|half-life|borderlands|gears of war|team fortress|counter-strike|bioshock')]},
@@ -995,9 +995,10 @@ async function originOf(i){
 //  "^king" - only as the first word ("King Dedede");  "$dog" - only as the last word ("Huckleberry Hound")
 // db.js loads in the background; until it arrives these simply return false and the other checks carry on.
 let KN={},FRX;
+// db.js entries: a name, or "name@series" when the name alone is too common ("link@zelda": only Link from Zelda)
 const known=(c,p)=>{const D=self.WT_DB;if(!D)return false;
  const names=[c.name,...c.alias].map(norm).filter(Boolean).map(n=>n.split(' '));
- return[p.id,...(D.I[p.id]||'').split(' ')].some(i=>(KN[i]||=(D.K[i]||'').split('|').filter(Boolean).map(e=>[e[0],norm(e).split(' ')])).some(([m,e])=>names.some(w=>
+ return[p.id,...(D.I[p.id]||'').split(' ')].some(i=>(KN[i]||=(D.K[i]||'').split('|').filter(Boolean).map(e=>{const[a,g]=e.split('@');return[a[0],norm(a).split(' '),g&&new RegExp(g.replace(/_/g,' '),'i')]})).some(([m,e,g])=>(!g||g.test(c.desc+' '+(c.works||[]).join(' ')+' '+(c.alias||[]).join(' ')))&&names.some(w=>
   m=='^'?w[0]==e[0]:m=='$'?w.at(-1)==e[0]:e.length>1?e.every(x=>w.includes(x)):w.join(' ')==e[0]||w.length<=4&&(w[0]==e[0]||w.at(-1)==e[0]))))};
 const frx=()=>FRX||=self.WT_DB.F.split('\n').map(l=>{const[r,ids]=l.split('>');return[new RegExp('\\b(?:'+r+')(?=\\W|$)','i'),ids.split(' ')]}),
  fromFranchise=t=>!!self.WT_DB&&frx().some(([r,ids])=>!ids.every(i=>/^(fantasy|scifi|horror|comedy)$/.test(i))&&r.test(t));
