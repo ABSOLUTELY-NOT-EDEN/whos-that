@@ -1,23 +1,1534 @@
 {
-  "_about": "Characters added by hand: well-known ones that no database lists. Each needs n (name), d (one line), w (works), f (fame, 0-20; it sets the score: 5 or less scores Veteran, about 10 Pro), Y (question ids that fit; name questions are judged by name and the era/country ones come from here too). Optional a (other names). The builder adds them to the store as FD:manual:<name>.",
-  "chars": [
-    {"n": "Eddie Carbone", "a": ["Eddie"], "d": "longshoreman and tragic hero of Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 5,
-     "Y": ["book", "film", "musical", "spouse", "auntuncle", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Beatrice Carbone", "a": ["Beatrice", "Bea Carbone"], "d": "Eddie Carbone's wife in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 5,
-     "Y": ["book", "film", "musical", "female", "spouse", "auntuncle", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Catherine", "a": ["Catherine Carbone", "Katie"], "d": "Eddie and Beatrice Carbone's orphaned niece in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 5,
-     "Y": ["book", "film", "musical", "female", "orphan", "adopted", "auntuncle", "student", "elsewhere", "romance", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Marco", "a": [], "d": "Sicilian immigrant, Rodolpho's brother, in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 5,
-     "Y": ["book", "film", "musical", "sibling", "spouse", "fromQ38", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Rodolpho", "a": [], "d": "Sicilian immigrant and singer, Marco's brother, in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 5,
-     "Y": ["book", "film", "musical", "sibling", "music", "romance", "fromQ38", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Alfieri", "a": ["Mr Alfieri", "Mr. Alfieri"], "d": "Italian-American lawyer and narrator of Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 5,
-     "Y": ["book", "film", "musical", "lawyer", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Louis", "a": [], "d": "longshoreman friend of Eddie in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 3,
-     "Y": ["book", "film", "musical", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Mike", "a": [], "d": "longshoreman friend of Eddie in Arthur Miller's play A View from the Bridge", "w": ["A View from the Bridge"], "f": 3,
-     "Y": ["book", "film", "musical", "elsewhere", "y1950", "e3079", "e5099", "e20c", "epre80", "epre2k"]},
-    {"n": "Moira", "a": ["Moira Strand"], "d": "Offred's defiant best friend in Margaret Atwood's novel The Handmaid's Tale", "w": ["The Handmaid's Tale"], "f": 5,
-     "Y": ["book", "novel", "female", "scifi", "postapoc", "tv", "film", "fAnglo", "e5099", "e6089", "e7099", "e8009", "e20c", "epre2k"]}
-  ]
+ "_about": "Characters added by hand: well-known ones that no database lists. Each needs n (name), d (one line), w (works), f (fame, 0-20; it sets the score: 5 or less scores Veteran, about 10 Pro), Y (question ids that fit; name questions are judged by name and the era/country ones come from here too). Optional a (other names). The builder adds them to the store as FD:manual:<name>.",
+ "chars": [
+  {
+   "n": "Eddie Carbone",
+   "a": [
+    "Eddie"
+   ],
+   "d": "longshoreman and tragic hero of Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "spouse",
+    "auntuncle",
+    "elsewhere",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Beatrice Carbone",
+   "a": [
+    "Beatrice",
+    "Bea Carbone"
+   ],
+   "d": "Eddie Carbone's wife in Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "female",
+    "spouse",
+    "auntuncle",
+    "elsewhere",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Catherine",
+   "a": [
+    "Catherine Carbone",
+    "Katie"
+   ],
+   "d": "Eddie and Beatrice Carbone's orphaned niece in Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "female",
+    "orphan",
+    "adopted",
+    "auntuncle",
+    "student",
+    "elsewhere",
+    "romance",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Marco",
+   "a": [],
+   "d": "Sicilian immigrant, Rodolpho's brother, in Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "sibling",
+    "spouse",
+    "fromQ38",
+    "elsewhere",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Rodolpho",
+   "a": [],
+   "d": "Sicilian immigrant and singer, Marco's brother, in Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "sibling",
+    "music",
+    "romance",
+    "fromQ38",
+    "elsewhere",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Alfieri",
+   "a": [
+    "Mr Alfieri",
+    "Mr. Alfieri"
+   ],
+   "d": "Italian-American lawyer and narrator of Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "lawyer",
+    "elsewhere",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Louis",
+   "a": [],
+   "d": "longshoreman friend of Eddie in Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 3,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "elsewhere",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Mike",
+   "a": [],
+   "d": "longshoreman friend of Eddie in Arthur Miller's play A View from the Bridge",
+   "w": [
+    "A View from the Bridge"
+   ],
+   "f": 3,
+   "Y": [
+    "book",
+    "film",
+    "musical",
+    "elsewhere",
+    "y1950",
+    "e3079",
+    "e5099",
+    "e20c",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Moira",
+   "a": [
+    "Moira Strand"
+   ],
+   "d": "Offred's defiant best friend in Margaret Atwood's novel The Handmaid's Tale",
+   "w": [
+    "The Handmaid's Tale"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "novel",
+    "female",
+    "scifi",
+    "postapoc",
+    "tv",
+    "film",
+    "fAnglo",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e8009",
+    "e20c",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "The Knight",
+   "a": [
+    "Knight (Canterbury Tales)"
+   ],
+   "d": "noble crusader, first pilgrim in Geoffrey Chaucer's The Canterbury Tales, who tells The Knight's Tale",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "knight",
+    "military",
+    "haschild"
+   ]
+  },
+  {
+   "n": "The Squire",
+   "a": [
+    "Squire (Canterbury Tales)"
+   ],
+   "d": "the Knight's young son, a singing, flute-playing pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "knight",
+    "military",
+    "parent",
+    "music"
+   ]
+  },
+  {
+   "n": "The Yeoman",
+   "a": [
+    "Yeoman (Canterbury Tales)"
+   ],
+   "d": "the Knight's forester and archer, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "archer",
+    "servant"
+   ]
+  },
+  {
+   "n": "The Prioress",
+   "a": [
+    "Madame Eglantine",
+    "Prioress (Canterbury Tales)"
+   ],
+   "d": "genteel nun, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "female",
+    "priest"
+   ]
+  },
+  {
+   "n": "The Second Nun",
+   "a": [
+    "Second Nun"
+   ],
+   "d": "nun travelling with the Prioress, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "female",
+    "priest"
+   ]
+  },
+  {
+   "n": "The Nun's Priest",
+   "a": [
+    "Nun's Priest"
+   ],
+   "d": "priest who tells the tale of Chauntecleer, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "priest"
+   ]
+  },
+  {
+   "n": "The Monk",
+   "a": [
+    "Monk (Canterbury Tales)"
+   ],
+   "d": "hunting-mad monk, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "priest",
+    "archer"
+   ]
+  },
+  {
+   "n": "The Friar",
+   "a": [
+    "Hubert",
+    "Friar (Canterbury Tales)"
+   ],
+   "d": "corrupt begging friar, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "priest",
+    "criminal"
+   ]
+  },
+  {
+   "n": "The Merchant",
+   "a": [
+    "Merchant (Canterbury Tales)"
+   ],
+   "d": "merchant secretly in debt, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "merchant"
+   ]
+  },
+  {
+   "n": "The Clerk",
+   "a": [
+    "Clerk of Oxford",
+    "The Clerk of Oxenford"
+   ],
+   "d": "poor Oxford student, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "student"
+   ]
+  },
+  {
+   "n": "The Man of Law",
+   "a": [
+    "Sergeant of the Law",
+    "Man of Law"
+   ],
+   "d": "lawyer, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "lawyer"
+   ]
+  },
+  {
+   "n": "The Franklin",
+   "a": [
+    "Franklin (Canterbury Tales)"
+   ],
+   "d": "wealthy, food-loving landowner, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "farmer"
+   ]
+  },
+  {
+   "n": "The Cook",
+   "a": [
+    "Roger of Ware",
+    "Hodge of Ware",
+    "Cook (Canterbury Tales)"
+   ],
+   "d": "London cook with a sore on his leg, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "cook"
+   ]
+  },
+  {
+   "n": "The Shipman",
+   "a": [
+    "Shipman (Canterbury Tales)"
+   ],
+   "d": "ship's captain with a piratical streak, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "sailor",
+    "pirate",
+    "criminal"
+   ]
+  },
+  {
+   "n": "The Physician",
+   "a": [
+    "Doctor of Physic",
+    "Physician (Canterbury Tales)"
+   ],
+   "d": "gold-loving doctor, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "doctor"
+   ]
+  },
+  {
+   "n": "The Wife of Bath",
+   "a": [
+    "Wife of Bath",
+    "Alisoun of Bath",
+    "Alison of Bath",
+    "Dame Alice"
+   ],
+   "d": "five-times-married cloth-maker, the boldest pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 10,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "female",
+    "spouse",
+    "widow",
+    "comedy"
+   ]
+  },
+  {
+   "n": "The Parson",
+   "a": [
+    "Parson (Canterbury Tales)"
+   ],
+   "d": "poor, genuinely good parish priest, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "priest",
+    "sibling"
+   ]
+  },
+  {
+   "n": "The Plowman",
+   "a": [
+    "Ploughman (Canterbury Tales)",
+    "Plowman (Canterbury Tales)"
+   ],
+   "d": "the Parson's hard-working brother, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "farmer",
+    "sibling"
+   ]
+  },
+  {
+   "n": "The Miller",
+   "a": [
+    "Robin the Miller",
+    "Miller (Canterbury Tales)"
+   ],
+   "d": "brawny, bagpipe-playing, drunken pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "music",
+    "criminal",
+    "comedy"
+   ]
+  },
+  {
+   "n": "The Manciple",
+   "a": [
+    "Manciple (Canterbury Tales)"
+   ],
+   "d": "shrewd buyer of provisions for a law college, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "servant"
+   ]
+  },
+  {
+   "n": "The Reeve",
+   "a": [
+    "Oswald the Reeve",
+    "Reeve (Canterbury Tales)"
+   ],
+   "d": "crafty estate manager and carpenter, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "farmer"
+   ]
+  },
+  {
+   "n": "The Summoner",
+   "a": [
+    "Summoner (Canterbury Tales)"
+   ],
+   "d": "pimply, corrupt church court officer, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "criminal"
+   ]
+  },
+  {
+   "n": "The Pardoner",
+   "a": [
+    "Pardoner (Canterbury Tales)"
+   ],
+   "d": "seller of fake relics and pardons, a pilgrim in Geoffrey Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "priest",
+    "criminal",
+    "music"
+   ]
+  },
+  {
+   "n": "Harry Bailly",
+   "a": [
+    "The Host",
+    "Harry Bailey",
+    "Host (Canterbury Tales)"
+   ],
+   "d": "innkeeper of the Tabard who leads the storytelling contest in Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "merchant",
+    "spouse",
+    "leader"
+   ]
+  },
+  {
+   "n": "The Canon",
+   "a": [
+    "Canon (Canterbury Tales)"
+   ],
+   "d": "swindling alchemist who joins the pilgrims in Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "doctor",
+    "criminal",
+    "magic"
+   ]
+  },
+  {
+   "n": "The Canon's Yeoman",
+   "a": [
+    "Canon's Yeoman"
+   ],
+   "d": "the alchemist Canon's servant, who exposes him, in Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "servant"
+   ]
+  },
+  {
+   "n": "Palamon",
+   "a": [],
+   "d": "Theban knight in love with Emelye in The Knight's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "knight",
+    "military",
+    "royal",
+    "cousin",
+    "romance"
+   ]
+  },
+  {
+   "n": "Arcite",
+   "a": [],
+   "d": "Theban knight, Palamon's cousin and rival for Emelye, in The Knight's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "knight",
+    "military",
+    "royal",
+    "cousin",
+    "romance"
+   ]
+  },
+  {
+   "n": "Emelye",
+   "a": [
+    "Emily (Knight's Tale)"
+   ],
+   "d": "Amazon princess loved by Palamon and Arcite in The Knight's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "royal",
+    "sibling",
+    "romance"
+   ]
+  },
+  {
+   "n": "Chauntecleer",
+   "a": [
+    "Chanticleer",
+    "Chantecler"
+   ],
+   "d": "proud rooster tricked by a fox in The Nun's Priest's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "animal",
+    "bird",
+    "nonhuman",
+    "spouse",
+    "comedy",
+    "fairytale"
+   ]
+  },
+  {
+   "n": "Pertelote",
+   "a": [
+    "Partlet",
+    "Dame Pertelote"
+   ],
+   "d": "Chauntecleer's hen wife in The Nun's Priest's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "animal",
+    "bird",
+    "nonhuman",
+    "female",
+    "spouse",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Daun Russell",
+   "a": [
+    "Russell the Fox",
+    "Sir Russell"
+   ],
+   "d": "the flattering fox in The Nun's Priest's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "animal",
+    "nonhuman",
+    "villain",
+    "comedy",
+    "criminal"
+   ]
+  },
+  {
+   "n": "John the Carpenter",
+   "a": [
+    "John (Miller's Tale)"
+   ],
+   "d": "old Oxford carpenter fooled into fearing a second Flood in The Miller's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "spouse",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Alisoun",
+   "a": [
+    "Alison (Miller's Tale)"
+   ],
+   "d": "the carpenter's young wife in The Miller's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "female",
+    "spouse",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Nicholas",
+   "a": [
+    "Hende Nicholas",
+    "Handy Nicholas"
+   ],
+   "d": "scheming Oxford student lodger in The Miller's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "student",
+    "comedy",
+    "music"
+   ]
+  },
+  {
+   "n": "Absolon",
+   "a": [
+    "Absolom (Miller's Tale)"
+   ],
+   "d": "vain, lovesick parish clerk in The Miller's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "music",
+    "comedy",
+    "priest"
+   ]
+  },
+  {
+   "n": "Symkyn",
+   "a": [
+    "Simkin",
+    "Symkyn the Miller"
+   ],
+   "d": "thieving miller tricked by two students in The Reeve's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "criminal",
+    "spouse",
+    "haschild",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Aleyn",
+   "a": [
+    "Alan (Reeve's Tale)"
+   ],
+   "d": "Cambridge student who outwits the miller in The Reeve's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "student",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Griselda",
+   "a": [
+    "Patient Griselda",
+    "Griselde",
+    "Grisilde"
+   ],
+   "d": "endlessly patient wife tested by her husband in The Clerk's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "spouse",
+    "haschild"
+   ]
+  },
+  {
+   "n": "Walter (Clerk's Tale)",
+   "a": [
+    "Walter of Saluzzo",
+    "Marquis Walter"
+   ],
+   "d": "Italian marquis who cruelly tests his wife Griselda in The Clerk's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "royal",
+    "leader",
+    "spouse",
+    "haschild",
+    "villain"
+   ]
+  },
+  {
+   "n": "January",
+   "a": [
+    "Januarie"
+   ],
+   "d": "old knight who marries young May in The Merchant's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "knight",
+    "spouse",
+    "comedy"
+   ]
+  },
+  {
+   "n": "May (Merchant's Tale)",
+   "a": [
+    "May"
+   ],
+   "d": "January's young wife in The Merchant's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "spouse",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Damian",
+   "a": [
+    "Damyan"
+   ],
+   "d": "squire in love with May in The Merchant's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "servant",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Dorigen",
+   "a": [],
+   "d": "faithful wife in The Franklin's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "spouse",
+    "romance"
+   ]
+  },
+  {
+   "n": "Arveragus",
+   "a": [],
+   "d": "knight, Dorigen's husband, in The Franklin's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "knight",
+    "spouse",
+    "romance"
+   ]
+  },
+  {
+   "n": "Custance",
+   "a": [
+    "Constance"
+   ],
+   "d": "Roman emperor's daughter cast adrift at sea in The Man of Law's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "royal",
+    "spouse",
+    "haschild"
+   ]
+  },
+  {
+   "n": "Virginia (Physician's Tale)",
+   "a": [
+    "Virginia"
+   ],
+   "d": "Roman girl in The Physician's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "kid",
+    "parent"
+   ]
+  },
+  {
+   "n": "The Loathly Lady",
+   "a": [
+    "Loathly Lady"
+   ],
+   "d": "ugly old woman who turns young and fair in The Wife of Bath's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "uk",
+    "fromQ145",
+    "female",
+    "shapeshift",
+    "magic",
+    "fairy",
+    "spouse",
+    "fairytale"
+   ]
+  },
+  {
+   "n": "Sir Thopas",
+   "a": [
+    "Thopas"
+   ],
+   "d": "comically bad knight of Chaucer's own joke-romance in The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "knight",
+    "comedy"
+   ]
+  },
+  {
+   "n": "Canacee",
+   "a": [
+    "Canace (Squire's Tale)"
+   ],
+   "d": "princess who understands birds in The Squire's Tale, Chaucer's The Canterbury Tales",
+   "w": [
+    "The Canterbury Tales"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "royal",
+    "magic",
+    "sibling"
+   ]
+  },
+  {
+   "n": "Troilus",
+   "a": [
+    "Troilo"
+   ],
+   "d": "Trojan prince who loves Criseyde in Chaucer's Troilus and Criseyde",
+   "w": [
+    "Troilus and Criseyde"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "royal",
+    "military",
+    "knight",
+    "sibling",
+    "romance",
+    "greekmyth",
+    "war"
+   ]
+  },
+  {
+   "n": "Criseyde",
+   "a": [
+    "Criseida",
+    "Criseyde (Chaucer)"
+   ],
+   "d": "Trojan widow loved by Troilus in Chaucer's Troilus and Criseyde",
+   "w": [
+    "Troilus and Criseyde"
+   ],
+   "f": 5,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "female",
+    "widow",
+    "romance",
+    "greekmyth",
+    "war"
+   ]
+  },
+  {
+   "n": "Pandarus",
+   "a": [
+    "Pandare"
+   ],
+   "d": "Criseyde's matchmaking uncle in Chaucer's Troilus and Criseyde",
+   "w": [
+    "Troilus and Criseyde"
+   ],
+   "f": 4,
+   "Y": [
+    "book",
+    "legend",
+    "ancient",
+    "pre1900",
+    "old",
+    "epre80",
+    "epre2k",
+    "auntuncle",
+    "romance",
+    "greekmyth",
+    "war"
+   ]
+  }
+ ]
 }
