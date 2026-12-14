@@ -1011,7 +1011,7 @@ const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
 // Corrections learned from player reports, after review. 'promptId|Qid': true = counts, false = doesn't.
 // Add entries here when reports show the checker got it wrong; they override every other rule.
 const DECR={old:[-5000,1950],pre1900:[-5000,1900],ancient:[-5000,1500],y1800:[1800,1900],y1900:[1900,1930],y1930:[1930,1940],y1940:[1940,1950],y1950:[1950,1980],y1960:[1960,1970],y1970:[1970,1980],y1980:[1980,1990],'90s':[1990,2000],y2000:[2000,2010],'2010s':[2010,2020],y2020:[2020,2030]};
-const FIX={'artist|Q714051':true},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
+const FIX={'artist|Q714051':true,'bird|Q3244512':false,'military|Q3244512':false,'scifi|Q3244512':false,'teacher|Q3244512':false},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
@@ -1118,7 +1118,7 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  // Some networks leave the connection to github.io dead after a few seconds idle, and the next request then hangs
  // ~10 s before the browser notices. So a store file that hasn't arrived in 0.45 s is also asked for from GitHub's
  // raw-file server (a separate connection, same files) and whichever answers first is used.
- MIR=typeof location!='undefined'&&/\.github\.io$|^(www\.)?whosthatgame\.co\.uk$/.test(location.hostname)&&SD=='store/'?'https://raw.githubusercontent.com/ABSOLUTELY-NOT-EDEN/whos-that/main/':'',
+ MIR=typeof location!='undefined'&&/\.github\.io$/.test(location.hostname)&&SD=='store/'?'https://raw.githubusercontent.com/ABSOLUTELY-NOT-EDEN/whos-that/main/':'',
  hf=(u,o)=>new Promise((res,rej)=>{let pend=0,done=0,mir=0,t;
   const go=(x,own)=>{pend++;fetch(x,o).then(r=>{if(done)return;if(r.ok||own&&r.status==404){done=1;clearTimeout(t);if(!own)HS=Date.now();res(r)}else lost(own)},()=>lost(own))},
   lost=own=>{pend--;if(done)return;if(own&&MIR&&!mir){clearTimeout(t);return two()}if(!pend){done=1;rej(Error('net'))}},

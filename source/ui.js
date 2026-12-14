@@ -1,9 +1,8 @@
-// Saved games arriving from an old address, in the link (#import=...): from whos-that-game.netlify.app, and from the
-// github.io address via the bridge page (tools/saves-bridge, served from the whos-that-saves repo; shell.html sends
-// each device there once). &then= carries a challenge or unlock link through the hop. Only fills in what's missing.
-try{const m=location.hash.match(/^#import=([^&]*)(?:&then=(.*))?$/);if(m){const d=JSON.parse(decodeURIComponent(m[1]));
+// Moved from whos-that-game.netlify.app: the old address forwards here with the player's saved games in the link
+// (#import=...), so streaks and stats carry over. Only fills in what this device doesn't have yet.
+try{const m=location.hash.match(/^#import=(.*)$/);if(m){const d=JSON.parse(decodeURIComponent(m[1]));
  for(const k in d)if(/^whos-that/.test(k)&&localStorage.getItem(k)==null)localStorage.setItem(k,d[k]);
- history.replaceState(null,'',location.pathname+location.search+(m[2]?decodeURIComponent(m[2]):''))}}catch{}
+ history.replaceState(null,'',location.pathname+location.search)}}catch{}
 // ===== Unlimited unlock (off until config.js sets pay.on) =====
 // Daily and Archive are always free. With pay.on, players get one free unlimited set a day; a one-off payment unlocks the rest.
 // The payment page sends buyers back to  #unlock=CODE  (or they type the code). Only a SHA-256 of the code is stored here.
@@ -229,9 +228,8 @@ async function timeUp(){
   if(c){if(!(pick.ok||await lim(fits(c,p).catch(()=>null),15e3)))return miss()}
   else{let cs=await lim(look(text,p),15e3).catch(()=>null); // a hiccup: one more try before giving up
   if(!cs){await sleep(1200);cs=await lim(look(text,p),15e3).catch(()=>null)}
-  cs=await lim(typoCheck(text,p,cs||[]),9e3)||cs||[];c=cs[0];let b=c&&c.ns>=.85?await lim(best(cs,p),20e3):null;
-  if(!b?.ok&&c.idx&&!p.n){const c2=await lim(identify(text,p,0,1),15e3);if(c2?.length)b=await lim(best(c2,p),20e3)}
-  if(!b?.ok)b=await lim(wider(text,p,cs,b||{c}),20e3); // the same wider fan-wiki check a Guess gets (also for a loose first match)
+  cs=await lim(typoCheck(text,p,cs||[]),5e3)||cs||[];c=cs[0];if(!c)return miss();
+  const b=c.ns>=.85?await judge(text,p,cs):await lim(wider(text,p,cs,{c}),8e3); // the same checks a Guess gets (a loose first match: only the fan wikis' namesakes)
   if(!b?.ok)return miss();c=b.c}
   const r=await lim(c.rp||(c.rp=rarity(c,p)),20e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
   finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:r.R!=null?why(r):[],late:1})}catch{miss()}}
@@ -250,16 +248,30 @@ async function guess(text){
  if(!$('#q'))return;
  if(!cs.length)return busy(0,cs.real?`“${cs.real.name}”${cs.real.desc?` (${cs.real.desc})`:''} isn’t a fictional character. Only made-up characters count — from games, anime, films, TV, books or comics.`:`No fictional character like “${text}” found. Try another spelling or their full name.`);
  if(prompt_().n&&cs[0]?.idx&&cs[0].ns<.9&&cs[0].fame<10){busy(1,'Checking the spelling…');cs=await typoCheck(text,prompt_(),cs)}
- alts=cs;busy(1,'Checking…');let b=await best(cs,prompt_());
- if(!b.ok&&cs[0]?.idx&&!prompt_().n){const c2=await identify(text,prompt_(),0,1).catch(()=>null);if(c2?.length){const b2=await best(c2,prompt_());if(b2.ok){alts=c2;b=b2}}} // the index's pick doesn't fit: a lesser-known namesake might
- if(!b.ok){busy(1,'Checking other characters called that…');b=await wider(text,prompt_(),cs,b)}
+ alts=cs;busy(1,'Checking…');const b=await judge(text,prompt_(),cs);
  show(b.c,text,b.ok)}
+
+// Does what they typed fit? Their own pick first (stored answers: instant). If that isn't an instant yes, the live
+// check, a lesser-known namesake and the fan wikis' other characters of that name are all asked at once, so a "no"
+// takes seconds, not the half-minute it took when they ran one after another.
+async function judge(text,P,cs){const t0=Date.now(),left=ms=>Math.max(0,ms-(Date.now()-t0)),race=(pr,ms)=>Promise.race([pr,sleep(ms).then(()=>null)]);
+ const t1=best(cs,P);let b=await race(t1,60);if(b?.ok)return b;
+ // a well-known character typed by full name ("Harry Potter"): nobody means an obscure namesake, so a no is a no
+ const sure=cs[0]?.idx&&cs[0].ns>=1&&(cs[0].fame||0)>=20&&/\S\s+\S/.test(text);
+ if(sure&&b&&b.ok===false)return b;
+ const t2=cs[0]?.idx&&!P.n&&!sure?identify(text,P,0,1).then(c2=>c2?.length?best(c2,P).then(b2=>b2.ok?{...b2,alts:c2}:null):null).catch(()=>null):null,
+ t3=!P.n&&!sure&&!/\(/.test(text)?wider(text,P,cs,{c:cs[0],ok:false}).then(x=>x.ok?x:null).catch(()=>null):null;
+ if(!b){b=await race(t1,left(6500));if(!b)b={c:cs[0],ok:undefined}}
+ if(b.ok)return b;
+ if(typeof $=='function'&&$('#q'))busy(1,'Checking other characters called that…');
+ const more=[t2,t3].filter(Boolean),hit=await race(new Promise(r=>{let n=more.length;if(!n)r(null);for(const t of more)t.then(x=>{if(x)r(x);else if(!--n)r(null)})}),left(7000));
+ if(hit){if(hit.alts)alts=hit.alts;return hit}return b}
 
 // Name questions judge the name itself, so a misspelling mustn't be fixed into an obscure character it happens to fit
 // ("Cirby" for C: the index's nearest is a minor "Ciry", but they meant Kirby). When the index only matched a typo,
 // ask the live search too (it corrects any letter, the first included) and judge whoever's better known.
 async function typoCheck(text,p,cs){const c=cs[0];if(!p.n||!c?.idx||c.ns>=.9||c.fame>=10)return cs;
- const l=(await Promise.race([identify(text,p,0,1),sleep(8e3).then(()=>null)]).catch(()=>null))?.[0];
+ const l=(await Promise.race([identify(text,p,0,1),sleep(4e3).then(()=>null)]).catch(()=>null))?.[0];
  return l&&l.id!=c.id&&(l.fame||0)>(c.fame||0)?[l,...cs.filter(x=>x.id!=l.id)]:cs}
 
 // Same-name characters ("Julia": Sesame Street, Cowboy Bebop, Nineteen Eighty-Four…): check the closest few against
@@ -287,7 +299,7 @@ async function best(cs,p){
  return{c:cs[0],ok:ok[0]===false?false:undefined}}
 
 async function show(c,text,known){
- const p=prompt_();busy(1,`Checking ${c.name}…`);let ok=known;if(ok===undefined)try{ok=await fits(c,p)}catch{ok=null} // null = couldn't check, not "doesn't fit"
+ const p=prompt_();busy(1,`Checking ${c.name}…`);let ok=known;if(ok===undefined)try{ok=await Promise.race([fits(c,p),sleep(3500).then(()=>null)])}catch{ok=null} // a slow source isn't worth a long wait: unchecked shows as such // null = couldn't check, not "doesn't fit"
  if(!$('#q'))return;busy(0);
  if(ok&&!c.rp)c.rp=rarity(c,p); // score it now, so lock-in is instant
  const used=false; // reusing a character is allowed
