@@ -258,7 +258,60 @@ NATS("fIbLat","Spain, Mexico, Brazil or Portugal",["Q29","Q96","Q155","Q45"],["s
 NATS("fAnglo","Canada, Australia, New Zealand or Ireland",["Q16","Q408","Q664","Q27"],["canadian|canada|toronto|vancouver|montreal|quebec|québécois|ontario","australia|australian|aussie|sydney|melbourne|outback","ireland|irish|dublin|irishman|irishwoman|leprechaun","new zealand|kiwi|auckland|wellington"],["fromQ16","fromQ408","fromQ27"]),
 NATS("fEast","Russia, Poland or Sweden",["Q159","Q36","Q34"],["russian|russia|soviet|moscow|siberian|siberia|saint petersburg","poland|polish(?! (off|up))|warsaw|kraków|krakow","sweden|swedish|stockholm|swede"],["fromQ159","fromQ36","fromQ34"]),
 NATS("fAsia","China, South Korea or India",["Q148","Q884","Q668"],["chinese|china|beijing|shanghai|hong kong|cantonese","south korean|korean|korea|seoul|busan","india|indian(?! ocean| chief| tribe| reservation)|mumbai|delhi|bollywood|kolkata|chennai|bengali|punjabi|tamil"],["fromQ148","fromQ884","fromQ668"]),
-NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["netherlands|dutch|holland|amsterdam|dutchman","belgium|belgian|brussels|flemish|walloon","switzerland|swiss|geneva|zurich|bern"],["fromQ55","fromQ31"])
+NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["netherlands|dutch|holland|amsterdam|dutchman","belgium|belgian|brussels|flemish|walloon","switzerland|swiss|geneva|zurich|bern"],["fromQ55","fromQ31"]),
+// ===== More questions (added 14 Dec 2026, Unlimited was getting repetitive) =====
+{id:'snake',g:'who',t:'A snake or serpent',k:['i',R('snake|serpent|cobra|python|viper|naga|boa constrictor|basilisk|anaconda|rattlesnake|sea serpent')]},
+{id:'wolf',g:'who',t:'A wolf or fox',k:['i',R('wolf|wolves|she-wolf|fox|foxes|vixen|kitsune|coyote|jackal|nine-tailed fox')]},
+{id:'farmanimal',g:'who',t:'A pig, cow, sheep or goat',k:['i',R('pig|piglet|hog|boar|swine|cow|bull|ox|sheep|lamb|ewe|goat|calf')]},
+{id:'mermaid',g:'who',t:'A mermaid or merman',k:['i',R('mermaid|merman|mermen|merfolk|merpeople|merperson|sea nymph')]},
+{id:'flyer',g:'who',t:'A character who can fly',k:['j',R('can fly|able to fly|ability to fly|power of flight|powers of flight|flying ability|levitat\\w*|winged|has wings|sprouts wings|grows wings')]},
+{id:'elemental',g:'who',t:'A character with fire, ice or lightning powers',k:['j',R('pyrokinesis|pyrokinetic|cryokinesis|cryokinetic|electrokinesis|fire magic|ice magic|lightning magic|flame magic|fire powers|ice powers|lightning powers|fire-based|ice-based|fire release|lightning release|ice release|(controls?|manipulat\\w*|wields?|summons?) (fire|flames|ice|lightning|electricity)|breathes? fire')]},
+{id:'secretid',g:'who',t:'A character with a secret identity',k:['j',R('secret identity|secret identities|alter ego|alter-ego|civilian identity|dual identity|double life|masked vigilante|costumed identity')]},
+{id:'superhero',g:'who',t:'A superhero or vigilante',k:['j',R('superhero|superheroine|super hero|super-hero|vigilante|crime fighter|crime-fighter|crimefighter')]},
+{id:'eyepatch',g:'who',t:'A character with an eyepatch or only one eye',k:['j',R('eyepatch|eye patch|eye-patch|one-eyed|one eyed|lost (his|her|an|one) eye|missing (an|one|his|her) eye')]},
+{id:'dies',g:'who',t:'A character who dies in their story',k:['j',R('(he|she) (is|was|gets|got) killed|killed off|(he|she) (dies|died)|sacrific\\w* (himself|herself|themselves|his life|her life)|(he|she) (is|was) murdered|(his|her) (own )?death (in|at|during)|death scene|dies at the end|dies in the')]},
+{id:'revived',g:'who',t:'A character who came back from the dead',k:['j',R('(is|was|gets|got) resurrected|brought back to life|(came|comes|returns?|returned) (back )?from the dead|came back to life|comes back to life|reanimated|raised from the dead|(is|was) revived|revived (by|after|as|with)')]},
+{id:'timetravel',g:'who',t:'A time traveller',k:['j',R('time travel\\w*|time-travel\\w*|travels? (back )?(through|in) time|travelled back in time|traveled back in time|time machine|from the future|time traveller|time traveler')]},
+{id:'martial',g:'job',t:'A martial artist, boxer or wrestler',k:['j',R('martial artist|martial arts|kung fu|kung-fu|karate|judo|taekwondo|jiu-jitsu|jujutsu master|muay thai|boxer|boxing|wrestler|wrestling|kickboxer|brawler')]},
+{id:'barstaff',g:'job',t:'A waiter, bartender or barista',k:['j',R('bartender|barman|barmaid|barkeep|barkeeper|waiter|waitress|barista|serving girl|tavern keeper|café owner|cafe owner')]},
+{id:'hacker',g:'job',t:'A hacker or programmer',k:['j',R('hacker|hacking|programmer|computer expert|computer genius|computer whiz|coder|software engineer|netrunner|computer scientist|tech genius|tech expert')]},
+{id:'madsci',g:'job',t:'A mad scientist',k:['j',R('mad scientist|evil scientist|evil genius|crazed scientist|insane scientist|scientist villain|villainous scientist')]},
+{id:'mascot',g:'job',t:'A mascot or advertising character',k:['j',R('mascot|advertising character|advertising mascot|brand character|spokescharacter|spokes-character|corporate mascot|cereal mascot')]},
+{id:'mentor',g:'job',t:'A mentor or martial-arts master to the hero',k:['j',R('serves as (a |the )?mentor|(is|was|becomes|became) (a |the )?mentor|mentor (to|of)|mentor figure|mentors (the|him|her)|sensei (to|of)|(his|her|their) (students|pupils|apprentices|disciples)|takes (him|her) (in )?as (his|her) (apprentice|student|pupil)|teacher and mentor')]},
+{id:'thief',g:'job',t:'A thief or con artist',k:['j',R('thief|thieves|burglar|pickpocket|con artist|con man|conman|swindler|cat burglar|grifter|phantom thief|master thief|gentleman thief|kleptomaniac')]},
+{id:'stopmotion',g:'genre',t:'A character from a stop-motion film or show',k:['w',R('stop-motion|stop motion|claymation|clay animation|puppet animation|aardman|laika')]},
+{id:'heist',g:'genre',t:'A character from a heist story',k:['w',R('heist|caper film|caper comedy|bank robbery')]},
+{id:'superteam',g:'genre',t:'A member of a superhero team',k:['j',R('avengers|justice league|x-men|teen titans|fantastic four|guardians of the galaxy|power rangers|justice society|suicide squad|watchmen|doom patrol|young justice|inhumans|the defenders|thunderbolts|legion of super-heroes|the boys|umbrella academy|class 1-a')]},
+{id:'spaceopera',g:'genre',t:'A character from a space opera',k:['w',R('space opera|star wars|star trek|guardians of the galaxy|mass effect|halo|dune|battlestar galactica|firefly|cowboy bebop|gundam|the expanse|starfield|space western|legend of the galactic heroes|warhammer 40,000|warhammer 40k')]},
+{id:'horrorgame',g:'genre',t:'A character from a horror video game',k:['w',R('survival horror|horror game|horror video game|psychological horror game|five nights at freddy\'?s|resident evil|silent hill|dead space|amnesia|outlast|poppy playtime|bendy and the ink machine|alan wake|fatal frame|dead by daylight|the evil within|until dawn|doki doki literature club')]},
+{id:'webseries',g:'m',t:'A character from a webcomic, web series or YouTube show',k:['w',R('webcomic|web comic|web series|webtoon|web animation|youtube|newgrounds|homestuck|rwby|hazbin hotel|helluva boss|murder drones|the amazing digital circus|red vs\\.? blue|smiling friends')]},
+{id:'mobilegame',g:'m',t:'A character from a mobile or gacha game',k:['w',R('mobile game|mobile video game|gacha|genshin impact|honkai|fate/grand order|arknights|blue archive|azur lane|uma musume|clash of clans|clash royale|angry birds|candy crush|cookie run|brawl stars|subway surfers|plants vs\\.? zombies|among us|fire emblem heroes|pokémon go|pokemon go')]},
+{id:'mmo',g:'m',t:'A character from an online multiplayer game',k:['w',R('mmorpg|massively multiplayer|moba|battle royale|hero shooter|online multiplayer|multiplayer online|league of legends|dota|fortnite|apex legends|overwatch|valorant|world of warcraft|final fantasy xiv|team fortress|among us|dead by daylight|paladins|smite|guild wars|runescape|destiny 2|destiny \\(video game\\)')]},
+{id:'visualnovel',g:'m',t:'A character from a visual novel or dating sim',k:['w',R('visual novel|dating sim|dating simulation|otome game|bishōjo game|bishojo game|galge|kinetic novel')]},
+{id:'lego',g:'brand',t:'A Lego character',k:['w',R('lego|bionicle|ninjago|legends of chima|nexo knights|hero factory|lego monkie kid')]},
+{id:'blackclover',g:'world',t:'A Black Clover character',k:['w',R('black clover')]},
+{id:'mha',g:'world',t:'A My Hero Academia character',k:['w',R('my hero academia|boku no hero|vigilantes: my hero academia')]},
+{id:'demonslayer',g:'world',t:'A Demon Slayer character',k:['w',R('demon slayer|kimetsu no yaiba')]},
+{id:'jjk',g:'world',t:'A Jujutsu Kaisen character',k:['w',R('jujutsu kaisen')]},
+{id:'aot',g:'world',t:'An Attack on Titan character',k:['w',R('attack on titan|shingeki no kyojin')]},
+{id:'bleach',g:'world',t:'A Bleach character',k:['w',R('bleach|tite kubo')]},
+{id:'hxh',g:'world',t:'A Hunter × Hunter character',k:['w',R('hunter × hunter|hunter x hunter|hunter×hunter|hunterxhunter')]},
+{id:'fairytail',g:'world',t:'A Fairy Tail character',k:['w',R('fairy tail')]},
+{id:'sailormoon',g:'world',t:'A Sailor Moon character',k:['w',R('sailor moon')]},
+{id:'got',g:'world',t:'A Game of Thrones character',k:['w',R('game of thrones|a song of ice and fire|house of the dragon|a knight of the seven kingdoms|fire & blood|fire and blood')]},
+{id:'batman',g:'world',t:'A Batman character',k:['w',R('batman|gotham|arkham|the dark knight')]},
+{id:'spiderman',g:'world',t:'A Spider-Man character',k:['w',R('spider-man|spider-verse|spiderman|spider-woman|spider-gwen|the amazing spider-man')]},
+{id:'xmen',g:'world',t:'An X-Men character',k:['w',R('x-men|x-force|new mutants|x-factor|uncanny x-men|astonishing x-men|wolverine and the x-men|x-men \'97')]},
+{id:'hoyo',g:'world',t:'A Genshin Impact, Honkai or Zenless Zone Zero character',k:['w',R('genshin impact|honkai|zenless zone zero|hoyoverse|mihoyo')]},
+{id:'fireemblem',g:'world',t:'A Fire Emblem character',k:['w',R('fire emblem')]},
+{id:'persona',g:'world',t:'A Persona or Shin Megami Tensei character',k:['w',R('persona [1-5]|persona q|persona 4 arena|shin megami tensei|megami tensei|revelations: persona')]},
+{id:'dickens',g:'world',t:'A Charles Dickens character',k:['w',R('dickens|oliver twist|a christmas carol|great expectations|david copperfield|bleak house|the pickwick papers|a tale of two cities|nicholas nickleby|little dorrit|hard times|our mutual friend|dombey and son|martin chuzzlewit|the old curiosity shop|barnaby rudge')]},
+{id:'dahl',g:'world',t:'A Roald Dahl character',k:['w',R('roald dahl|charlie and the chocolate factory|matilda|the bfg|james and the giant peach|fantastic mr\\.? fox|the twits|george\'s marvellous medicine|danny, the champion of the world|esio trot|the enormous crocodile|willy wonka')]},
+{id:'sherlock',g:'world',t:'A Sherlock Holmes or Agatha Christie character',k:['w',R('sherlock holmes|arthur conan doyle|agatha christie|hercule poirot|miss marple|murder on the orient express|death on the nile|and then there were none|the hound of the baskervilles|sherlock \\(tv series\\)|elementary \\(tv series\\)')]},
+{id:'stephenking',g:'world',t:'A Stephen King character',k:['w',R('stephen king|the shining|carrie|misery|the stand|the dark tower|pet sematary|salem\'s lot|the green mile|the shawshank redemption|cujo|christine|doctor sleep|the mist|it \\(novel\\)|it \\(2017 film\\)|it chapter two')]},
+{id:'blocky',g:'world',t:'A Minecraft or Roblox character',k:['w',R('minecraft|roblox')]},
+{id:'avatar',g:'world',t:'An Avatar: The Last Airbender or Legend of Korra character',k:['w',R('avatar: the last airbender|the last airbender|legend of korra|avatar legends|avatar: seven havens')]},
+{id:'undertale',g:'world',t:'An Undertale or Deltarune character',k:['w',R('undertale|deltarune')]}
 );
 // Retired questions: still in P (past days in the archive point at them by position), never dealt again.
 const OFF=new Set(['90s','2010s','y1930','y1940','y1960','y1970','y1980','y2000','y2020',
@@ -1015,6 +1068,9 @@ const FIX={'artist|Q714051':true,'bird|Q3244512':false,'military|Q3244512':false
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
+ // what the store already holds about them (their works, their one-line description) can say yes at once - questions
+ // added since the store was last built have no stored answers yet
+ if(c.st&&p.k&&!p.n&&!p.nat&&(p.k[0]=='w'?p.k[1].test((c.works||[]).join(' ; ')):p.k[1].test(c.desc||'')))return true;
  if(c.fd?.startsWith?.('manual:')&&!p.n&&!(OLD||known(c,p)))return!!c.Y?.includes(p.id); // hand-added characters: their list of questions is the whole answer
  if(p.from&&c.Y&&p.from.some(i=>c.Y.includes(i)))return true; // grouped countries: the store already knows the single-country answers
  if(p.ya!=null&&c.Y){const rs=c.Y.map(t=>DECR[t]).filter(Boolean); // wide era questions, from the decade the store already found for them
