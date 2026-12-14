@@ -1114,7 +1114,7 @@ async function fits(c,p){
 //          a monster in a comedy cartoon is off-theme, which is rarer thinking.
 const TIERS=[[10,'Rookie'],[30,'Skilled'],[50,'Pro'],[85,'Veteran'],[100,'God']],
  lg=n=>Math.min(1,Math.log1p(n)/Math.log1p(120)),
- LEAD=/\b(protagonist|main character|title character|titular|eponymous|lead character|mascot)\b/i;
+ LEAD=/\b(?<!(?:secondary|supporting|minor|side|co-|deutero) )(protagonist|main character|title character|titular|eponymous|lead character|mascot)\b/i; // "secondary protagonist" (Viper) isn't the lead
 async function rarity(c,p){
  if(c.smart)return{pts:0,tier:'Too smart',smart:c.smart,fame:1,name:c.name};
  const themed=(p.g=='who'||p.g=='job')&&p.k&&p.k[0]!='g',
