@@ -69,7 +69,7 @@ const $=s=>document.querySelector(s),
   r.amb&&chip(0,`${r.amb}+ characters share that name: add their series in brackets to score higher`),
   r.famous&&chip(0,`Household name (${r.views>=1e3?Math.round(r.views/1e3)+'k':r.views} readers a month)`)].filter(Boolean).join(''),
  link=()=>/^https?:/.test(location.href)?'\n'+location.href.split(/[?#]/)[0]:'';
-let G=null,tick=null,left=TIME,paused=0,attract=null,alts=[],typeT=null;
+let G=null,tick=null,left=TIME,paused=0,attract=null,alts=[],typeT=null,warmT=null;
 
 // One lookup per name per prompt: reused when typing pauses and again when Enter is pressed.
 const memo=new Map(),look=(t,p)=>{const k=p.id+'|'+norm(t);if(!memo.has(k))memo.set(k,identify(t,p).catch(e=>{memo.delete(k);throw e}));return memo.get(k)};
@@ -194,8 +194,12 @@ function begin(){view('game');hud();if(G.S.i||G.S.a.length||ls('whos-that:notips
  <div class="row"><button id="gs">Start <kbd>Enter</kbd></button></div>`;
  const b=$('#gs');b.focus();b.onclick=()=>{if($('#nt').checked)ls('whos-that:notips',1);ask_()}}
 
+// Keep the store's connection awake while a set is being played (see warm() in the engine), and check it the moment
+// they come back to the tab.
+let lastQ=0;const awake=()=>($('#q')||Date.now()-lastQ<60e3)&&warm();setInterval(awake,2e3);document.addEventListener('visibilitychange',awake);
 function ask_(){
  if(G.S.i>=G.Q.length)return end();
+ lastQ=Date.now();warm();
  const p=prompt_();alts=[];hud();
  $('#card').innerHTML=`<div class="k">${G.mode=='c'?'Friend challenge':G.mode=='u'?`Unlimited · Set ${G.n+1}`:`#${num(G.d)}`} · Question ${G.S.i+1} of 5</div><div class="ask">Name a fictional character:</div><h2>${esc(p.t)}</h2>
  <div class="timer"><i id="tb"></i><span id="tn">${TIME}</span></div>
@@ -203,7 +207,7 @@ function ask_(){
  <div id="st" class="st"></div><div id="res"></div>
  <div class="row"><button class="ghost" id="skip">Skip</button></div>`;
  const q=$('#q');q.focus();
- q.oninput=()=>{clearTimeout(typeT);const v=q.value.trim();if(v.length>=2)nameShard(v.replace(/\s*[(\-–—,|\/].*$/,'')); /* fetch the store's name file while they type */if(v.length>3&&(v.match(/\(/g)||[]).length==(v.match(/\)/g)||[]).length&&!/[\s(\-–—,:]$/.test(v))typeT=setTimeout(()=>look(v,p).catch(()=>0),400)}; // start looking once they pause on a whole name (not mid-bracket), to spare the databases
+ q.oninput=()=>{clearTimeout(typeT);clearTimeout(warmT);const v=q.value.trim(),nm=v.replace(/\s*[(\-–—,|\/].*$/,'');if(v.length>=2){nameShard(nm);warmT=setTimeout(()=>storeWarm(nm).catch(()=>0),200)} /* fetch the store's name file while they type, and on a short pause the files the lookup will read */if(v.length>3&&(v.match(/\(/g)||[]).length==(v.match(/\)/g)||[]).length&&!/[\s(\-–—,:]$/.test(v))typeT=setTimeout(()=>look(v,p).catch(()=>0),400)}; // start looking once they pause on a whole name (not mid-bracket), to spare the databases
  $('#f').onsubmit=e=>{e.preventDefault();q.value.trim()&&guess(q.value.trim())};
  $('#skip').onclick=()=>finish({skip:1,pts:0});
  clock(G.mode=='d'&&G.S.t!=null?G.S.t:TIME)}
@@ -221,7 +225,7 @@ async function timeUp(){
  // accepted as is; a check still running is waited for; a slow database never turns a right answer into a miss.
  const q=$('#q'),p=prompt_(),miss=()=>finish({to:1,pts:0});
  if(q)q.disabled=$('#go').disabled=$('#skip').disabled=true;$('#st').innerHTML='<span class="spin"></span>Time’s up — checking your answer…';
- for(let i=0;i<75&&paused;i++)await sleep(200); // a guess being checked right now: let it finish
+ for(let i=0;i<750&&paused;i++)await sleep(20); // a guess being checked right now: let it finish
  const text=q?.value.trim();if(!text||text.length<2)return miss();
  const lim=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
  try{let c=picked(text,p);
@@ -231,7 +235,7 @@ async function timeUp(){
   cs=await lim(typoCheck(text,p,cs||[]),5e3)||cs||[];c=cs[0];if(!c)return miss();
   const b=await judge(text,p,cs); // the same checks a Guess gets (a loose first match: only the fan wikis' namesakes)
   if(!b?.ok)return miss();c=b.c}
-  const r=await lim(c.rp||(c.rp=rarity(c,p)),20e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
+  const r=await lim(c.rp||(c.rp=rarity(c,p)),3e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
   finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:r.R!=null?why(r):[],late:1})}catch{miss()}}
 
 function busy(on,m=''){paused=on;$('#go').disabled=$('#q').disabled=!!on;$('#st').innerHTML=on?`<span class="spin"></span>${esc(m)}`:esc(m);on||$('#q').focus()}
@@ -254,17 +258,18 @@ async function guess(text){
 // check, a lesser-known namesake and the fan wikis' other characters of that name are all asked at once, so a "no"
 // takes seconds, not the half-minute it took when they ran one after another.
 async function judge(text,P,cs){const t0=Date.now(),left=ms=>Math.max(0,ms-(Date.now()-t0)),race=(pr,ms)=>Promise.race([pr,sleep(ms).then(()=>null)]);
- const t1=best(cs,P);let b=await race(t1,60);if(b?.ok)return b;
  // a well-known character typed by full name ("Harry Potter"): nobody means an obscure namesake, so a no is a no
+ // (and a namesake's yes doesn't count either: Stephen King's minor "Harry Potter" isn't who they meant)
  const sure=cs[0]?.idx&&cs[0].ns>=1&&(cs[0].fame||0)>=20&&/\S\s+\S/.test(text);
+ const t1=best(sure?cs.slice(0,1):cs,P);let b=await race(t1,60);if(b?.ok)return b;
  if(sure&&b&&b.ok===false)return b;
  const t2=0&&cs[0]?.idx&&!P.n&&!sure?identify(text,P,0,1).then(c2=>c2?.length?best(c2,P).then(b2=>b2.ok?{...b2,alts:c2}:null):null).catch(()=>null):null,
  t3=0&&!P.n&&!sure&&!/\(/.test(text)?wider(text,P,cs,{c:cs[0],ok:false}).then(x=>x.ok?x:null).catch(()=>null):null;
  if(!b){b=await race(t1,left(3000));if(!b)b={c:cs[0],ok:false}} // a source slower than that isn't worth the wait
  if(b.ok===undefined)b={...b,ok:false};
  if(b.ok)return b;
- if(typeof $=='function'&&$('#q'))busy(1,'Checking other characters called that…');
- const more=[t2,t3].filter(Boolean),hit=await race(new Promise(r=>{let n=more.length;if(!n)r(null);for(const t of more)t.then(x=>{if(x)r(x);else if(!--n)r(null)})}),left(7000));
+ const more=[t2,t3].filter(Boolean);if(more.length&&typeof $=='function'&&$('#q'))busy(1,'Checking other characters called that…');
+ const hit=await race(new Promise(r=>{let n=more.length;if(!n)r(null);for(const t of more)t.then(x=>{if(x)r(x);else if(!--n)r(null)})}),left(7000));
  if(hit){if(hit.alts)alts=hit.alts;return hit}return b}
 
 // Name questions judge the name itself, so a misspelling mustn't be fixed into an obscure character it happens to fit

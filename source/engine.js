@@ -454,6 +454,15 @@ const SPLIT=/^(.+?)\s*(?:\(([^)]+)\)|\sfrom\s+(.+)|\s[-–—|\/]\s*(.+)|,\s*(.+
 function splitHint(t){const m=t.trim().match(SPLIT);return m&&m[1].length>1?{name:m[1],hint:(m[2]||m[3]||m[4]||m[5]).trim()}:{name:t,hint:''}}
 // Does this character come from the work they named? Checks the description, Wikipedia title and aliases, forgiving small typos.
 const part=(a,b)=>{a=norm(a).split(' ');b=norm(b).split(' ');const[x,y]=a.length<b.length?[a,b]:[b,a];return!!x[0]&&x.every(w=>y.includes(w))};
+// What the player called them, for the name questions: a name of theirs as typed (whole: c.part=0), or their family or given
+// name alone, or the name family-name first ("Harribel", "Potter", "Uzumaki Naruto": c.part=1). A slip is credited as the
+// real name it was ("Harribell" -> Harribel), and a spelling variant earns nothing of its own ("Coby" -> Koby, "Cirby" -> Kirby).
+const called=(text,c)=>{const k=norm(text),N=norm(c.name),fs=[];
+ for(const a of[c.name,...(c.alias||[])].filter(Boolean)){const w=norm(a).split(' ');if(norm(a)!=N&&near(a,c.name))continue;fs.push([a,0]);
+  for(let i=1;i<w.length;i++)fs.push([w.slice(0,i).join(' '),1],[w.slice(i).join(' '),1],[[...w.slice(i),...w.slice(0,i)].join(' '),1])}
+ const ok=fs.filter(f=>!f[1]||f[0].replace(/[^\p{L}\p{N}]/gu,'').length>1),x=ok.find(f=>!f[1]&&norm(f[0])==k)||ok.find(f=>norm(f[0])==k)||
+  ok.filter(f=>near(k,f[0])).sort((a,b)=>lev(k,norm(a[0]))-lev(k,norm(b[0]))||a[1]-b[1])[0];
+ c.said=x?!x[1]&&/^the\s/i.test(x[0])&&!/^the\s/i.test(text.trim())?x[0].replace(/^the\s+/i,''):x[0]:c.name;c.part=x?x[1]:0}; // "Joker" is what they called The Joker (norm() ignores a leading "the")
 // The works a character comes from, as titles: their description ("from the 2012 film Ted" -> "Ted"),
 // Wikipedia's (disambiguation), the works Wikidata links them to, and AniList's titles.
 const WK=/^(?:the |an? )?(?:\d{4} )?(?:(?:american|british|english|japanese|french|korean|chinese|canadian|animated|computer-animated|live-action|stop-motion|television|tv|web|video ?game|comic|novel|book|film|movie|anime|manga|cartoon|children's|science fiction|fantasy|horror|comedy|sitcom|drama|soap opera|musical|media|game|series|franchise|play|short|story)\s+)*(?:(?:series|franchise|universe|film|book|novel|manga|anime|game) (?:of |called )?)?/i;
@@ -478,7 +487,8 @@ async function identify(text,p,whole,again){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
  // The built-in store (store/, Krillion-style): every Wikidata character, with the questions they fit worked out in
  // advance. A name in it is recognised from two small files, no searching. Typos, series hints and namesakes too.
- if(!again){const cs=await storeFind(text,hint,p).catch(()=>null);if(cs)return cs} // [] = no such character; null = store unreachable: search online
+ if(!again){let cs=await storeFind(text,hint,p).catch(()=>null);if(cs&&!cs.length&&hint)cs=await storeFind(full,'',p).catch(()=>null); // "Name (Series)" with no such series: maybe the brackets are part of the name
+  if(cs)return cs;throw Error('busy')} // [] = no such character; null = store unreachable: say so (and retry), never a slow online search
  // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
  let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')}} // Wikidata down: the fan wikis may still know them
  const{ids,sure}=r,e=ids.length?await ents(ids,'labels|descriptions|aliases|sitelinks').catch(()=>null):{};
@@ -562,7 +572,7 @@ async function identify(text,p,whole,again){
   top.forEach((c,i)=>{if(an[i]||new RegExp(`\\b${norm(famed.name)}\\b.{0,12}\\b(as depicted|as portrayed|in the|version)|(fictional|fictionali[sz]ed|cartoon|parody) (version|depiction|portrayal) of ${norm(famed.name)}`).test(norm(c.desc)))c.smart=famed.name})}
  // Name questions judge the name the player gave (or the closest of the character's names to it), not every alias:
  // "Rock Lee" isn't four letters or fewer just because he's also called "Lee".
- for(const c of cs){const ns=[c.name,...(c.alias||[])].filter(Boolean);c.said=ns.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns[0])}
+ for(const c of cs)called(text,c)
  await Promise.race([Promise.all(cs.slice(0,6).map(c=>storeRec(c.id).then(r=>r&&withRec(c,r)).catch(()=>0))),sleep(1500)]); // stored answers for live finds too
  for(const c of cs.slice(0,1))if(p.q&&!c.al&&!c.Q)c.sfp=ask(c,p).then(v=>c.sf=v,()=>null); // start checks now, don't wait
  if(cs[0]&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0); // warm up text evidence in the background
@@ -1157,13 +1167,16 @@ async function fits(c,p){
  if(p.from&&c.Y&&p.from.some(i=>c.Y.includes(i)))return true; // grouped countries: the store already knows the single-country answers
  if(p.ya!=null&&c.Y){const rs=c.Y.map(t=>DECR[t]).filter(Boolean); // wide era questions, from the decade the store already found for them
   if(rs.some(([a,b])=>a>=p.ya&&b<=p.yb))return true;if(rs.length&&!OLD&&rs.every(([a,b])=>b<=p.ya||a>=p.yb))return false}
- if(p.n){const sp=c.said&&norm(c.said)!=norm(c.name)&&near(norm(c.said),norm(c.name)); // "Coby" is just another spelling of Koby: Koby's the name
-  return c.said?(sp?[c.name]:[c.said,c.name]).some(p.n):[c.name,...c.alias].some(p.n)} // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
+ if(p.n){const sp=c.said&&norm(c.said)!=norm(c.name)&&near(norm(c.said),norm(c.name)), // "Coby" is just another spelling of Koby: Koby's the name
+  // a family or given name alone counts only where the name's first or last letter is asked: "Harribel" for H, "Hermione"
+  // ends in a vowel; but "Tony" doesn't make Tony Stark's name short, nor "Potter" make Harry Potter single-named
+  pc=c.part&&!/^L[A-Z]$|^(vowelend|bookend)$/.test(p.id);
+  return c.said?(sp||pc?[c.name]:[c.said,c.name]).some(p.n):[c.name,...c.alias].some(p.n)} // what they called them, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
  if(!OLD&&p.nat&&known(c,p))return true; // the country questions' famous answers (db.js) - not their franchises
  // A stored character was checked against this question when the store was built:
  // its "no" is final, so a wrong answer is turned down at once instead of after a slow online re-check
- if(c.st&&!p.n&&!OLD&&(await SM).asks?.includes(p.id))return false;
+ if(c.st&&!p.n&&!OLD)return false; // (questions newer than the store: only the shortcuts above can say yes - no online check)
  if(c.sf==null&&p.q&&!c.al)c.sf=c.Q?c.Q.includes(p.id):await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
  const ev=await evidence(c);
@@ -1212,7 +1225,8 @@ async function rarity(c,p){
   Object.assign(out,{role:1-Math.max(lead?1:0,(spread+doc)/2),lead,works:works.length,home:home?.n,work:home?1-lg(home.sl):1,homeLangs:home?.sl||0});
   if(themed)out.theme=home&&(c.R?c.R.th?.includes(p.id):p.k[1].test(home.t))?0:1;
  }catch{out.role=out.work=c.al?.8:.5; // not on Wikidata at all: a deep cut, unless their fan wiki says otherwise
-  if(c.fd){const l=await fdLinks(c.fd).catch(()=>null);if(l!=null){const f=Math.log1p(l)/Math.log1p(1000);out.links=l;out.fame=out.role=out.work=1-.7*f*f}}}
+  if(c.fd){const l=await Promise.race([fdLinks(c.fd).catch(()=>null),sleep(1500).then(()=>null)]); // a slow fan wiki never holds up lock-in (its count is kept for next time)
+   if(l!=null){const f=Math.log1p(l)/Math.log1p(1000);out.links=l;out.fame=out.role=out.work=1-.7*f*f}}}
  // Obscurity counts most. Weights: fame, role, work, theme.
  const w=out.theme==null?[.65,.2,.15,0]:[.55,.2,.1,.15];
  out.R=w[0]*out.fame+w[1]*out.role+w[2]*out.work+w[3]*(out.theme||0);
@@ -1256,7 +1270,7 @@ const PV={};
 // store/n/<xx>.json: name -> character ids (most famous first), by the name's first two letters ("~word": one word of a longer name)
 // store/c/<n>.json: the characters themselves, by id number % 512: names, description, works, the questions they fit (Y),
 // Wikidata's answers (Q, Q2), country of origin (O) and what rarity needs (R). Built monthly by tools/build-store.mjs.
-let HS=0; // when GitHub's raw-file server last beat github.io
+let HS=0,NT=0,RT=0; // when GitHub's raw-file server last beat github.io; when github.io last answered; how long it usually takes
 const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(location.search)?'store-test/':'store/', // ?storetest: try a trial build
  shardOf=k=>{const s=k.slice(0,2).replace(/[^a-z0-9]/g,'_');return s.length==2?s:s+'_'},
  // which build: file addresses carry its date, so a new monthly build is fetched at once and saved copies stay valid
@@ -1265,16 +1279,24 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  // ~10 s before the browser notices. So a store file that hasn't arrived in 0.45 s is also asked for from GitHub's
  // raw-file server (a separate connection, same files) and whichever answers first is used.
  MIR=typeof location!='undefined'&&/\.github\.io$|whosthatgame\.co\.uk$/.test(location.hostname)&&SD=='store/'?'https://raw.githubusercontent.com/ABSOLUTELY-NOT-EDEN/whos-that/main/':'',
- hf=(u,o)=>new Promise((res,rej)=>{let pend=0,done=0,mir=0,t;
-  const go=(x,own)=>{pend++;fetch(x,o).then(r=>{if(done)return;if(r.ok||own&&r.status==404){done=1;clearTimeout(t);if(!own)HS=Date.now();res(r)}else lost(own)},()=>lost(own))},
-  lost=own=>{pend--;if(done)return;if(own&&MIR&&!mir){clearTimeout(t);return two()}if(!pend){done=1;rej(Error('net'))}},
-  two=()=>{if(done||mir)return;mir=1;go(MIR+u.replace(/^\.?\//,''),0)};
-  go(u,1);if(MIR)t=setTimeout(two,Date.now()-HS<20e3?0:450)}), // github.io just stalled: ask both at once for a while
- SM=typeof fetch=='function'?hf(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({})):Promise.resolve({}),
- SV=SM.then(m=>m.built||''),
- sget=(m,k,u)=>m[k]||(m[k]=SV.then(v=>hf(u+'?b='+v)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again
- nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM,s2=shardOf(k),s=(m.split||[]).includes(s2)?(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3):s2;return sget(SN,s,`${SD}n/${s}.json`)},
- storeRec=async id=>{if(!/^(Q\d+|AL\d+|FD:.+)$/.test(id))return null;const n=(await SM).shards||SHARDS,
+ // Three ways to the same file: github.io (1), GitHub's raw-file server (2) and github.io again on a separate, fresh
+ // connection (3: a request without cookies doesn't share the stalled one; its own address so it doesn't queue behind 1
+ // in the browser cache). Whichever answers first is used and the others are cancelled, so a slow link isn't shared.
+ hf=(u,o)=>new Promise((res,rej)=>{let pend=0,done=0;const on=[],ac=[],tm=[],
+  go=l=>{if(done||on[l])return;on[l]=1;pend++;const c=typeof AbortController=='function'?new AbortController():null,t0=Date.now();ac.push(c);
+   fetch(l==2?MIR+u.replace(/^\.?\//,''):l==3?u+(/\?/.test(u)?'&':'?')+'h=3':u,{...o,...(l==3?{credentials:'omit'}:{}),...(c?{signal:c.signal}:{})}).then(r=>{if(done)return;
+    if(r.ok||l!=2&&r.status==404){done=1;tm.forEach(clearTimeout);ac.forEach(a=>a&&a!=c&&a.abort());if(l==1){NT=Date.now();RT=RT?RT*.8+(NT-t0)*.2:NT-t0}else HS=Date.now();res(r)}else lost(l)},()=>lost(l))},
+  lost=l=>{pend--;if(done)return;if(MIR&&!(on[2]&&on[3])){go(2);go(3);return}if(!pend){done=1;rej(Error('net'))}};
+  go(1);if(MIR){const q=Date.now()-HS<20e3,d=Math.min(1500,Math.max(450,RT*2.5));tm.push(setTimeout(()=>go(2),q?0:d),setTimeout(()=>go(3),q?500:d+1e3))}}), // github.io just stalled: ask both at once for a while // a slow but working link (answers in RT ms): wait longer before asking twice
+ // meta.json says which build (and how the files are laid out): without it every name would look unknown, so a failed
+ // fetch is retried, and if it still fails the store counts as unreachable (null) until a later lookup gets it.
+ MF=()=>hf(SD+'meta.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),
+ SM=typeof fetch=='function'?MF().catch(()=>sleep(1e3).then(MF)).catch(()=>({__x:1})):Promise.resolve({}),
+ metaOk=m=>{if(!m.__x)return 1;if(!m.__r){m.__r=1;MF().then(n=>{if(n.built){Object.assign(m,n);delete m.__x}}).catch(()=>0).finally(()=>delete m.__r)}return 0},
+ // a build's files never change (their address carries the build), so a saved copy is used without asking GitHub again
+ sget=(m,k,u)=>m[k]||(m[k]=SM.then(M=>M.__x?Promise.reject():hf(u+'?b='+(M.built||''),M.built?{cache:'force-cache'}:void 0).then(r=>r.status==404&&M.built?hf(u+'?b='+M.built,{cache:'no-cache'}):r)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again // a saved "no such file" is checked once more
+ nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM;if(!metaOk(m))return null;const s2=shardOf(k),s=(m.split||[]).includes(s2)?(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3):s2;return sget(SN,s,`${SD}n/${s}.json`)},
+ storeRec=async id=>{if(!/^(Q\d+|AL\d+|FD:.+)$/.test(id))return null;const M=await SM;if(!metaOk(M))return null;const n=M.shards||SHARDS,
   s=/^FD:/.test(id)?[...id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%n:+id.replace(/\D/g,'')%n; // fan-wiki pages: by a hash of the id
   return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
@@ -1283,12 +1305,26 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
 // ("Mikey Mouse" is in a different name file from Mickey Mouse). Fetched the first time it's needed, or once the page is idle.
 const SF={},famNames=()=>sget(SF,'f',`${SD}fam.json`).then(F=>{if(F)Object.defineProperty(F,'__f',{value:1});return F});
 if(typeof window!='undefined')setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>famNames()),6000);
+// While they type: fetch what the lookup of the name so far will read, so Guess finds it already here. A name in the
+// file: its characters' files (the ones storeFind reads). Not (yet) a name: a slip would need the files the typo search
+// reads (the first-letter-slip name files and fam.json).
+async function storeWarm(text){const k=norm(text||'');if(k.length<3)return;const m=await nameShard(text);if(!m)return;
+ const ids=m[k]||m['~'+k];
+ if(ids){const tok=m[k]&&m['~'+k]?m['~'+k].filter(i=>!ids.includes(i)).slice(0,4):[];for(const i of [...ids.slice(0,8),...tok])storeRec(i).catch(()=>0);return}
+ if(k.length<4)return; // (~15 KB on average)
+ for(const a of TYPO1[k[0]]||[])nameShard(a+k.slice(1)).catch(()=>0);famNames()}
+// Keep the connection to github.io busy while a question is up: one that sits idle ~10 s can stall the next request
+// for ~10 s (see hf). A tiny request every few seconds of quiet keeps it alive; one that doesn't answer quickly means
+// the connection is already dead, so the next lookups go to the other servers at once instead of waiting 0.45 s.
+const warm=()=>{if(!MIR||typeof document!='undefined'&&document.visibilityState=='hidden'||Date.now()-NT<7e3)return;
+ let ok=0;NT=Date.now();fetch(SD+'meta.json?w='+NT,{method:'HEAD',cache:'no-store'}).then(()=>{ok=1;NT=Date.now()},()=>0);setTimeout(()=>{if(!ok&&RT)HS=Date.now()},Math.max(800,RT*3))};
 const TYPO1={c:['k','s'],k:['c','q'],q:['k','c'],s:['c','z'],z:['s','x'],x:['z'],g:['j'],j:['g','y'],y:['i','j'],i:['y','e'],e:['i','a'],a:['e','o'],o:['a','u'],u:['o'],v:['w','b'],w:['v'],b:['v','p'],p:['b'],d:['t'],t:['d'],f:['v'],m:['n'],n:['m']};
 async function storeFind(text,hint,p){
  const m=await Promise.race([nameShard(text),sleep(6000).then(()=>null)]);if(!m)return null;
  const k=norm(text);let ids=m[k],ns=1,tok=[];
  if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
  else if(ids&&m['~'+k])tok=m['~'+k].filter(i=>!ids.includes(i)).slice(0,4); // "Wanda": Wanda Maximoff as well as the minor characters called just Wanda
+ if(!ids&&!tok.length&&/^\S+ \S+$/.test(k)){const r=k.split(' ').reverse().join(' '),m2=await Promise.race([nameShard(r).catch(()=>null),sleep(3000).then(()=>null)]);if(m2?.[r])ids=m2[r]} // family name first: "Harribel Tier", "Kurosaki Ichigo"
  let far=new Set(),ftok=new Set();
  if(!ids&&k.length>=4){const lim=k.length>=8?2:1,L=k.length>=9?3:k.length>=5?2:lim, // up to three slips in a long name, but only to the better known (fam.json) // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   // a slip in the first letter lives in another name file: "Cirby" is Kirby, "Sinderella" Cinderella
@@ -1309,10 +1345,10 @@ async function storeFind(text,hint,p){
   fq=c=>ns==.88&&c.Y?.includes(p?.id)?3:1,
   w=c=>((c.fame||0)+(ns==.88?1:0))*(norm(c.name)==k?3:c.tk||c.ft?.8:c.far?.7:1)*f1(c)*fq(c)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return[]}
- for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
+ for(const c of cs){called(text,c);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())
  if(!hint&&ns==1&&ids.length>=4&&!/\s/.test(text.trim()))cs.forEach(c=>c.amb=ids.length);
- if(cs[0]){cs[0].rp=rarity(cs[0],p);if(!cs[0].Y.includes(p.id)&&(p.k||p.y||p.o))evidence(cs[0]).catch(()=>0)}
+ if(cs[0])cs[0].rp=rarity(cs[0],p); // (no background evidence fetch: a stored character is judged from the store alone)
  return cs}
 // A-listers whose readers are split across several articles ("Flash" readers mostly land on the mantle's page, not Barry Allen's).
 const ALIST=new Set(['Q2258938']);
