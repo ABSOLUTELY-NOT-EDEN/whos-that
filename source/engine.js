@@ -1335,7 +1335,13 @@ async function storeFind(text,hint,p){
   // two slips only reach the well known ("Zelder" is Zelda, not an obscure Zelger one letter away): checked below
   if(hits.length){ids=[...new Set([...n1.map(h=>h[2][h[0]][0]),...n2.map(h=>h[2][h[0]][0]),...n1.flatMap(h=>h[2][h[0]])])];far=new Set(n2.map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[2][h[0]].includes(i))));ftok=new Set(n1.filter(h=>h[0][0]=='~').map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[0][0]!='~'&&h[2][h[0]].includes(i))));ns=.88}}
  if(!ids)return []; // not in the store at all: no such character (the store is the whole answer now - no slow online search)
- const rs=await Promise.race([Promise.all([...ids.slice(0,ns==.88?24:8),...tok].map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
+ const first=[...ids.slice(0,ns==.88?24:8),...tok];
+ let rs=await Promise.race([Promise.all(first.map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
+ // A name many characters share ("Jay", "Zane"): if none of the best-known few fits the question (or the series in
+ // brackets), look further down the list for one who does - the question says which one they meant
+ {const more=[...new Set([...ids.slice(first.length-tok.length,60),...(m['~'+k]||[]).slice(0,40)])].filter(i=>!first.includes(i));
+  const want=r=>{const o={name:r.n,alias:r.a||[],desc:r.d||'',works:r.w||[]};return hint?hintFit(o,hint)>0:p&&!p.n&&((r.Y||[]).includes(p.id)||known(o,p))};
+  if(more.length&&(hint||p&&!p.n)&&!rs.some(x=>x&&want(x[1]))){const r2=await Promise.race([Promise.all(more.map(i=>storeRec(i).then(r=>r&&want(r)&&[i,r]))),sleep(2500).then(()=>[])]);rs=[...rs,...r2]}}
  let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),ft:ftok.has(id),n:0,hf:0,rank:2,idx:1},r)).filter(c=>!c.far||c.fame>=10||c.Y?.includes(p?.id));
  {const nb=Math.max(0,...cs.filter(c=>!c.far&&!c.ft).map(c=>c.fame||0));cs=cs.filter(c=>!c.far||c.Y?.includes(p?.id)||nb<Math.max(10,c.fame/2))} // one slip to someone well known beats two ("Cirby": Kirby, not Circe)
  // the one actually called that counts triple against one who's also known by it: "Jupiter" is Jupiter, not Zeus,

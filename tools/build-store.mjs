@@ -583,13 +583,13 @@ for (const r of recs) {
   const full = new Set([r.n, ...r.a].map(norm).filter(Boolean));
   for (const k of full) add(k, r.id, r.f);
   const ws = norm(r.n).split(' ');
-  if (ws.length > 1) for (const w of new Set([ws[0], ws[ws.length - 1]])) if (w.length >= 4 && !full.has(w)) add(w, r.id, r.f, 1);
+  if (ws.length > 1) for (const w of new Set([ws[0], ws[ws.length - 1]])) if (w.length >= 3 && !full.has(w)) add(w, r.id, r.f, 1);
 }
 let keys = 0;
 for (const [s, m] of Object.entries(N)) {
   for (const k of Object.keys(m)) {
     m[k] = m[k].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-    if (k[0] == '~' && m[k].length > 8) m[k] = m[k].slice(0, 8); // a shared first name ("Annabeth", "Dumbledore"): the best-known few, not none
+    if (k[0] == '~' && m[k].length > 40) m[k] = m[k].slice(0, 40); // a shared first name ("Annabeth", "Dumbledore"): the best-known few, not none
     keys++;
   }
 }
