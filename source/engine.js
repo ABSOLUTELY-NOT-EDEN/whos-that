@@ -1182,7 +1182,7 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  // Some networks leave the connection to github.io dead after a few seconds idle, and the next request then hangs
  // ~10 s before the browser notices. So a store file that hasn't arrived in 0.45 s is also asked for from GitHub's
  // raw-file server (a separate connection, same files) and whichever answers first is used.
- MIR=typeof location!='undefined'&&/\.github\.io$/.test(location.hostname)&&SD=='store/'?'https://raw.githubusercontent.com/ABSOLUTELY-NOT-EDEN/whos-that/main/':'',
+ MIR=typeof location!='undefined'&&/\.github\.io$|whosthatgame\.co\.uk$/.test(location.hostname)&&SD=='store/'?'https://raw.githubusercontent.com/ABSOLUTELY-NOT-EDEN/whos-that/main/':'',
  hf=(u,o)=>new Promise((res,rej)=>{let pend=0,done=0,mir=0,t;
   const go=(x,own)=>{pend++;fetch(x,o).then(r=>{if(done)return;if(r.ok||own&&r.status==404){done=1;clearTimeout(t);if(!own)HS=Date.now();res(r)}else lost(own)},()=>lost(own))},
   lost=own=>{pend--;if(done)return;if(own&&MIR&&!mir){clearTimeout(t);return two()}if(!pend){done=1;rej(Error('net'))}},
