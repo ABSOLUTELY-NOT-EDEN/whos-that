@@ -269,7 +269,7 @@ NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["neth
 {id:'secretid',g:'who',t:'A character with a secret identity',k:['j',R('secret identity|secret identities|alter ego|alter-ego|civilian identity|dual identity|double life|masked vigilante|costumed identity')]},
 {id:'superhero',g:'who',t:'A superhero or vigilante',k:['j',R('superhero|superheroine|super hero|super-hero|vigilante|crime fighter|crime-fighter|crimefighter')]},
 {id:'eyepatch',g:'who',t:'A character with an eyepatch or only one eye',k:['j',R('eyepatch|eye patch|eye-patch|one-eyed|one eyed|lost (his|her|an|one) eye|missing (an|one|his|her) eye')]},
-{id:'dies',g:'who',t:'A character who dies in their story',k:['j',R('(he|she) (is|was|gets|got) killed|killed off|(he|she) (dies|died)|sacrific\\w* (himself|herself|themselves|his life|her life)|(he|she) (is|was) murdered|(his|her) (own )?death (in|at|during)|death scene|dies at the end|dies in the')]},
+{id:'dies',g:'who',t:'A character who dies in their story',k:['j',R('(he|she) (is|was|gets|got) killed|killed off|(he|she) (dies|died)|sacrific\\w* (himself|herself|themselves|his life|her life)|(he|she) (is|was) murdered|(his|her) (own )?death (in|at|during)|death scene|dies at the end|dies in the|status: (deceased|dead|killed)')]},
 {id:'revived',g:'who',t:'A character who came back from the dead',k:['j',R('(is|was|gets|got) resurrected|brought back to life|(came|comes|returns?|returned) (back )?from the dead|came back to life|comes back to life|reanimated|raised from the dead|(is|was) revived|revived (by|after|as|with)')]},
 {id:'timetravel',g:'who',t:'A time traveller',k:['j',R('time travel\\w*|time-travel\\w*|travels? (back )?(through|in) time|travelled back in time|traveled back in time|time machine|from the future|time traveller|time traveler')]},
 {id:'martial',g:'job',t:'A martial artist, boxer or wrestler',k:['j',R('martial artist|martial arts|kung fu|kung-fu|karate|judo|taekwondo|jiu-jitsu|jujutsu master|muay thai|boxer|boxing|wrestler|wrestling|kickboxer|brawler')]},
@@ -540,10 +540,13 @@ function evFrom(c,x,le,wp,fa,al){
   ctx=norm(`${c.desc} ${T(vw,1)} ${one(wp.t)}`),A=al&&al.find(a=>a.w.some(t=>t.length>2&&ctx.includes(t))||!ctx&&a.exact),
   ad=A?A.d:'',aw=A?A.wt:'';
  if(A&&!gender.length&&A.g)gender.push(A.g=='Female'?'Q6581072':A.g=='Male'?'Q6581097':'');
+ const bx=(fa.box||'')+(fa.c.some(k=>/^(deceased|dead)( characters| individuals)?$/i.test(k))?'status: deceased; ':''), // a "Deceased" category says so too
+  what=(bx.match(/\b(species|status): [^;.]+/g)||[]).join('; ');
+ if(!gender.length){const g=(bx.match(/\bgender: ([a-z]+)/)||[])[1];if(/^(female|woman|girl|f)$/.test(g))gender.push('Q6581072');else if(/^(male|man|boy|m)$/.test(g))gender.push('Q6581097')}
  if(!gender.length){const k=fa.c.join('; ');if(/\bfemales?\b|female characters/i.test(k))gender.push('Q6581072');else if(/\bmales?\b|male characters/i.test(k))gender.push('Q6581097')} // fan wikis file characters under Males/Females
- return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${fa.box||''}${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
+ return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${what}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${bx}${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
   w:cl(`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`,
-  f:cl(`${c.desc}; ${fa.box||''}${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
+  f:cl(`${c.desc}; ${bx}${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
   b:`${c.desc}; ${T(vw,1)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")
   lead:lead+' '+ad,gender,co:A?.co}}
 
@@ -557,6 +560,8 @@ function boxFacts(h){
  const out=[],ROLE='son|daughter|sons|daughters|child|children|stepson|stepdaughter|adoptive son|adoptive daughter|adopted son|adopted daughter|father|mother|adoptive father|adoptive mother|stepfather|stepmother|parents?|wife|husband|spouse|fiancée?|ex-wife|ex-husband|brother|sister|half-brother|half-sister|twin brother|twin sister|twin|older brother|younger brother|older sister|younger sister|elder brother|elder sister';
  for(const m of t.matchAll(new RegExp(`([^\\n:;,()]{2,40}?)\\s*\\(((?:${ROLE}))\\)`,'gi')))out.push(`has a ${m[2].toLowerCase().replace(/^(older|younger|elder) /,'')}: ${m[1].trim()}`); // "Metal Lee (Son)"
  for(const m of t.matchAll(/(?:^|\n)\s*(occupation|profession|occupations|job|class|position|rank)\s*:?\s*\n?\s*([^\n]{2,120})/gi))out.push('occupation: '+m[2].trim());
+ // what they are: "Gender: Female", "Species: Dwarf-Human", "Status: Deceased"
+ for(const m of t.matchAll(/(?:^|\n)\s*(gender|sex|species|race|status)\s*:?\s*\n?\s*([^\n]{2,60})/gi)){const k=m[1].toLowerCase(),v=m[2].trim().toLowerCase();out.push(`${k=='sex'?'gender':k=='race'?'species':k}: ${v}`)}
  return out.length?[...new Set(out)].slice(0,25).join('; ')+'. ':''}
 async function fandom(v){
  const[w,...t]=v.split(':'),pg=encodeURIComponent(t.join(':')),u=`https://${w}.fandom.com/api.php?format=json&origin=*&redirects=1&`;if(!w||!t.length)return{t:'',c:[]};

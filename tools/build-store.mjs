@@ -89,12 +89,51 @@ async function entities(ids, props, map = new Map(), workers = 3) {
   return map;
 }
 
+// ---------- fan-wiki pages: what the game reads live (their summary, categories and character box), 50 pages a call ----------
+// 'wiki:Page' -> {t, c, box}, as fandom() in the engine returns it, so stored answers match live ones. Kept 60 days.
+const FDP = buckets('fdp', 1500, 60), NONE = { t: '', c: [] };
+const FDKEEP = /^(family|relatives?|parents?|father|mother|siblings?|brothers?|sisters?|spouses?|partners?|children|child|sons?|daughters?|occupations?|profession|job|class|position|rank|status|species|race|gender|sex)$/;
+const wtPlain = s => s.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/gi, '').replace(/\{\{\s*ref\b[^{}]*\}\}/gi, '').replace(/<sup>\s*\(([^)<]*)\)\s*<\/sup>/gi, ' ($1)')
+  .replace(/\[\[(?:file|image):[^\]]*\]\]/gi, '').replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, '$1').replace(/\[https?:\S+ ([^\]]+)\]/g, '$1')
+  .replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*\}\}/g, '').replace(/'{2,3}/g, '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#?\w+;/g, ' ');
+function fdFactsOf(pg) {
+  const wt = pg.revisions?.[0]?.slots?.main?.['*'] || '', c = (pg.categories || []).map(k => k.title.replace(/^Category:/, '')), rows = [];
+  for (const m of wt.matchAll(/^\|\s*([A-Za-z][\w ]{0,25}?)\s*=\s*(.+)$/gm)) { const k = m[1].trim().toLowerCase(); if (FDKEEP.test(k)) rows.push(`<h3>${k}</h3>${wtPlain(m[2]).trim().replace(/\n/g, '<br>')}<br>`); }
+  let box = ''; try { box = rows.length ? E.boxFacts('<aside>' + rows.join('') + '</aside>') : ''; } catch {}
+  const t = (pg.pageprops?.fandomdescription || wtPlain(wt.replace(/^[\s\S]*?\n\}\}\s*\n/, '')).replace(/\s+/g, ' ')).replace(/\[\d+\]/g, '').trim();
+  return { t: t.slice(0, 900), c: c.slice(0, 40), box: box.slice(0, 600) };
+}
+// fetch what isn't cached yet, wiki by wiki; stops at `until` (a time)
+async function fdFetch(pairs, until, workers = 6) {
+  const byWiki = new Map();
+  for (const [w, t] of pairs) { const k = w + ':' + t; if (!FDP.has(k)) (byWiki.get(w) || byWiki.set(w, []).get(w)).push(t); }
+  const batches = []; for (const [w, ts] of byWiki) for (let i = 0; i < ts.length; i += 50) batches.push([w, ts.slice(i, i + 50)]);
+  let done = 0, got = 0;
+  await pool(batches, workers, async ([w, ts]) => {
+    if (Date.now() > until || late()) return;
+    const j = await get(`https://${w}.fandom.com/api.php?format=json&redirects=1&action=query&prop=pageprops|categories|revisions&rvprop=content&rvslots=main&rvsection=0&ppprop=fandomdescription&clshow=!hidden&cllimit=max&titles=`
+      + encodeURIComponent(ts.map(t => t.replace(/_/g, ' ')).join('|')), {}, 2).catch(() => null);
+    if (!j?.query) return;
+    const back = {}; for (const r of [...(j.query.normalized || []), ...(j.query.redirects || [])]) back[r.to] = [...(back[r.to] || []), r.from, ...(back[r.from] || [])];
+    for (const pg of Object.values(j.query.pages || {})) {
+      if (pg.missing !== undefined || !pg.title) continue;
+      const v = fdFactsOf(pg); got++;
+      for (const t of new Set([pg.title, ...(back[pg.title] || []).flatMap(x => [x, ...(back[x] || [])])])) { FDP.set(w + ':' + t, v); FDP.set(w + ':' + t.replace(/ /g, '_'), v); }
+    }
+    for (const t of ts) if (!FDP.has(w + ':' + t)) FDP.set(w + ':' + t, null); // no such page
+    if (++done % 500 == 0) { FDP.save(); log(`  fan-wiki pages: ${done}/${batches.length} calls`); }
+    await sleep(100);
+  });
+  FDP.save(); log(`  fan-wiki pages: ${got} read (${batches.length} calls${Date.now() > until ? ', stopped for time: carrying on next build' : ''})`);
+}
+const fdGet = (w, t) => (w && t && (FDP.get(w + ':' + t) || FDP.get(w + ':' + t.replace(/ /g, '_')))) || NONE;
+
 // ---------- the game's engine, unchanged, in a sandbox with no network ----------
 let netCalls = 0;
 const ctx = vm.createContext({ self: {}, console, setTimeout, clearTimeout, AbortController, URL, fetch: () => { netCalls++; return Promise.reject(new Error('no network in the store builder')); } });
 vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
 vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
-const E = vm.runInContext('({P,fits,rarity,evFrom,alMap,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
+const E = vm.runInContext('({P,fits,rarity,evFrom,boxFacts,alMap,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
 const { norm } = E;
 const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n && !p.off), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
 log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
@@ -332,6 +371,15 @@ const recs = [];
     const f = E.fameOf(e), dw = DW(e.descriptions?.en?.value);
     e.fame = Math.max(f, ...byName.get(norm(e.labels.en.value)).filter(o => o !== e && [...DW(o.descriptions?.en?.value)].some(w => dw.has(w))).map(E.fameOf));
   }
+  // their fan-wiki page, as the game finds it live: Wikidata's Fandom link, else the franchise wiki their description names
+  const FWK = Object.keys(E.FW);
+  for (const e of chars) {
+    const v = (e.claims?.P6262 || []).map(x => x.mainsnak?.datavalue?.value).find(v => typeof v == 'string' && /^[a-z0-9-]+:./.test(v));
+    if (v) { const i = v.indexOf(':'); e.fdw = [v.slice(0, i), v.slice(i + 1)]; continue; }
+    const d = norm(e.descriptions?.en?.value || ''), w = d && FWK.find(w => E.FW[w][1].test(d));
+    if (w && e.labels?.en?.value) e.fdw = [w, e.labels.en.value.replace(/ /g, '_')];
+  }
+  await fdFetch(chars.filter(e => e.fdw && !e.real).map(e => e.fdw), Date.now() + (DEADLINE - Date.now()) * .3);
   let n = 0, unk = 0;
   for (const e of chars) {
     if (e.real) continue;
@@ -362,11 +410,11 @@ const recs = [];
     const names = [name, ...alias].flatMap(x => x.split(/[\s.]+/)).filter(w => w.length > 3).map(w => w.toLowerCase());
     const R = { st, nw: works.length, h: works[0] ? { n: works[0].n, sl: works[0].sl } : null, tl: works.some(w => names.some(x => w.n.toLowerCase().includes(x))) ? 1 : 0,
       th: works[0] ? THEMED.filter(p => p.k[1].test(works[0].t)).map(p => p.id) : [] }; // rarity's "is the work about this?" per question
-    // evidence text, as gather() would build it from Wikidata and Wikipedia (fan wikis and AniList are left to the live check)
+    // evidence text, as gather() builds it: Wikidata, Wikipedia and their fan-wiki page (AniList is left to the live check)
     const le = {}; for (const i of [...new Set([...E.LINK_I.flatMap(P => ids(e, P)), ...E.LINK_W.flatMap(P => ids(e, P))])].slice(0, 50)) { const x = lbl(i); if (x) le[i] = x; }
     const x = Object.fromEntries(Object.keys(e.claims || {}).map(P => [P, truthy(e, P)]));
     c.Q = Q; c.Q2 = Q2; c.O = O; c.R = R; c.v = e.views ?? (wp ? 0 : 0);
-    c.evp = Promise.resolve(E.evFrom(c, x, le, WP.get(wp) || { t: '', c: [] }, { t: '', c: [] }, null));
+    c.evp = Promise.resolve(E.evFrom(c, x, le, WP.get(wp) || { t: '', c: [] }, e.fdw ? fdGet(...e.fdw) : NONE, null));
     if (c.v >= 0) E.PV[c.id] = c.v;
     const Y = [];
     for (const p of ASKS) { c.sf = null; c.sfp = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
@@ -495,11 +543,12 @@ try {
         cats.clear(); for (const c of next) cats.add(c);
       }
     }
+    await fdFetch(pending.map(p => [w, p[0]]), DEADLINE - 3 * 60000, 2); // their pages: summary, categories (Males, Deceased, Dragons…), character box
     for (const [t, name, series] of pending) {
       const id = `FD:${w}:${t}`, kind = cross == 'v' ? 'villain' : cross == 'h' ? 'hero' : 'character';
       const desc = `fictional ${game ? 'video game ' : ''}${kind}${series ? ' from ' + series : ''}`;
       const c = { id, name, alias: [], desc, wp: '', fame: 0, ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2, al: 1, v: 0, fd: `${w}:${t}` };
-      c.evp = Promise.resolve(E.evFrom(c, {}, {}, { t: '', c: [] }, { t: '', c: [] }, null));
+      c.evp = Promise.resolve(E.evFrom(c, {}, {}, NONE, fdGet(w, t), null));
       const Y = []; for (const p of ASKS) { c.sf = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
       recs.push({ id, n: name, a: [], d: desc.slice(0, 140), f: 0, v: 0, wp: '', w: series ? [series] : [], Y, O: [], al: 1, fd: c.fd });
       remember(norm(name), `${desc}`); added++;
