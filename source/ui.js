@@ -229,7 +229,7 @@ async function timeUp(){
   else{let cs=await lim(look(text,p),15e3).catch(()=>null); // a hiccup: one more try before giving up
   if(!cs){await sleep(1200);cs=await lim(look(text,p),15e3).catch(()=>null)}
   cs=await lim(typoCheck(text,p,cs||[]),5e3)||cs||[];c=cs[0];if(!c)return miss();
-  const b=c.ns>=.85?await judge(text,p,cs):await lim(wider(text,p,cs,{c}),8e3); // the same checks a Guess gets (a loose first match: only the fan wikis' namesakes)
+  const b=await judge(text,p,cs); // the same checks a Guess gets (a loose first match: only the fan wikis' namesakes)
   if(!b?.ok)return miss();c=b.c}
   const r=await lim(c.rp||(c.rp=rarity(c,p)),20e3)||{pts:TIERS[1][0],tier:TIERS[1][1]}; // couldn't score it in time: still counts
   finish({id:c.id,name:c.name,pts:r.pts,tier:r.tier,why:r.R!=null?why(r):[],late:1})}catch{miss()}}
@@ -247,7 +247,6 @@ async function guess(text){
   try{cs=await look(text,prompt_())}catch{return busy(0,'Couldn’t reach the character database right now. Press Guess again in a moment.')}}
  if(!$('#q'))return;
  if(!cs.length)return busy(0,cs.real?`“${cs.real.name}”${cs.real.desc?` (${cs.real.desc})`:''} isn’t a fictional character. Only made-up characters count — from games, anime, films, TV, books or comics.`:`No fictional character like “${text}” found. Try another spelling or their full name.`);
- if(prompt_().n&&cs[0]?.idx&&cs[0].ns<.9&&cs[0].fame<10){busy(1,'Checking the spelling…');cs=await typoCheck(text,prompt_(),cs)}
  alts=cs;busy(1,'Checking…');const b=await judge(text,prompt_(),cs);
  show(b.c,text,b.ok)}
 
@@ -259,9 +258,10 @@ async function judge(text,P,cs){const t0=Date.now(),left=ms=>Math.max(0,ms-(Date
  // a well-known character typed by full name ("Harry Potter"): nobody means an obscure namesake, so a no is a no
  const sure=cs[0]?.idx&&cs[0].ns>=1&&(cs[0].fame||0)>=20&&/\S\s+\S/.test(text);
  if(sure&&b&&b.ok===false)return b;
- const t2=cs[0]?.idx&&!P.n&&!sure?identify(text,P,0,1).then(c2=>c2?.length?best(c2,P).then(b2=>b2.ok?{...b2,alts:c2}:null):null).catch(()=>null):null,
- t3=!P.n&&!sure&&!/\(/.test(text)?wider(text,P,cs,{c:cs[0],ok:false}).then(x=>x.ok?x:null).catch(()=>null):null;
- if(!b){b=await race(t1,left(6500));if(!b)b={c:cs[0],ok:undefined}}
+ const t2=0&&cs[0]?.idx&&!P.n&&!sure?identify(text,P,0,1).then(c2=>c2?.length?best(c2,P).then(b2=>b2.ok?{...b2,alts:c2}:null):null).catch(()=>null):null,
+ t3=0&&!P.n&&!sure&&!/\(/.test(text)?wider(text,P,cs,{c:cs[0],ok:false}).then(x=>x.ok?x:null).catch(()=>null):null;
+ if(!b){b=await race(t1,left(3000));if(!b)b={c:cs[0],ok:false}} // a source slower than that isn't worth the wait
+ if(b.ok===undefined)b={...b,ok:false};
  if(b.ok)return b;
  if(typeof $=='function'&&$('#q'))busy(1,'Checking other characters called that…');
  const more=[t2,t3].filter(Boolean),hit=await race(new Promise(r=>{let n=more.length;if(!n)r(null);for(const t of more)t.then(x=>{if(x)r(x);else if(!--n)r(null)})}),left(7000));
@@ -270,7 +270,8 @@ async function judge(text,P,cs){const t0=Date.now(),left=ms=>Math.max(0,ms-(Date
 // Name questions judge the name itself, so a misspelling mustn't be fixed into an obscure character it happens to fit
 // ("Cirby" for C: the index's nearest is a minor "Ciry", but they meant Kirby). When the index only matched a typo,
 // ask the live search too (it corrects any letter, the first included) and judge whoever's better known.
-async function typoCheck(text,p,cs){const c=cs[0];if(!p.n||!c?.idx||c.ns>=.9||c.fame>=10)return cs;
+async function typoCheck(text,p,cs){return cs; // the store's own typo matching decides now (no slow online second opinion)
+ const c=cs[0];if(!p.n||!c?.idx||c.ns>=.9||c.fame>=10)return cs;
  const l=(await Promise.race([identify(text,p,0,1),sleep(4e3).then(()=>null)]).catch(()=>null))?.[0];
  return l&&l.id!=c.id&&(l.fame||0)>(c.fame||0)?[l,...cs.filter(x=>x.id!=l.id)]:cs}
 

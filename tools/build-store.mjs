@@ -567,5 +567,5 @@ for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.string
   }
   for (const k of Object.keys(F)) F[k] = F[k].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
   writeFileSync(`${OUT}/fam.json`, JSON.stringify(F)); log(`fam.json: ${Object.keys(F).length} names`); }
-writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), characters: recs.length, keys, shards: SHARDS, split }));
+writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), characters: recs.length, keys, shards: SHARDS, split, asks: ASKS.map(p => p.id) })); // asks: the questions every stored character was checked against
 log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);

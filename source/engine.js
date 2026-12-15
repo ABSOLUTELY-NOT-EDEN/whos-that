@@ -401,7 +401,7 @@ async function identify(text,p,whole,again){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
  // The built-in store (store/, Krillion-style): every Wikidata character, with the questions they fit worked out in
  // advance. A name in it is recognised from two small files, no searching. Typos, series hints and namesakes too.
- if(!again){const cs=await storeFind(text,hint,p).catch(()=>null);if(cs?.length)return cs}
+ if(!again){const cs=await storeFind(text,hint,p).catch(()=>null);if(cs)return cs} // [] = no such character; null = store unreachable: search online
  // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
  let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')}} // Wikidata down: the fan wikis may still know them
  const{ids,sure}=r,e=ids.length?await ents(ids,'labels|descriptions|aliases|sitelinks').catch(()=>null):{};
@@ -1079,6 +1079,9 @@ async function fits(c,p){
   return c.said?(sp?[c.name]:[c.said,c.name]).some(p.n):[c.name,...c.alias].some(p.n)} // what they typed, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
  if(!OLD&&p.nat&&known(c,p))return true; // the country questions' famous answers (db.js) - not their franchises
+ // A stored character was checked against this question when the store was built:
+ // its "no" is final, so a wrong answer is turned down at once instead of after a slow online re-check
+ if(c.st&&!p.n&&!OLD&&(await SM).asks?.includes(p.id))return false;
  if(c.sf==null&&p.q&&!c.al)c.sf=c.Q?c.Q.includes(p.id):await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
  const ev=await evidence(c);
@@ -1205,23 +1208,25 @@ async function storeFind(text,hint,p){
  if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
  else if(ids&&m['~'+k])tok=m['~'+k].filter(i=>!ids.includes(i)).slice(0,4); // "Wanda": Wanda Maximoff as well as the minor characters called just Wanda
  let far=new Set(),ftok=new Set();
- if(!ids&&k.length>=4){const lim=k.length>=8?2:1,L=k.length>=5?2:lim, // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
+ if(!ids&&k.length>=4){const lim=k.length>=8?2:1,L=k.length>=9?3:k.length>=5?2:lim, // up to three slips in a long name, but only to the better known (fam.json) // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   // a slip in the first letter lives in another name file: "Cirby" is Kirby, "Sinderella" Cinderella
   vs=[...new Set((TYPO1[k[0]]||[]).map(a=>a+k.slice(1)))],
   ms=[m,...((await Promise.race([Promise.all([...vs.map(v=>nameShard(v).catch(()=>null)),famNames()]),sleep(3000).then(()=>[])]))||[]).filter(Boolean)],hits=[];
-  for(const M of new Set(ms))for(const x of Object.keys(M)){const t=x[0]=='~';if(t&&!M.__f)continue;const y=t?x.slice(1):x;if(Math.abs(y.length-k.length)<=L){const d=lev(k,y);if(d<=L)hits.push([x,d,M])}}
-  hits.sort((a,b)=>a[1]-b[1]);const n1=hits.filter(h=>h[1]<=lim),n2=hits.filter(h=>h[1]>lim).slice(0,10);
+  for(const M of new Set(ms))for(const x of Object.keys(M)){const t=x[0]=='~';if(t&&!M.__f)continue;const y=t?x.slice(1):x;if(Math.abs(y.length-k.length)<=L){const d=lev(k,y);if(d<=L&&(d<3||M.__f))hits.push([x,d,M])}}
+  hits.sort((a,b)=>a[1]-b[1]);const n1=hits.filter(h=>h[1]<=lim),n2=hits.filter(h=>h[1]>lim).slice(0,24);
   // two slips only reach the well known ("Zelder" is Zelda, not an obscure Zelger one letter away): checked below
   if(hits.length){ids=[...new Set([...n1.map(h=>h[2][h[0]][0]),...n2.map(h=>h[2][h[0]][0]),...n1.flatMap(h=>h[2][h[0]])])];far=new Set(n2.map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[2][h[0]].includes(i))));ftok=new Set(n1.filter(h=>h[0][0]=='~').map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[0][0]!='~'&&h[2][h[0]].includes(i))));ns=.88}}
- if(!ids)return null;
- const rs=await Promise.race([Promise.all([...ids.slice(0,ns==.88?14:8),...tok].map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
- let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),ft:ftok.has(id),n:0,hf:0,rank:2,idx:1},r)).filter(c=>!c.far||c.fame>=10);
- {const nb=Math.max(0,...cs.filter(c=>!c.far&&!c.ft).map(c=>c.fame||0));cs=cs.filter(c=>!c.far||nb<Math.max(10,c.fame/2))} // one slip to someone well known beats two ("Cirby": Kirby, not Circe)
+ if(!ids)return []; // not in the store at all: no such character (the store is the whole answer now - no slow online search)
+ const rs=await Promise.race([Promise.all([...ids.slice(0,ns==.88?24:8),...tok].map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
+ let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),ft:ftok.has(id),n:0,hf:0,rank:2,idx:1},r)).filter(c=>!c.far||c.fame>=10||c.Y?.includes(p?.id));
+ {const nb=Math.max(0,...cs.filter(c=>!c.far&&!c.ft).map(c=>c.fame||0));cs=cs.filter(c=>!c.far||c.Y?.includes(p?.id)||nb<Math.max(10,c.fame/2))} // one slip to someone well known beats two ("Cirby": Kirby, not Circe)
  // the one actually called that counts triple against one who's also known by it: "Jupiter" is Jupiter, not Zeus,
  // but "Frankenstein" is still Mary Shelley's monster, not a minor comics character called just Frankenstein
  {const f1=c=>{if(ns!=.88)return 1;const ns_=[c.name,...c.alias].filter(Boolean),b=ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);return norm(b)[0]==k[0]?1:.6}, // a typo: slips in the first letter are rarer ("Narto" is Naruto, not Barto)
-  w=c=>(c.fame||0)*(norm(c.name)==k?3:c.tk||c.ft?.8:c.far?.7:1)*f1(c)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
- if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return null}
+  // and with a typo, the question says who they meant: someone it fits beats someone it doesn't
+  fq=c=>ns==.88&&c.Y?.includes(p?.id)?3:1,
+  w=c=>((c.fame||0)+(ns==.88?1:0))*(norm(c.name)==k?3:c.tk||c.ft?.8:c.far?.7:1)*f1(c)*fq(c)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
+ if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return[]}
  for(const c of cs){const ns_=[c.name,...c.alias].filter(Boolean);c.said=ns_.find(a=>norm(a)==k)||ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())
  if(!hint&&ns==1&&ids.length>=4&&!/\s/.test(text.trim()))cs.forEach(c=>c.amb=ids.length);
