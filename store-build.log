@@ -1,72 +1,523 @@
-[0.0m] engine: 289 questions, 111 with Wikidata patterns
+[0.0m] engine: 365 questions, 111 with Wikidata patterns
 [0.0m] listing character classes…
 [0.0m] 8024 classes; listing characters…
 [0.0m] 144748 characters
-[0.0m]   labels…: 0 fetched, 144748 from the cache
-[0.0m] 138458 with English names (fetched 144745)
+[0.1m]   labels…: 0 fetched, 144748 from the cache
+[0.1m] 138458 with English names (fetched 144745)
 [0.1m] 33213 works, 1483 places, 47105 linked items
-[0.1m]   labels…: 0 fetched, 33213 from the cache
-[0.1m]   claims…: 0 fetched, 1481 from the cache
-[0.1m]   labels…: 0 fetched, 12463 from the cache
-[0.1m] subclass sets for 108/108 classes
-[0.1m] 31952 Wikipedia articles (0 fetched)
-[0.1m] readers for 8261 well-known characters (0 unknown)
-[0.1m]   labels…: 0 fetched, 1729 from the cache
-[0.1m] 1568 fictional versions of 1729 real people; 4777 names left to the live check
-[0.5m]   worked out 5000/138458
-[0.7m]   worked out 10000/138458
-[1.0m]   worked out 15000/138458
-[1.4m]   worked out 20000/138458
-[1.7m]   worked out 25000/138458
-[2.0m]   worked out 30000/138458
-[2.4m]   worked out 35000/138458
-[2.7m]   worked out 40000/138458
-[3.0m]   worked out 45000/138458
-[3.4m]   worked out 50000/138458
-[3.7m]   worked out 55000/138458
-[4.0m]   worked out 60000/138458
-[4.4m]   worked out 65000/138458
-[4.6m]   worked out 70000/138458
-[4.9m]   worked out 75000/138458
-[5.2m]   worked out 80000/138458
-[5.5m]   worked out 85000/138458
-[5.9m]   worked out 90000/138458
-[6.3m]   worked out 95000/138458
-[6.6m]   worked out 100000/138458
-[7.0m]   worked out 105000/138458
-[7.3m]   worked out 110000/138458
-[7.6m]   worked out 115000/138458
-[7.9m]   worked out 120000/138458
-[8.3m]   worked out 125000/138458
-[8.6m]   worked out 130000/138458
-[9.0m]   worked out 135000/138458
-[9.1m] worked out 136876 characters (0 pattern answers unknown, 1 blocked network calls)
-[9.3m]   anilist: ids to 50, 2749 added, 2265 already in
-[10.2m]   anilist: ids to 25050, 21303 added, 4653 already in
-[11.1m]   anilist: ids to 50050, 39477 added, 5621 already in
-[11.5m]   anilist: ids to 75050, 49403 added, 6043 already in
-[11.9m]   anilist: ids to 100050, 56795 added, 6346 already in
-[12.0m]   anilist: ids to 125050, 58456 added, 6489 already in
-[12.4m]   anilist: ids to 150050, 67919 added, 7181 already in
-[12.9m]   anilist: ids to 175050, 77849 added, 7488 already in
-[13.4m]   anilist: ids to 200050, 88349 added, 7824 already in
-[13.7m]   anilist: ids to 225050, 97316 added, 8161 already in
-[14.1m]   anilist: ids to 250050, 105116 added, 8396 already in
-[14.4m]   anilist: ids to 275050, 112384 added, 8686 already in
-[14.8m]   anilist: ids to 300050, 121891 added, 9031 already in
-[15.3m]   anilist: ids to 325050, 133651 added, 9458 already in
-[15.6m] AniList: 141767 characters added, 9678 already in (0 fetched, 0 failed; all ids read)
-[24.1m]   fan wikis: 50/445, 216997 added, 22658 already in
-[28.0m]   fan wikis: 100/445, 321094 added, 25832 already in
-[29.0m]   fan wikis: 150/445, 349409 added, 30155 already in
-[31.1m]   fan wikis: 200/445, 406616 added, 32518 already in
-[32.3m]   fan wikis: 250/445, 440597 added, 35253 already in
-[33.5m]   fan wikis: 300/445, 468709 added, 37654 already in
-[34.0m]   fan wikis: 350/445, 481324 added, 39321 already in
-[34.7m]   fan wikis: 400/445, 499307 added, 40278 already in
-[37.3m]   villains wiki: 45298 characters
-[37.8m]   hero wiki: 14187 characters
-[37.8m] Fan wikis: 582065 characters added from 447 wikis, 106751 already in
-[37.8m] 62 characters added by hand
-[38.1m] fam.json: 32042 names
-[38.1m] wrote store/: 860770 characters, 953932 names, 1035 name shards
+[0.2m]   labels…: 0 fetched, 33213 from the cache
+[0.2m]   claims…: 0 fetched, 1481 from the cache
+[0.2m]   labels…: 0 fetched, 12463 from the cache
+[0.2m] subclass sets for 108/108 classes
+[0.2m] 31952 Wikipedia articles (0 fetched)
+[0.2m] readers for 8261 well-known characters (0 unknown)
+[0.2m]   labels…: 0 fetched, 1729 from the cache
+[0.2m] 1568 fictional versions of 1729 real people; 4777 names left to the live check
+[0.5m]   fan-wiki pages: 3 read (56 calls)
+[0.9m]   worked out 5000/138458
+[1.5m]   worked out 10000/138458
+[1.9m]   worked out 15000/138458
+[2.5m]   worked out 20000/138458
+[3.0m]   worked out 25000/138458
+[3.6m]   worked out 30000/138458
+[4.2m]   worked out 35000/138458
+[4.9m]   worked out 40000/138458
+[5.4m]   worked out 45000/138458
+[5.9m]   worked out 50000/138458
+[6.5m]   worked out 55000/138458
+[7.0m]   worked out 60000/138458
+[7.5m]   worked out 65000/138458
+[8.0m]   worked out 70000/138458
+[8.4m]   worked out 75000/138458
+[9.0m]   worked out 80000/138458
+[9.4m]   worked out 85000/138458
+[10.0m]   worked out 90000/138458
+[10.7m]   worked out 95000/138458
+[11.2m]   worked out 100000/138458
+[11.7m]   worked out 105000/138458
+[12.2m]   worked out 110000/138458
+[12.6m]   worked out 115000/138458
+[13.1m]   worked out 120000/138458
+[13.6m]   worked out 125000/138458
+[14.1m]   worked out 130000/138458
+[14.7m]   worked out 135000/138458
+[14.9m] worked out 136876 characters (0 pattern answers unknown, 1 blocked network calls)
+[15.2m]   anilist: ids to 50, 2749 added, 2265 already in
+[16.5m]   anilist: ids to 25050, 21303 added, 4653 already in
+[17.7m]   anilist: ids to 50050, 39477 added, 5621 already in
+[18.3m]   anilist: ids to 75050, 49403 added, 6043 already in
+[18.8m]   anilist: ids to 100050, 56795 added, 6346 already in
+[18.9m]   anilist: ids to 125050, 58456 added, 6489 already in
+[19.6m]   anilist: ids to 150050, 67919 added, 7181 already in
+[20.2m]   anilist: ids to 175050, 77849 added, 7488 already in
+[20.9m]   anilist: ids to 200050, 88349 added, 7824 already in
+[21.5m]   anilist: ids to 225050, 97316 added, 8161 already in
+[22.0m]   anilist: ids to 250050, 105116 added, 8396 already in
+[22.5m]   anilist: ids to 275050, 112384 added, 8686 already in
+[23.1m]   anilist: ids to 300050, 121891 added, 9031 already in
+[23.9m]   anilist: ids to 325050, 133651 added, 9458 already in
+[24.5m] AniList: 141767 characters added, 9678 already in (0 fetched, 0 failed; all ids read)
+[24.5m]   fan-wiki pages: 0 read (0 calls)
+[24.5m]   fan-wiki pages: 0 read (0 calls)
+[26.7m]   fan-wiki pages: 0 read (0 calls)
+[27.0m]   fan-wiki pages: 0 read (0 calls)
+[27.4m]   fan-wiki pages: 3343 read (67 calls)
+[28.0m]   fan-wiki pages: 6898 read (139 calls)
+[28.5m]   fan-wiki pages: 857 read (18 calls)
+[29.2m]   fan-wiki pages: 6203 read (125 calls)
+[29.8m]   fan-wiki pages: 490 read (10 calls)
+[30.1m]   fan-wiki pages: 16149 read (323 calls)
+[32.6m]   fan-wiki pages: 2896 read (58 calls)
+[33.0m]   fan-wiki pages: 2154 read (44 calls)
+[33.2m]   fan-wiki pages: 15670 read (314 calls)
+[34.2m]   fan-wiki pages: 2518 read (51 calls)
+[34.7m]   fan-wiki pages: 3457 read (70 calls)
+[34.9m]   fan-wiki pages: 2313 read (48 calls)
+[35.2m]   fan-wiki pages: 546 read (12 calls)
+[35.4m]   fan-wiki pages: 2224 read (47 calls)
+[35.5m]   fan-wiki pages: 500/627 calls
+[35.5m]   fan-wiki pages: 1658 read (34 calls)
+[35.9m]   fan-wiki pages: 1381 read (28 calls)
+[36.1m]   fan-wiki pages: 3901 read (79 calls)
+[36.4m]   fan-wiki pages: 2667 read (54 calls)
+[36.6m]   fan-wiki pages: 224 read (5 calls)
+[36.8m]   fan-wiki pages: 3147 read (65 calls)
+[37.2m]   fan-wiki pages: 31347 read (627 calls)
+[40.6m]   fan-wiki pages: 766 read (16 calls)
+[40.7m]   fan-wiki pages: 870 read (18 calls)
+[40.9m]   fan-wiki pages: 913 read (19 calls)
+[41.0m]   fan-wiki pages: 5157 read (104 calls)
+[41.4m]   fan-wiki pages: 422 read (9 calls)
+[41.5m]   fan-wiki pages: 2722 read (55 calls)
+[41.7m]   fan-wiki pages: 338 read (7 calls)
+[41.7m]   fan-wiki pages: 178 read (4 calls)
+[41.8m]   fan-wiki pages: 267 read (6 calls)
+[41.9m]   fan-wiki pages: 249 read (6 calls)
+[41.9m]   fan-wiki pages: 660 read (14 calls)
+[42.0m]   fan-wiki pages: 0 read (0 calls)
+[42.0m]   fan-wiki pages: 57 read (2 calls)
+[42.1m]   fan-wiki pages: 561 read (12 calls)
+[42.2m]   fan-wiki pages: 684 read (14 calls)
+[42.2m]   fan-wiki pages: 989 read (20 calls)
+[42.4m]   fan-wiki pages: 405 read (11 calls)
+[42.4m]   fan-wiki pages: 343 read (7 calls)
+[42.5m]   fan-wiki pages: 13 read (1 calls)
+[42.5m]   fan-wiki pages: 13 read (1 calls)
+[42.6m]   fan-wiki pages: 54 read (2 calls)
+[42.6m]   fan-wiki pages: 1323 read (36 calls)
+[42.7m]   fan-wiki pages: 161 read (4 calls)
+[42.8m]   fan-wiki pages: 101 read (3 calls)
+[42.9m]   fan-wiki pages: 618 read (13 calls)
+[43.0m]   fan wikis: 50/445, 205156 added, 22658 already in
+[43.0m]   fan-wiki pages: 1081 read (22 calls)
+[43.1m]   fan-wiki pages: 1242 read (25 calls)
+[43.3m]   fan-wiki pages: 609 read (13 calls)
+[43.4m]   fan-wiki pages: 291 read (6 calls)
+[43.6m]   fan-wiki pages: 1053 read (22 calls)
+[43.8m]   fan-wiki pages: 17306 read (347 calls)
+[45.1m]   fan-wiki pages: 1182 read (24 calls)
+[45.3m]   fan-wiki pages: 1858 read (38 calls)
+[45.5m]   fan-wiki pages: 6986 read (140 calls)
+[46.0m]   fan-wiki pages: 5471 read (110 calls)
+[46.5m]   fan-wiki pages: 460 read (10 calls)
+[46.5m]   fan-wiki pages: 268 read (6 calls)
+[46.6m]   fan-wiki pages: 299 read (6 calls)
+[46.6m]   fan-wiki pages: 2994 read (60 calls)
+[46.9m]   fan-wiki pages: 240 read (5 calls)
+[47.0m]   fan-wiki pages: 511 read (11 calls)
+[47.1m]   fan-wiki pages: 1730 read (35 calls)
+[47.5m]   fan-wiki pages: 3190 read (64 calls)
+[47.7m]   fan-wiki pages: 2433 read (49 calls)
+[47.9m]   fan-wiki pages: 292 read (6 calls)
+[48.0m]   fan-wiki pages: 4236 read (85 calls)
+[48.3m]   fan-wiki pages: 0 read (0 calls)
+[48.5m]   fan-wiki pages: 1331 read (27 calls)
+[48.6m]   fan-wiki pages: 144 read (3 calls)
+[48.7m]   fan-wiki pages: 1932 read (39 calls)
+[48.9m]   fan-wiki pages: 2210 read (45 calls)
+[49.0m]   fan-wiki pages: 209 read (5 calls)
+[49.1m]   fan-wiki pages: 710 read (15 calls)
+[49.2m]   fan-wiki pages: 417 read (9 calls)
+[49.3m]   fan-wiki pages: 589 read (12 calls)
+[49.4m]   fan-wiki pages: 470 read (10 calls)
+[49.6m]   fan-wiki pages: 1006 read (21 calls)
+[49.8m]   fan-wiki pages: 1556 read (32 calls)
+[50.0m]   fan-wiki pages: 3883 read (78 calls)
+[50.3m]   fan-wiki pages: 45 read (1 calls)
+[50.4m]   fan-wiki pages: 891 read (18 calls)
+[50.5m]   fan-wiki pages: 6 read (1 calls)
+[50.7m]   fan-wiki pages: 2394 read (48 calls)
+[51.0m]   fan-wiki pages: 1329 read (27 calls)
+[51.3m]   fan-wiki pages: 1525 read (31 calls)
+[51.5m]   fan-wiki pages: 5197 read (104 calls)
+[52.0m]   fan-wiki pages: 1344 read (27 calls)
+[52.1m]   fan-wiki pages: 18302 read (367 calls)
+[53.6m]   fan-wiki pages: 1082 read (22 calls)
+[53.7m]   fan-wiki pages: 336 read (7 calls)
+[53.8m]   fan-wiki pages: 618 read (13 calls)
+[53.8m]   fan-wiki pages: 578 read (12 calls)
+[53.9m]   fan-wiki pages: 895 read (18 calls)
+[54.1m]   fan-wiki pages: 1038 read (21 calls)
+[54.2m]   fan-wiki pages: 1068 read (22 calls)
+[54.3m]   fan wikis: 100/445, 310197 added, 25832 already in
+[54.4m]   fan-wiki pages: 304 read (7 calls)
+[54.4m]   fan-wiki pages: 408 read (9 calls)
+[54.5m]   fan-wiki pages: 106 read (3 calls)
+[54.5m]   fan-wiki pages: 211 read (5 calls)
+[54.6m]   fan-wiki pages: 1788 read (36 calls)
+[54.8m]   fan-wiki pages: 560 read (12 calls)
+[54.8m]   fan-wiki pages: 258 read (6 calls)
+[54.9m]   fan-wiki pages: 175 read (6 calls)
+[55.0m]   fan-wiki pages: 196 read (4 calls)
+[55.1m]   fan-wiki pages: 227 read (5 calls)
+[55.1m]   fan-wiki pages: 0 read (0 calls)
+[55.1m]   fan-wiki pages: 13 read (1 calls)
+[55.2m]   fan-wiki pages: 303 read (7 calls)
+[55.3m]   fan-wiki pages: 181 read (4 calls)
+[55.4m]   fan-wiki pages: 2172 read (44 calls)
+[55.6m]   fan-wiki pages: 223 read (5 calls)
+[55.7m]   fan-wiki pages: 679 read (14 calls)
+[55.7m]   fan-wiki pages: 65 read (2 calls)
+[55.7m]   fan-wiki pages: 62 read (2 calls)
+[55.8m]   fan-wiki pages: 184 read (4 calls)
+[55.8m]   fan-wiki pages: 59 read (2 calls)
+[55.8m]   fan-wiki pages: 99 read (2 calls)
+[55.8m]   fan-wiki pages: 0 read (0 calls)
+[55.9m]   fan-wiki pages: 530 read (11 calls)
+[56.0m]   fan-wiki pages: 144 read (3 calls)
+[56.1m]   fan-wiki pages: 23 read (1 calls)
+[56.1m]   fan-wiki pages: 151 read (4 calls)
+[56.2m]   fan-wiki pages: 124 read (3 calls)
+[56.2m]   fan-wiki pages: 80 read (2 calls)
+[56.3m]   fan-wiki pages: 1569 read (32 calls)
+[56.5m]   fan-wiki pages: 301 read (7 calls)
+[56.5m]   fan-wiki pages: 5954 read (120 calls)
+[57.0m]   fan-wiki pages: 219 read (5 calls)
+[57.0m]   fan-wiki pages: 99 read (2 calls)
+[57.1m]   fan-wiki pages: 182 read (4 calls)
+[57.1m]   fan-wiki pages: 203 read (5 calls)
+[57.1m]   fan-wiki pages: 15 read (1 calls)
+[57.1m]   fan-wiki pages: 56 read (2 calls)
+[57.2m]   fan-wiki pages: 64 read (2 calls)
+[57.2m]   fan-wiki pages: 82 read (2 calls)
+[57.2m]   fan-wiki pages: 1 read (1 calls)
+[57.2m]   fan-wiki pages: 445 read (9 calls)
+[57.3m]   fan-wiki pages: 21 read (1 calls)
+[57.3m]   fan-wiki pages: 185 read (4 calls)
+[57.4m]   fan-wiki pages: 162 read (4 calls)
+[57.5m]   fan-wiki pages: 217 read (5 calls)
+[57.5m]   fan-wiki pages: 353 read (8 calls)
+[57.6m]   fan-wiki pages: 1771 read (36 calls)
+[57.7m]   fan-wiki pages: 98 read (2 calls)
+[57.8m]   fan-wiki pages: 132 read (3 calls)
+[57.8m]   fan wikis: 150/445, 332104 added, 30155 already in
+[57.8m]   fan-wiki pages: 571 read (12 calls)
+[57.9m]   fan-wiki pages: 365 read (8 calls)
+[58.0m]   fan-wiki pages: 403 read (9 calls)
+[58.1m]   fan-wiki pages: 616 read (25 calls)
+[58.2m]   fan-wiki pages: 58 read (2 calls)
+[58.3m]   fan-wiki pages: 313 read (7 calls)
+[58.5m]   fan-wiki pages: 2536 read (51 calls)
+[58.7m]   fan-wiki pages: 997 read (20 calls)
+[58.8m]   fan-wiki pages: 256 read (6 calls)
+[58.9m]   fan-wiki pages: 407 read (9 calls)
+[58.9m]   fan-wiki pages: 164 read (4 calls)
+[59.0m]   fan-wiki pages: 238 read (5 calls)
+[59.1m]   fan-wiki pages: 2597 read (52 calls)
+[59.3m]   fan-wiki pages: 890 read (18 calls)
+[59.5m]   fan-wiki pages: 1213 read (25 calls)
+[59.6m]   fan-wiki pages: 909 read (19 calls)
+[59.7m]   fan-wiki pages: 246 read (5 calls)
+[59.8m]   fan-wiki pages: 848 read (17 calls)
+[59.9m]   fan-wiki pages: 364 read (8 calls)
+[60.0m]   fan-wiki pages: 427 read (9 calls)
+[60.0m]   fan-wiki pages: 367 read (8 calls)
+[60.1m]   fan-wiki pages: 145 read (3 calls)
+[60.1m]   fan-wiki pages: 311 read (7 calls)
+[60.2m]   fan-wiki pages: 500/727 calls
+[60.2m]   fan-wiki pages: 780 read (16 calls)
+[60.3m]   fan-wiki pages: 324 read (7 calls)
+[60.4m]   fan-wiki pages: 329 read (7 calls)
+[60.5m]   fan-wiki pages: 840 read (17 calls)
+[60.7m]   fan-wiki pages: 653 read (14 calls)
+[60.8m]   fan-wiki pages: 309 read (7 calls)
+[60.9m]   fan-wiki pages: 298 read (6 calls)
+[61.0m]   fan-wiki pages: 1543 read (31 calls)
+[61.2m]   fan-wiki pages: 2200 read (44 calls)
+[61.4m]   fan-wiki pages: 285 read (6 calls)
+[61.4m]   fan-wiki pages: 452 read (14 calls)
+[61.6m]   fan-wiki pages: 437 read (9 calls)
+[61.6m]   fan-wiki pages: 428 read (9 calls)
+[61.7m]   fan-wiki pages: 128 read (3 calls)
+[61.8m]   fan-wiki pages: 480 read (10 calls)
+[62.0m]   fan-wiki pages: 1246 read (25 calls)
+[62.2m]   fan-wiki pages: 543 read (11 calls)
+[62.4m]   fan-wiki pages: 3537 read (71 calls)
+[62.6m]   fan-wiki pages: 0 read (0 calls)
+[62.7m]   fan-wiki pages: 1095 read (22 calls)
+[62.9m]   fan-wiki pages: 799 read (16 calls)
+[63.1m]   fan-wiki pages: 776 read (16 calls)
+[63.3m]   fan-wiki pages: 498 read (10 calls)
+[63.3m]   fan-wiki pages: 2258 read (46 calls)
+[63.5m]   fan-wiki pages: 4404 read (89 calls)
+[64.0m]   fan-wiki pages: 743 read (15 calls)
+[64.1m]   fan-wiki pages: 656 read (14 calls)
+[64.1m]   fan wikis: 200/445, 374446 added, 32518 already in
+[64.2m]   fan-wiki pages: 286 read (6 calls)
+[64.3m]   fan-wiki pages: 308 read (7 calls)
+[64.4m]   fan-wiki pages: 541 read (11 calls)
+[64.4m]   fan-wiki pages: 433 read (9 calls)
+[64.5m]   fan-wiki pages: 36268 read (727 calls)
+[67.0m]   fan-wiki pages: 2369 read (48 calls)
+[67.3m]   fan-wiki pages: 269 read (6 calls)
+[67.3m]   fan-wiki pages: 462 read (10 calls)
+[67.5m]   fan-wiki pages: 421 read (9 calls)
+[67.6m]   fan-wiki pages: 392 read (8 calls)
+[67.7m]   fan-wiki pages: 1834 read (37 calls)
+[67.9m]   fan-wiki pages: 609 read (13 calls)
+[67.9m]   fan-wiki pages: 0 read (0 calls)
+[68.0m]   fan-wiki pages: 1048 read (21 calls)
+[68.1m]   fan-wiki pages: 244 read (5 calls)
+[68.2m]   fan-wiki pages: 3331 read (67 calls)
+[68.4m]   fan-wiki pages: 891 read (18 calls)
+[68.5m]   fan-wiki pages: 122 read (3 calls)
+[68.5m]   fan-wiki pages: 237 read (5 calls)
+[68.6m]   fan-wiki pages: 668 read (14 calls)
+[68.6m]   fan-wiki pages: 290 read (6 calls)
+[68.6m]   fan-wiki pages: 294 read (6 calls)
+[68.7m]   fan-wiki pages: 98 read (2 calls)
+[68.8m]   fan-wiki pages: 209 read (5 calls)
+[68.9m]   fan-wiki pages: 1265 read (26 calls)
+[69.0m]   fan-wiki pages: 1291 read (26 calls)
+[69.2m]   fan-wiki pages: 94 read (2 calls)
+[69.2m]   fan-wiki pages: 992 read (20 calls)
+[69.4m]   fan-wiki pages: 714 read (15 calls)
+[69.5m]   fan-wiki pages: 349 read (7 calls)
+[69.6m]   fan-wiki pages: 650 read (13 calls)
+[69.7m]   fan-wiki pages: 578 read (12 calls)
+[69.8m]   fan-wiki pages: 210 read (5 calls)
+[69.8m]   fan-wiki pages: 174 read (4 calls)
+[69.9m]   fan-wiki pages: 133 read (3 calls)
+[69.9m]   fan-wiki pages: 59 read (2 calls)
+[69.9m]   fan-wiki pages: 3373 read (68 calls)
+[70.1m]   fan-wiki pages: 547 read (11 calls)
+[70.2m]   fan-wiki pages: 65 read (2 calls)
+[70.2m]   fan-wiki pages: 207 read (5 calls)
+[70.2m]   fan-wiki pages: 187 read (4 calls)
+[70.3m]   fan-wiki pages: 236 read (5 calls)
+[70.4m]   fan-wiki pages: 119 read (3 calls)
+[70.4m]   fan-wiki pages: 411 read (9 calls)
+[70.4m]   fan-wiki pages: 94 read (2 calls)
+[70.5m]   fan-wiki pages: 725 read (15 calls)
+[70.5m]   fan-wiki pages: 261 read (6 calls)
+[70.6m]   fan-wiki pages: 118 read (3 calls)
+[70.6m]   fan-wiki pages: 226 read (5 calls)
+[70.7m]   fan-wiki pages: 83 read (2 calls)
+[70.7m]   fan wikis: 250/445, 439456 added, 35253 already in
+[70.7m]   fan-wiki pages: 599 read (12 calls)
+[70.8m]   fan-wiki pages: 775 read (16 calls)
+[70.8m]   fan-wiki pages: 0 read (0 calls)
+[71.1m]   fan-wiki pages: 2144 read (43 calls)
+[71.3m]   fan-wiki pages: 89 read (2 calls)
+[71.4m]   fan-wiki pages: 1666 read (34 calls)
+[71.5m]   fan-wiki pages: 3131 read (63 calls)
+[71.8m]   fan-wiki pages: 41 read (1 calls)
+[71.8m]   fan-wiki pages: 291 read (6 calls)
+[71.8m]   fan-wiki pages: 29 read (1 calls)
+[71.9m]   fan-wiki pages: 60 read (2 calls)
+[71.9m]   fan-wiki pages: 160 read (4 calls)
+[71.9m]   fan-wiki pages: 188 read (4 calls)
+[71.9m]   fan-wiki pages: 24 read (1 calls)
+[72.0m]   fan-wiki pages: 125 read (3 calls)
+[72.0m]   fan-wiki pages: 83 read (2 calls)
+[72.1m]   fan-wiki pages: 343 read (7 calls)
+[72.2m]   fan-wiki pages: 3938 read (79 calls)
+[72.5m]   fan-wiki pages: 624 read (13 calls)
+[72.6m]   fan-wiki pages: 150 read (3 calls)
+[72.7m]   fan-wiki pages: 1459 read (30 calls)
+[72.8m]   fan-wiki pages: 315 read (7 calls)
+[72.9m]   fan-wiki pages: 418 read (9 calls)
+[72.9m]   fan-wiki pages: 474 read (10 calls)
+[73.0m]   fan-wiki pages: 282 read (6 calls)
+[73.0m]   fan-wiki pages: 125 read (3 calls)
+[73.1m]   fan-wiki pages: 284 read (6 calls)
+[73.1m]   fan-wiki pages: 8 read (1 calls)
+[73.1m]   fan-wiki pages: 2 read (1 calls)
+[73.1m]   fan-wiki pages: 161 read (4 calls)
+[73.2m]   fan-wiki pages: 121 read (3 calls)
+[73.3m]   fan-wiki pages: 170 read (4 calls)
+[73.3m]   fan-wiki pages: 166 read (4 calls)
+[73.4m]   fan-wiki pages: 863 read (18 calls)
+[73.4m]   fan-wiki pages: 40 read (1 calls)
+[73.5m]   fan-wiki pages: 1620 read (33 calls)
+[73.6m]   fan-wiki pages: 159 read (4 calls)
+[73.7m]   fan-wiki pages: 925 read (19 calls)
+[73.8m]   fan-wiki pages: 441 read (9 calls)
+[73.9m]   fan-wiki pages: 240 read (5 calls)
+[73.9m]   fan-wiki pages: 210 read (5 calls)
+[73.9m]   fan-wiki pages: 82 read (2 calls)
+[74.0m]   fan-wiki pages: 522 read (11 calls)
+[74.0m]   fan-wiki pages: 280 read (6 calls)
+[74.2m]   fan-wiki pages: 634 read (13 calls)
+[74.3m]   fan-wiki pages: 577 read (12 calls)
+[74.4m]   fan-wiki pages: 19 read (1 calls)
+[74.4m]   fan-wiki pages: 86 read (2 calls)
+[74.5m]   fan-wiki pages: 44 read (1 calls)
+[74.5m]   fan-wiki pages: 781 read (16 calls)
+[74.6m]   fan wikis: 300/445, 465565 added, 37654 already in
+[74.6m]   fan-wiki pages: 14 read (1 calls)
+[74.6m]   fan-wiki pages: 11 read (1 calls)
+[74.6m]   fan-wiki pages: 51 read (2 calls)
+[74.7m]   fan-wiki pages: 98 read (2 calls)
+[74.8m]   fan-wiki pages: 61 read (2 calls)
+[74.8m]   fan-wiki pages: 18 read (1 calls)
+[74.8m]   fan-wiki pages: 17 read (1 calls)
+[74.9m]   fan-wiki pages: 46 read (1 calls)
+[74.9m]   fan-wiki pages: 36 read (1 calls)
+[75.0m]   fan-wiki pages: 1 read (1 calls)
+[75.0m]   fan-wiki pages: 1347 read (27 calls)
+[75.1m]   fan-wiki pages: 176 read (4 calls)
+[75.2m]   fan-wiki pages: 8 read (1 calls)
+[75.2m]   fan-wiki pages: 51 read (2 calls)
+[75.3m]   fan-wiki pages: 643 read (13 calls)
+[75.4m]   fan-wiki pages: 182 read (4 calls)
+[75.5m]   fan-wiki pages: 45 read (1 calls)
+[75.5m]   fan-wiki pages: 307 read (7 calls)
+[75.6m]   fan-wiki pages: 58 read (2 calls)
+[75.6m]   fan-wiki pages: 4317 read (87 calls)
+[76.0m]   fan-wiki pages: 56 read (2 calls)
+[76.0m]   fan-wiki pages: 115 read (3 calls)
+[76.0m]   fan-wiki pages: 74 read (2 calls)
+[76.0m]   fan-wiki pages: 68 read (2 calls)
+[76.0m]   fan-wiki pages: 5 read (1 calls)
+[76.0m]   fan-wiki pages: 30 read (1 calls)
+[76.1m]   fan-wiki pages: 105 read (3 calls)
+[76.1m]   fan-wiki pages: 94 read (2 calls)
+[76.2m]   fan-wiki pages: 277 read (6 calls)
+[76.2m]   fan-wiki pages: 240 read (5 calls)
+[76.2m]   fan-wiki pages: 492 read (10 calls)
+[76.3m]   fan-wiki pages: 12 read (1 calls)
+[76.3m]   fan-wiki pages: 0 read (0 calls)
+[76.3m]   fan-wiki pages: 61 read (2 calls)
+[76.3m]   fan-wiki pages: 5139 read (103 calls)
+[76.7m]   fan-wiki pages: 219 read (5 calls)
+[76.7m]   fan-wiki pages: 28 read (1 calls)
+[76.7m]   fan-wiki pages: 63 read (2 calls)
+[76.7m]   fan-wiki pages: 46 read (1 calls)
+[76.7m]   fan-wiki pages: 38 read (1 calls)
+[76.8m]   fan-wiki pages: 98 read (2 calls)
+[76.8m]   fan-wiki pages: 89 read (2 calls)
+[76.8m]   fan-wiki pages: 379 read (8 calls)
+[76.8m]   fan-wiki pages: 19 read (1 calls)
+[76.9m]   fan-wiki pages: 20 read (1 calls)
+[76.9m]   fan-wiki pages: 141 read (3 calls)
+[76.9m]   fan-wiki pages: 274 read (6 calls)
+[76.9m]   fan-wiki pages: 309 read (7 calls)
+[77.0m]   fan-wiki pages: 90 read (2 calls)
+[77.0m]   fan-wiki pages: 13 read (1 calls)
+[77.0m]   fan wikis: 350/445, 481807 added, 39321 already in
+[77.0m]   fan-wiki pages: 12 read (1 calls)
+[77.0m]   fan-wiki pages: 182 read (4 calls)
+[77.1m]   fan-wiki pages: 191 read (4 calls)
+[77.1m]   fan-wiki pages: 0 read (0 calls)
+[77.1m]   fan-wiki pages: 191 read (4 calls)
+[77.1m]   fan-wiki pages: 1 read (1 calls)
+[77.1m]   fan-wiki pages: 6 read (1 calls)
+[77.1m]   fan-wiki pages: 0 read (0 calls)
+[77.1m]   fan-wiki pages: 99 read (2 calls)
+[77.1m]   fan-wiki pages: 0 read (0 calls)
+[77.1m]   fan-wiki pages: 0 read (0 calls)
+[77.2m]   fan-wiki pages: 474 read (10 calls)
+[77.2m]   fan-wiki pages: 87 read (2 calls)
+[77.2m]   fan-wiki pages: 142 read (3 calls)
+[77.3m]   fan-wiki pages: 366 read (8 calls)
+[77.4m]   fan-wiki pages: 133 read (3 calls)
+[77.4m]   fan-wiki pages: 490 read (10 calls)
+[77.5m]   fan-wiki pages: 981 read (20 calls)
+[77.7m]   fan-wiki pages: 793 read (16 calls)
+[77.8m]   fan-wiki pages: 82 read (2 calls)
+[77.8m]   fan-wiki pages: 1126 read (23 calls)
+[77.9m]   fan-wiki pages: 1517 read (31 calls)
+[78.0m]   fan-wiki pages: 91 read (2 calls)
+[78.0m]   fan-wiki pages: 0 read (0 calls)
+[78.0m]   fan-wiki pages: 0 read (0 calls)
+[78.1m]   fan-wiki pages: 118 read (3 calls)
+[78.1m]   fan-wiki pages: 0 read (0 calls)
+[78.1m]   fan-wiki pages: 150 read (3 calls)
+[78.2m]   fan-wiki pages: 1026 read (21 calls)
+[78.3m]   fan-wiki pages: 164 read (4 calls)
+[78.3m]   fan-wiki pages: 27 read (1 calls)
+[78.4m]   fan-wiki pages: 540 read (11 calls)
+[78.4m]   fan-wiki pages: 915 read (19 calls)
+[78.6m]   fan-wiki pages: 563 read (12 calls)
+[78.7m]   fan-wiki pages: 498 read (10 calls)
+[78.7m]   fan-wiki pages: 35 read (1 calls)
+[78.7m]   fan-wiki pages: 76 read (2 calls)
+[78.7m]   fan-wiki pages: 0 read (0 calls)
+[78.9m]   fan-wiki pages: 1573 read (32 calls)
+[79.0m]   fan-wiki pages: 406 read (9 calls)
+[79.1m]   fan-wiki pages: 37 read (1 calls)
+[79.1m]   fan-wiki pages: 99 read (2 calls)
+[79.1m]   fan-wiki pages: 43 read (1 calls)
+[79.2m]   fan-wiki pages: 13 read (1 calls)
+[79.2m]   fan-wiki pages: 17 read (1 calls)
+[79.2m]   fan-wiki pages: 339 read (7 calls)
+[79.3m]   fan-wiki pages: 43 read (1 calls)
+[79.3m]   fan-wiki pages: 0 read (0 calls)
+[79.4m]   fan-wiki pages: 349 read (7 calls)
+[79.5m]   fan-wiki pages: 2310 read (47 calls)
+[79.6m]   fan wikis: 400/445, 498143 added, 40278 already in
+[79.7m]   fan-wiki pages: 216 read (5 calls)
+[79.7m]   fan-wiki pages: 70 read (2 calls)
+[79.7m]   fan-wiki pages: 1893 read (38 calls)
+[79.9m]   fan-wiki pages: 78 read (2 calls)
+[79.9m]   fan-wiki pages: 601 read (13 calls)
+[80.0m]   fan-wiki pages: 362 read (8 calls)
+[80.1m]   fan-wiki pages: 393 read (8 calls)
+[80.2m]   fan-wiki pages: 814 read (17 calls)
+[80.3m]   fan-wiki pages: 440 read (9 calls)
+[80.3m]   fan-wiki pages: 249 read (5 calls)
+[80.4m]   fan-wiki pages: 110 read (3 calls)
+[80.4m]   fan-wiki pages: 914 read (19 calls)
+[80.4m]   fan-wiki pages: 34 read (1 calls)
+[80.4m]   fan-wiki pages: 0 read (0 calls)
+[80.5m]   fan-wiki pages: 31 read (1 calls)
+[80.5m]   fan-wiki pages: 18 read (1 calls)
+[80.5m]   fan-wiki pages: 95 read (2 calls)
+[80.5m]   fan-wiki pages: 1 read (1 calls)
+[80.5m]   fan-wiki pages: 13 read (1 calls)
+[80.6m]   fan-wiki pages: 531 read (11 calls)
+[80.6m]   fan-wiki pages: 149 read (3 calls)
+[80.6m]   fan-wiki pages: 106 read (3 calls)
+[80.7m]   fan-wiki pages: 114 read (3 calls)
+[80.8m]   fan-wiki pages: 907 read (19 calls)
+[80.9m]   fan-wiki pages: 810 read (17 calls)
+[81.0m]   fan-wiki pages: 0 read (0 calls)
+[81.0m]   fan-wiki pages: 0 read (0 calls)
+[81.0m]   fan-wiki pages: 242 read (5 calls)
+[81.1m]   fan-wiki pages: 10 read (1 calls)
+[81.2m]   fan-wiki pages: 1057 read (22 calls)
+[81.3m]   fan-wiki pages: 1522 read (31 calls)
+[81.4m]   fan-wiki pages: 445 read (9 calls)
+[81.5m]   fan-wiki pages: 140 read (3 calls)
+[81.5m]   fan-wiki pages: 0 read (0 calls)
+[81.6m]   fan-wiki pages: 206 read (5 calls)
+[81.6m]   fan-wiki pages: 67 read (2 calls)
+[81.7m]   fan-wiki pages: 1377 read (28 calls)
+[81.9m]   fan-wiki pages: 1992 read (40 calls)
+[82.0m]   fan-wiki pages: 521 read (11 calls)
+[82.0m]   fan-wiki pages: 592 read (12 calls)
+[82.2m]   fan-wiki pages: 214 read (5 calls)
+[82.2m]   fan-wiki pages: 4 read (1 calls)
+[82.3m]   fan-wiki pages: 560 read (12 calls)
+[82.4m]   fan-wiki pages: 1788 read (36 calls)
+[83.2m]   fan-wiki pages: 4676 read (94 calls)
+[86.1m]   fan-wiki pages: 500/906 calls
+[88.1m]   fan-wiki pages: 45289 read (906 calls)
+[91.5m]   villains wiki: 45298 characters
+[93.1m]   fan-wiki pages: 14184 read (284 calls)
+[94.2m]   hero wiki: 14187 characters
+[94.2m] Fan wikis: 582065 characters added from 447 wikis, 106751 already in
+[94.2m] 62 characters added by hand
+[94.6m] fam.json: 32042 names
+[94.6m] wrote store/: 860770 characters, 953932 names, 1035 name shards
