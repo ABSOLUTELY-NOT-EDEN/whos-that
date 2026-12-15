@@ -1,1 +1,1 @@
-{"spf 50":["FD:jimmyneutron:SPF 50"],"spf 9000":["FD:jimmyneutron:SPF-9000"]}
+{"spf 50":["FD:jimmyneutron:SPF 50"],"~spf":["FD:jimmyneutron:SPF 50","FD:jimmyneutron:SPF-9000"],"spf 9000":["FD:jimmyneutron:SPF-9000"]}
