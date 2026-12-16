@@ -1,0 +1,256 @@
+mickey mouse
+minnie mouse
+donald duck
+daisy duck
+goofy@disney|mickey|goof
+pluto@disney|mickey
+scrooge mcduck
+huey duck
+dewey duck
+louie duck
+bugs bunny
+daffy duck
+porky pig
+tweety
+sylvester@looney
+wile e coyote
+road runner
+pepe le pew
+speedy gonzales
+foghorn leghorn
+taz@looney|tasmanian
+tom@tom_and_jerry|tom_&_jerry|hanna-barbera
+jerry@tom_and_jerry|tom_&_jerry|hanna-barbera
+snoopy
+woodstock@peanuts
+scooby-doo
+scooby doo
+scrappy-doo
+pikachu@pok
+meowth@pok
+eevee@pok
+sonic the hedgehog
+miles tails prower
+tails@sonic
+knuckles the echidna
+amy rose
+shadow the hedgehog
+rouge the bat
+cream the rabbit
+big the cat
+crash bandicoot
+spyro
+donkey kong
+diddy kong
+dixie kong
+fox mccloud
+falco lombardi
+slippy toad
+peppy hare
+simba
+mufasa
+nala@lion_king
+scar@lion_king
+pumbaa
+rafiki
+zazu
+baloo
+bagheera
+shere khan
+kaa@jungle_book
+king louie
+dumbo
+bambi
+lady@lady_and_the_tramp
+tramp@lady_and_the_tramp
+winnie the pooh
+winnie-the-pooh
+piglet
+tigger
+eeyore
+rabbit@pooh
+owl@pooh
+kanga
+roo@pooh
+nemo@nemo|dory
+marlin@nemo|dory
+dory
+flounder@little_mermaid
+sebastian@little_mermaid
+remy@ratatouille
+judy hopps
+nick wilde
+po@kung_fu_panda
+master shifu
+tigress@kung_fu_panda
+master oogway
+puss in boots
+donkey@shrek
+alex@madagascar
+marty@madagascar
+gloria@madagascar
+melman
+king julien
+manny@ice_age
+sid@ice_age
+diego@ice_age
+scrat
+babe@pig|babe
+wilbur@charlotte
+charlotte@charlotte's_web|charlottes_web|white
+peter rabbit
+paddington bear
+paddington
+mr toad
+toad of toad hall
+ratty
+mole@wind_in_the_willows
+black beauty
+lassie
+white fang
+balto
+clifford the big red dog
+clifford@big_red_dog
+brian griffin
+santa's little helper
+gary the snail
+tom nook
+isabelle@animal_crossing
+k k slider
+blathers
+arthur read
+buster baxter
+peppa pig
+george pig
+bluey heeler
+bingo heeler
+bandit heeler
+chilli heeler
+spongebob squarepants
+patrick star
+squidward tentacles
+mr krabs
+eugene krabs
+sandy cheeks
+splinter@ninja_turtles|tmnt|teenage_mutant
+leonardo@ninja_turtles|tmnt|teenage_mutant
+raphael@ninja_turtles|tmnt|teenage_mutant
+donatello@ninja_turtles|tmnt|teenage_mutant
+michelangelo@ninja_turtles|tmnt|teenage_mutant
+stuart little
+fievel mousekewitz
+basil of baker street
+felix the cat
+top cat
+cheshire cat
+march hare
+white rabbit@alice|wonderland
+aslan
+crookshanks
+scabbers
+buckbeak
+appa
+momo@avatar
+jake the dog
+cat in the hat
+gromit
+shaun the sheep
+sly cooper
+banjo@banjo
+kazooie
+conker
+bojack horseman
+princess carolyn
+mr peanutbutter
+usagi yojimbo
+miyamoto usagi
+krypto
+stimpy
+ren hoek
+courage the cowardly dog
+catdog
+rocko@rocko's_modern_life|modern_life
+bullwinkle
+rocky the flying squirrel
+mr peabody
+chip@chip_'n'_dale|rescue_rangers|chip_and_dale
+dale@chip_'n'_dale|rescue_rangers|chip_and_dale
+kermit the frog
+miss piggy
+fozzie bear
+hello kitty
+luna@sailor_moon
+artemis@sailor_moon
+jiji@kiki
+happy@fairy_tail
+tony tony chopper
+akamaru
+pakkun
+napoleon@animal_farm
+snowball@animal_farm
+boxer@animal_farm
+hazel@watership_down
+rikki-tikki-tavi
+perry the platypus
+bolt@disney|bolt
+abu@aladdin
+iago@aladdin
+rajah
+meeko
+pascal@tangled
+maximus@tangled
+sven@frozen
+hei hei
+gus@cinderella
+jaq@cinderella
+lucifer@cinderella
+figaro@pinocchio
+cleo@pinocchio
+jiminy cricket
+flik
+heimlich
+puss@shrek
+yogi bear
+boo-boo
+smokey bear
+heathcliff@cat|comic
+mr fox@fantastic
+garfield the cat
+snowy@tintin
+milou@tintin
+dogmatix
+idefix
+hachiko
+old yeller
+buck@call_of_the_wild
+beethoven@dog|st_bernard
+marley@dog
+lady rainicorn
+danger mouse
+penfold
+count duckula
+mighty mouse
+pinky@pinky_and_the_brain|animaniacs
+the brain@pinky|animaniacs
+yakko warner
+wakko warner
+dot warner
+brer rabbit
+br'er rabbit
+br'er fox
+br'er bear
+jemima puddle-duck
+squirrel nutkin
+benjamin bunny
+mrs tiggy-winkle
+tom kitten
+reepicheep
+zoe@alice|wonderland
+timon@lion_king
+thumper@bambi
+hedwig@potter
+fawkes@potter
+garfield@cat|comic|jim_davis|garfield_and|garfield_show
+odie@garfield
+fiver@watership
+bigwig@watership

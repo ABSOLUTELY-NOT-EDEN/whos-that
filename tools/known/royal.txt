@@ -1,0 +1,314 @@
+snow white
+cinderella
+aurora@sleeping_beauty|disney|briar_rose
+princess aurora
+ariel@little_mermaid
+belle@beauty_and_the_beast
+jasmine@aladdin
+princess jasmine
+pocahontas
+tiana@princess_and_the_frog|disney
+rapunzel
+merida@brave|disney|pixar
+anna@frozen
+elsa@frozen
+queen elsa
+princess anna
+prince charming
+prince eric
+prince phillip
+prince naveen
+king triton
+king stefan
+queen leah
+the beast@beauty_and_the_beast
+beast@beauty_and_the_beast
+prince adam
+the sultan@aladdin
+sultan@aladdin
+mufasa
+simba
+scar@lion_king
+nala@lion_king
+sarabi
+kiara@lion_king
+king louie
+queen of hearts
+king of hearts
+red queen
+white queen
+evil queen
+queen grimhilde
+prince john@robin_hood|disney
+king richard@robin_hood
+king candy
+princess fiona
+fiona@shrek
+king harold
+queen lillian
+princess peach
+peach@mario|nintendo
+princess daisy
+daisy@mario|nintendo
+bowser
+king koopa
+king dedede
+king boo
+king k rool
+king k. rool
+princess zelda
+zelda@zelda|hyrule|nintendo
+king of red lions
+daphnes nohansen hyrule
+ganondorf
+ganon@zelda
+prince sidon
+sidon@zelda
+king rhoam
+ruto@zelda
+princess ruto
+mipha
+marth@fire_emblem
+lucina
+chrom@fire_emblem
+edelgard von hresvelg
+edelgard
+dimitri alexandre blaiddyd
+dimitri@fire_emblem|three_houses
+claude von riegan
+eirika
+ephraim@fire_emblem
+garnet til alexandros
+princess garnet
+noctis lucis caelum
+ashelia b'nargin dalmasca
+ashe@final_fantasy
+prince of persia
+alistair@dragon_age
+princess leia
+leia organa
+padme amidala
+padmé amidala
+queen amidala
+daenerys targaryen
+cersei lannister
+joffrey baratheon
+robert baratheon
+tommen baratheon
+myrcella baratheon
+margaery tyrell
+jon snow
+robb stark
+viserys targaryen
+aegon targaryen
+rhaenyra targaryen
+aemond targaryen
+stannis baratheon
+renly baratheon
+bran stark
+sansa stark
+aerys targaryen
+rhaegar targaryen
+aragorn
+theoden
+théoden
+thranduil
+legolas
+thorin oakenshield
+arwen
+faramir
+witch-king of angmar
+aslan
+peter pevensie
+susan pevensie
+edmund pevensie
+lucy pevensie
+caspian
+prince caspian
+jadis
+white witch@narnia
+hamlet@shakespeare|hamlet|denmark
+king lear
+macbeth
+lady macbeth
+richard iii
+henry v
+prince hal
+claudius@hamlet
+gertrude@hamlet
+cordelia@lear
+oberon
+titania
+zeus
+hera
+odin
+frigg
+king arthur
+arthur pendragon
+guinevere
+uther pendragon
+king midas
+midas@greek|myth
+oedipus
+agamemnon
+menelaus
+helen of troy
+priam
+hector@troy|iliad|trojan|greek
+paris@troy|iliad|trojan|greek
+the little prince
+little prince
+frog prince
+the snow queen
+snow queen@andersen
+princess and the pea
+nausicaa
+nausicaä
+princess kaguya
+kaguya-hime
+lelouch vi britannia
+lelouch lamperouge
+cornelia li britannia
+euphemia li britannia
+nunnally vi britannia
+charles zi britannia
+vegeta
+king vegeta
+princess bubblegum
+flame princess
+lumpy space princess
+marceline the vampire queen
+marceline
+king julien
+prince zuko
+zuko
+fire lord ozai
+ozai
+princess azula
+azula
+princess yue
+earth king kuei
+kuei@avatar
+fire lord zuko
+princess celestia
+princess luna
+twilight sparkle
+princess cadance
+adora@she-ra
+she-ra
+glimmer@she-ra
+queen angella
+prince adam@he-man|masters_of_the_universe|eternia
+he-man
+king randor
+queen marlena
+black panther
+t'challa
+shuri
+namor
+black bolt
+medusa@inhumans|marvel
+thor@marvel|asgard
+loki@marvel|asgard
+hela@marvel|asgard
+doctor doom
+victor von doom
+aquaman
+arthur curry
+mera@aquaman|dc
+wonder woman
+diana prince
+diana of themyscira
+hippolyta
+starfire@teen_titans|dc|tamaran
+koriand'r
+princess buttercup
+buttercup@princess_bride
+prince humperdinck
+king george@hamilton
+king george iii@hamilton|musical
+king mongkut
+anastasia romanov
+anastasia@anastasia|romanov
+giselle@enchanted
+prince edward@enchanted
+hans@frozen
+prince hans
+queen elinor
+king fergus
+sofia the first
+elena of avalor
+mia thermopolis
+clarisse renaldi
+prince akeem
+akeem joffer
+king joffer
+king jaffe joffer
+prince ali
+the emperor@mulan
+emperor palpatine
+king pig@angry_birds
+princess toadstool
+princess sally acorn
+sally acorn
+king acorn
+queen aleena
+princess elise
+blaze the cat
+elise the third
+ragnar lodbrok
+prince charming@shrek|cinderella|snow
+prince florian
+prince ferdinand@tempest
+queen mab
+ramses@prince_of_egypt
+moses@prince_of_egypt
+princess ozma
+ozma
+kuzco
+emperor kuzco
+atem
+pharaoh atem
+yami yugi
+queen marika
+marika@elden_ring
+radagon
+godrick the grafted
+malenia
+miquella
+radahn
+starscourge radahn
+morgott
+king hippo
+king hippo@punch-out
+gwyn lord of cinder
+gwyn@dark_souls
+emperor zurg
+king sombra
+queen chrysalis
+queen novo
+princess skystar
+king thorin
+king théoden
+eomer
+éomer
+king eomer
+king elessar
+elessar
+isildur
+elendil
+queen beryl
+princess serenity
+queen serenity
+neo-queen serenity
+prince endymion
+endymion
+usagi tsukino
+sailor moon
+chibiusa
+small lady
+princess kakyuu
+kakyuu
+prince diamond
+queen nehelenia
+nehelenia

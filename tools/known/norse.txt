@@ -1,0 +1,172 @@
+odin
+thor@norse|myth|asgard|æsir|aesir|god
+loki@norse|myth|asgard|æsir|aesir|god|jötunn|jotunn
+frigg
+frigga
+freyja
+freyr
+frey@norse|myth|vanir|god
+baldur
+baldr
+balder
+heimdall
+heimdallr
+tyr
+týr
+hel@norse|myth|goddess|helheim|loki
+hela@marvel|norse|asgard
+fenrir
+fenris wolf
+jormungandr
+jörmungandr
+midgard serpent
+sleipnir
+ymir
+surtr
+surt@norse|myth|jotunn|fire
+njord
+njörðr
+njordr
+skaði
+sif@norse|myth|asgard|goddess|thor
+lady sif
+sigyn
+idun
+idunn
+iðunn
+bragi
+hodr
+höðr
+hod@norse|myth|baldr
+vidar
+víðarr
+vali@norse|myth
+mimir
+mímir
+kvasir
+thrym
+þrymr
+ullr
+uller
+forseti
+hermod
+hermóðr
+huginn
+muninn
+ratatoskr
+nidhogg
+níðhöggr
+nidhoggr
+angrboda
+angrboða
+sigurd
+sigurðr
+siegfried@norse|nibelung|volsung|sigurd
+brynhildr
+brunhild
+brynhild
+fafnir
+fáfnir
+regin@norse|volsung|myth
+gudrun@volsung|norse|myth
+sigmund@volsung|norse|myth
+ragnar lodbrok
+ragnar lothbrok
+hymir
+utgard-loki
+útgarða-loki
+aegir
+ægir
+ran@norse|myth|sea|goddess
+buri
+borr
+bor@norse|myth
+vili
+ve@norse|myth
+audhumla
+auðumbla
+geri@odin|norse
+freki@odin|norse
+tanngrisnir
+tanngnjóstr
+skoll
+sköll
+hati hróðvitnisson
+nanna@norse|myth|baldr
+gerd@norse|myth|freyr
+gerðr
+magni@norse|myth|thor
+modi@norse|myth|thor
+móði
+thrud
+þrúðr
+eir@norse|myth|goddess
+gefjon
+gefjun
+saga@norse|myth|goddess
+sol@norse|myth|sun
+sól
+mani@norse|myth|moon
+máni
+nott@norse|myth|night
+nótt
+dagr
+jord@norse|myth|earth
+jörð
+hrungnir
+thjazi
+þjazi
+geirrod
+gerdr
+laufey
+farbauti
+byleistr
+helblindi
+narfi
+vali son of loki
+svadilfari
+svaðilfari
+grid@norse|myth
+gríðr
+the norns
+urd@norse|norn
+urðr
+verdandi
+verðandi
+skuld@norse|norn
+valkyrie@norse|myth
+volund
+völundr
+wayland the smith
+weland
+starkad
+starkaðr
+ivar the boneless
+bjorn ironside
+björn ironside
+lagertha
+ladgerda
+aslaug
+kraka
+hervor
+hervör
+heidrek
+angantyr
+angantýr
+hrolf kraki
+hrólfr kraki
+bodvar bjarki
+böðvarr bjarki
+fjalar
+galar
+andvari
+brokkr
+eitri
+sindri
+dvalinn
+alvíss
+alviss
+ivaldi
+freya@norse|myth|vanir|goddess|asgard
+skadi@norse|myth|jotunn|goddess|giant
+hati@norse|wolf|myth

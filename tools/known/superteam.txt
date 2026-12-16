@@ -1,0 +1,262 @@
+iron man@marvel|avengers
+tony stark
+captain america
+steve rogers
+thor@marvel|avengers|asgard
+hulk@marvel|avengers
+bruce banner
+black widow@marvel|avengers
+natasha romanoff
+hawkeye@marvel|avengers
+clint barton
+spider-man@marvel
+peter parker@marvel|spider
+ant-man
+scott lang
+hank pym
+wasp@marvel
+janet van dyne
+hope van dyne
+vision@marvel
+scarlet witch
+wanda maximoff
+falcon@marvel
+sam wilson@marvel|captain_america|falcon
+war machine
+james rhodes
+black panther
+t'challa
+doctor strange@marvel
+captain marvel@marvel
+carol danvers
+quicksilver@marvel|x-men
+pietro maximoff
+she-hulk
+bucky barnes
+winter soldier
+superman
+batman
+wonder woman
+the flash
+flash@dc|justice_league
+barry allen
+wally west
+green lantern
+hal jordan
+john stewart@green_lantern|dc
+aquaman
+cyborg@dc|teen_titans|justice_league
+victor stone
+martian manhunter
+green arrow
+black canary
+hawkgirl
+wolverine@marvel|x-men
+logan@wolverine|x-men|marvel
+cyclops@x-men|marvel
+scott summers
+jean grey
+storm@x-men|marvel
+ororo munroe
+rogue@x-men|marvel
+gambit@x-men|marvel
+remy lebeau
+beast@x-men|marvel
+hank mccoy
+iceman@x-men|marvel
+bobby drake
+nightcrawler
+kurt wagner@x-men|marvel|nightcrawler
+colossus@x-men|marvel
+piotr rasputin
+kitty pryde
+shadowcat
+jubilee@x-men|marvel
+professor x
+charles xavier
+angel@x-men|marvel
+warren worthington
+archangel@x-men|marvel
+psylocke
+bishop@x-men|marvel
+emma frost
+cable@marvel|x-men
+magik@marvel|x-men
+mister fantastic
+reed richards
+invisible woman
+sue storm
+susan storm
+human torch
+johnny storm
+the thing@fantastic_four|marvel
+ben grimm
+star-lord
+peter quill
+gamora
+drax the destroyer
+rocket raccoon
+groot
+mantis@guardians|marvel
+nebula@marvel|guardians
+robin@batman|dc|teen_titans
+dick grayson
+starfire@teen_titans|dc|tamaran
+raven@teen_titans|dc
+beast boy
+nightwing
+kid flash
+aqualad
+mr incredible
+elastigirl@incredibles
+dash parr
+violet parr
+jack-jack parr
+jack-jack
+frozone
+hiro hamada
+baymax
+gogo tomago
+honey lemon
+wasabi@big_hero
+fred@big_hero
+rorschach
+nite owl
+ozymandias@watchmen
+silk spectre
+the comedian@watchmen
+doctor manhattan
+dr manhattan
+homelander
+starlight@the_boys
+annie january
+queen maeve
+a-train
+the deep@the_boys
+black noir
+stormfront@the_boys
+billy butcher
+hughie campbell
+jason lee scott
+tommy oliver
+kimberly hart
+zack taylor
+trini kwan
+billy cranston
+sailor moon
+usagi tsukino
+sailor mercury
+ami mizuno
+sailor mars
+rei hino
+sailor jupiter
+makoto kino
+sailor venus
+minako aino
+sailor chibi moon
+sailor uranus
+sailor neptune
+sailor pluto
+sailor saturn
+leonardo@ninja_turtles|tmnt|teenage_mutant
+raphael@ninja_turtles|tmnt|teenage_mutant
+donatello@ninja_turtles|tmnt|teenage_mutant
+michelangelo@ninja_turtles|tmnt|teenage_mutant
+blossom@powerpuff
+bubbles@powerpuff
+buttercup@powerpuff
+harley quinn
+deadshot
+captain boomerang
+el diablo@suicide_squad
+king shark
+rick flag
+luther hargreeves
+diego hargreeves
+allison hargreeves
+klaus hargreeves
+number five
+five hargreeves
+ben hargreeves
+vanya hargreeves
+viktor hargreeves
+robotman
+cliff steele
+negative man
+larry trainor
+crazy jane
+daredevil
+matt murdock
+jessica jones
+luke cage
+iron fist
+danny rand
+izuku midoriya
+deku
+katsuki bakugo
+shoto todoroki
+ochaco uraraka
+tenya iida
+omni-man
+invincible@invincible
+mark grayson
+atom eve
+rex splode
+robot@invincible
+dupli-kate
+monster girl
+black samson
+the immortal@invincible
+red rush
+war woman
+zatanna
+blue beetle
+booster gold
+firestorm
+plastic man
+captain atom
+mister terrific
+doctor fate
+power girl
+hawkman
+jay garrick
+alan scott
+red tornado
+zatara
+ray palmer
+elongated man
+batgirl
+barbara gordon
+supergirl
+kara zor-el
+superboy
+conner kent
+wonder girl
+donna troy
+miss martian
+m'gann m'orzz
+artemis crock
+zatanna zatara
+roy harper
+red arrow
+cassandra cain
+stephanie brown
+tim drake
+damian wayne
+jason todd
+ms marvel
+kamala khan
+america chavez
+kate bishop
+miles morales
+spider-gwen
+gwen stacy@spider-verse|ghost-spider
+yelena belova
+red guardian
+alexei shostakov
+u.s. agent
+john walker@marvel
+ghost@marvel
+ava starr
+taskmaster@marvel
+bob reynolds

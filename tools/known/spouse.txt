@@ -1,0 +1,255 @@
+homer simpson
+marge simpson
+peter griffin
+lois griffin
+fred flintstone
+wilma flintstone
+barney rubble
+betty rubble
+george jetson
+jane jetson
+gomez addams
+morticia addams
+hank hill
+peggy hill
+bob belcher
+linda belcher
+stan smith@american_dad
+francine smith
+mr incredible
+bob parr
+helen parr
+elastigirl@incredibles
+carl fredricksen
+ellie fredricksen
+shrek
+princess fiona
+fiona@shrek
+goku
+son goku
+chi-chi
+vegeta
+bulma
+gohan
+son gohan
+videl
+krillin
+android 18
+naruto uzumaki
+hinata hyuga
+hinata hyuuga
+sasuke uchiha
+sakura haruno
+sakura uchiha
+minato namikaze
+kushina uzumaki
+shikamaru nara
+temari
+ino yamanaka
+sai@naruto
+ichigo kurosaki
+orihime inoue
+isshin kurosaki
+masaki kurosaki
+loid forger
+yor forger
+kiritsugu emiya
+irisviel von einzbern
+maes hughes
+gracia hughes
+kenshin himura
+kaoru kamiya
+ned stark
+eddard stark
+catelyn stark
+cersei lannister
+robert baratheon
+daenerys targaryen
+khal drogo
+tyrion lannister
+sansa stark
+aragorn
+arwen
+samwise gamgee
+rosie cotton
+anakin skywalker
+padme amidala
+padmé amidala
+romeo montague
+juliet capulet
+othello
+desdemona
+macbeth
+lady macbeth
+gertrude@hamlet
+claudius@hamlet
+odysseus
+penelope@odyssey|odysseus|greek|myth
+zeus
+hera
+hades@greek|myth|olymp
+persephone
+hephaestus
+aphrodite
+odin
+frigg
+loki@norse|myth
+sigyn
+elizabeth bennet
+fitzwilliam darcy
+mr darcy
+jane eyre
+edward rochester
+mr rochester
+anna karenina
+emma bovary
+charles bovary
+daisy buchanan
+tom buchanan
+ross geller
+chandler bing
+monica geller
+phoebe buffay
+marshall eriksen
+lily aldrin
+jim halpert
+pam beesly
+michael scott@office
+phil dunphy
+claire dunphy
+jay pritchett
+gloria pritchett
+mitchell pritchett
+cameron tucker
+walter white
+skyler white
+tony soprano
+carmela soprano
+frank underwood
+claire underwood
+don draper
+betty draper
+ray barone
+debra barone
+al bundy
+peggy bundy
+cliff huxtable
+clair huxtable
+ricky ricardo
+lucy ricardo
+ralph kramden
+alice kramden
+archie bunker
+edith bunker
+carl winslow
+tim taylor@home_improvement
+jill taylor
+dagwood bumstead
+blondie bumstead
+hagar the horrible
+reed richards
+sue storm
+susan storm
+scott summers
+jean grey
+peter parker
+mary jane watson
+black bolt
+medusa@inhumans|marvel
+vision@marvel
+aquaman
+arthur curry
+mera@aquaman|dc
+barry allen
+iris west
+green arrow
+oliver queen
+black canary
+luke cage
+jonathan kent
+martha kent
+jor-el
+lara lor-van
+thomas wayne
+martha wayne
+ben parker
+may parker
+aunt may
+uncle ben
+vernon dursley
+petunia dursley
+arthur weasley
+molly weasley
+james potter
+lily potter
+harry potter
+ginny weasley
+ron weasley
+hermione granger
+lucius malfoy
+narcissa malfoy
+jack torrance
+wendy torrance
+hiccup horrendous haddock
+astrid hofferson
+eugene fitzherbert
+flynn rider
+rapunzel
+cinderella
+snow white
+ariel@little_mermaid
+prince eric
+aurora@sleeping_beauty
+prince phillip
+jasmine@aladdin
+aladdin
+tiana@princess_and_the_frog|disney
+prince naveen
+belle@beauty_and_the_beast
+kratos@god_of_war
+john marston
+abigail marston
+nathan drake
+elena fisher
+ken masters
+guile
+bandit heeler
+chilli heeler
+daddy pig
+mummy pig
+gru@despicable|minions
+lucy wilde
+king triton
+mufasa
+superman
+clark kent
+lois lane
+king arthur
+guinevere
+mr potato head
+mrs potato head
+pa ingalls
+caroline ingalls
+charles ingalls
+mr bennet
+mrs bennet
+george banks
+winifred banks
+john smith@mr_&_mrs|mr_and_mrs
+jane smith@mr_&_mrs|mr_and_mrs
+nick dunne
+amy dunne
+gomez
+elizabeth swann
+will turner
+king hamlet
+tevye
+golde@fiddler
+captain von trapp
+georg von trapp
+maria von trapp
+hank schrader
+marie schrader
+kim wexler
+jimmy mcgill
+saul goodman

@@ -1,0 +1,272 @@
+ryu@street_fighter|capcom
+ken masters
+chun-li
+chun li
+guile
+m bison
+akuma@street_fighter|capcom
+cammy white
+cammy@street_fighter
+blanka
+zangief
+dhalsim
+e honda
+sagat
+vega@street_fighter
+balrog@street_fighter
+juri han
+sakura kasugano
+dan hibiki
+cody travers
+luke sullivan
+jamie siu
+kimberly jackson
+scorpion@mortal_kombat
+sub-zero
+liu kang
+raiden@mortal_kombat
+sonya blade
+johnny cage
+kitana
+mileena
+shao kahn
+goro@mortal_kombat
+kano@mortal_kombat
+jax briggs
+kung lao
+shang tsung
+jin kazama
+kazuya mishima
+heihachi mishima
+paul phoenix
+nina williams
+king@tekken
+yoshimitsu
+lars alexandersson
+hwoarang
+marshall law
+kuma@tekken
+panda@tekken
+kyo kusanagi
+iori yagami
+terry bogard
+mai shiranui
+andy bogard
+sol badguy
+ky kiske
+may@guilty_gear
+mario@mario|nintendo
+luigi@mario|nintendo
+link@zelda|nintendo
+pikachu@pok
+kirby
+samus aran
+fox mccloud
+donkey kong
+ness@earthbound|mother
+captain falcon
+yoshi
+jigglypuff@pok
+bowser
+princess peach
+princess zelda
+sonic the hedgehog
+solid snake
+cloud strife
+sephiroth
+steve@minecraft
+sora@kingdom_hearts
+pac-man
+mega man
+simon belmont
+joker@persona
+hero@dragon_quest
+banjo@banjo
+kazuya@tekken
+ganondorf
+marth@fire_emblem
+ike@fire_emblem
+roy@fire_emblem
+lucina
+robin@fire_emblem
+meta knight
+king dedede
+wario
+olimar
+captain olimar
+villager@animal_crossing
+isabelle@animal_crossing
+inkling
+ridley@metroid
+incineroar@pok
+lucario@pok
+greninja@pok
+mewtwo@pok
+pit@kid_icarus
+palutena
+shulk
+pyra
+mythra
+min min
+sans@undertale
+goku
+son goku
+vegeta
+cell@dragon_ball
+frieza
+majin buu
+gohan
+piccolo@dragon_ball
+trunks@dragon_ball
+android 18
+android 17
+android 16
+broly
+goku black
+gogeta
+vegito
+beerus
+hit@dragon_ball
+jiren
+kid buu
+bardock
+cooler@dragon_ball
+nappa
+ginyu
+yamcha
+tien shinhan
+krillin
+morrigan aensland
+felicia@darkstalkers
+demitri maximoff
+jedah dohma
+hsien-ko
+lei-lei
+dante@devil_may_cry
+spider-man@marvel_vs|marvel
+wolverine@marvel|x-men
+deadpool
+magneto
+storm@x-men|marvel
+iron man@marvel
+captain america
+hulk@marvel
+thor@marvel
+dormammu
+batman@injustice|dc
+superman@injustice|dc
+wonder woman
+the flash
+harley quinn
+the joker@injustice|dc|batman
+aquaman
+green lantern
+black adam
+nightwing
+catwoman
+ragna the bloodedge
+noel vermillion
+jin kisaragi
+hakumen
+potemkin
+faust@guilty_gear
+millia rage
+baiken
+ramlethal valentine
+giovanna
+nagoriyuki
+jack-o
+bridget@guilty_gear
+zato-1
+chipp zanuff
+axl low
+leo whitefang
+kasumi@dead_or_alive
+ayane@dead_or_alive
+hitomi@dead_or_alive
+ryu hayabusa
+helena douglas
+christie@dead_or_alive
+lei fang
+tina armstrong
+mitsurugi
+sophitia alexandra
+cassandra alexandra
+taki@soulcalibur
+nightmare@soulcalibur
+siegfried schtauffen
+ivy valentine
+xianghua
+kilik
+voldo
+astaroth
+maxi@soulcalibur
+yoshimitsu@soulcalibur
+jago@killer_instinct
+fulgore
+glacius
+orchid@killer_instinct
+spinal@killer_instinct
+sabrewulf
+t j combo
+akira yuki
+jacky bryant
+pai chan
+sarah bryant
+kage-maru
+wolf hawkfield
+lau chan
+dural
+ryo sakazaki
+robert garcia
+king@art_of_fighting
+leona heidern
+ralf jones
+clark still
+athena asamiya
+sie kensou
+kim kaphwan
+chang koehan
+choi bounge
+billy kane
+geese howard
+rugal bernstein
+k'@king_of_fighters|kof
+kula diamond
+k dash
+benimaru nikaido
+goro daimon
+chizuru kagura
+yuri sakazaki
+joe higashi
+mr karate
+takuma sakazaki
+haohmaru
+nakoruru
+ukyo tachibana
+genjuro kibagami
+charlotte@samurai_shodown
+galford
+hanzo hattori@samurai_shodown
+ruby rose@rwby|cross_tag
+yang xiao long
+weiss schnee
+blake belladonna
+naruto uzumaki
+sasuke uchiha
+ichigo kurosaki
+monkey d luffy
+luffy
+jotaro kujo
+dio brando
+joseph joestar
+giorno giovanna
+jonathan joestar
+asuna@sword_art|sao
+kirito
+akame@akame_ga_kill
+gon freecss
+killua zoldyck
+hisoka@hunter|hxh
+ken@street_fighter
+ryu hoshi
