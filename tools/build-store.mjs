@@ -10,6 +10,7 @@
 //   store/meta.json    build date, counts, shard count
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
+import { wdTags, catTags, catQ, CATRE, TROPECATS } from './struct-tags.mjs'; // structured answers: Wikidata facts and category lists, see that file
 
 const UA = 'WhosThatGame/1.0 (https://github.com/ABSOLUTELY-NOT-EDEN/whos-that; store builder)';
 const SHARDS = +(process.env.SHARDS || 2048), SRC = process.env.SRC || 'source', LIMIT = +(process.env.LIMIT || 0), OUT = process.env.OUT || 'store';
@@ -96,12 +97,17 @@ const FDKEEP = /^(family|relatives?|parents?|father|mother|siblings?|brothers?|s
 const wtPlain = s => s.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/gi, '').replace(/\{\{\s*ref\b[^{}]*\}\}/gi, '').replace(/<sup>\s*\(([^)<]*)\)\s*<\/sup>/gi, ' ($1)')
   .replace(/\[\[(?:file|image):[^\]]*\]\]/gi, '').replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, '$1').replace(/\[https?:\S+ ([^\]]+)\]/g, '$1')
   .replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*\}\}/g, '').replace(/'{2,3}/g, '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#?\w+;/g, ' ');
+const boxRows = wt => { const rows = []; for (const m of wt.matchAll(/^\|\s*([A-Za-z][\w ]{0,25}?)\s*=\s*(.+)$/gm)) { const k = m[1].trim().toLowerCase(); if (FDKEEP.test(k)) rows.push(`<h3>${k}</h3>${wtPlain(m[2]).trim().replace(/\n/g, '<br>')}<br>`); } return rows; };
+const boxOf = rows => { try { return rows.length ? E.boxFacts('<aside>' + rows.join('') + '</aside>').slice(0, 600) : ''; } catch { return ''; } };
+// Categories that some question reads first: the API lists them A-Z, and "Twins", "Widows", "Deceased" came after the 40th
+let CATREL = null; const catRank = c => { CATREL ||= new RegExp([...ASKS.filter(p => p.k && p.k[0] != 'g').map(p => p.k[1].source), '\\b(deceased|dead|males?|females?|male characters|female characters)\\b'].join('|'), 'i');
+  return [...c.filter(k => CATREL.test(k)), ...c.filter(k => !CATREL.test(k))]; };
 function fdFactsOf(pg) {
-  const wt = pg.revisions?.[0]?.slots?.main?.['*'] || '', c = (pg.categories || []).map(k => k.title.replace(/^Category:/, '')), rows = [];
-  for (const m of wt.matchAll(/^\|\s*([A-Za-z][\w ]{0,25}?)\s*=\s*(.+)$/gm)) { const k = m[1].trim().toLowerCase(); if (FDKEEP.test(k)) rows.push(`<h3>${k}</h3>${wtPlain(m[2]).trim().replace(/\n/g, '<br>')}<br>`); }
-  let box = ''; try { box = rows.length ? E.boxFacts('<aside>' + rows.join('') + '</aside>') : ''; } catch {}
+  const wt = pg.revisions?.[0]?.slots?.main?.['*'] || '', c = catRank((pg.categories || []).map(k => k.title.replace(/^Category:/, '')));
   const t = (pg.pageprops?.fandomdescription || wtPlain(wt.replace(/^[\s\S]*?\n\}\}\s*\n/, '')).replace(/\s+/g, ' ')).replace(/\[\d+\]/g, '').trim();
-  return { t: t.slice(0, 900), c: c.slice(0, 40), box: box.slice(0, 600) };
+  const im = wt.match(/\{\{\s*(:?)\s*(Infobox:[^{}|\n]+?)\s*(?:\|[^{}]*)?\}\}/i), inc = im && (im[1] ? '' : 'Template:') + im[2]; // the box lives on its own page (Naruto wiki: {{:Infobox:Itachi Uchiha}})
+  const xc = c.slice(40).filter(k => Object.values(CATRE).some(re => re.test(k))).slice(0, 40); // trait categories past the first 40 (struct-tags reads them)
+  return { t: t.slice(0, 900), c: c.slice(0, 40), ...(xc.length ? { xc } : {}), box: boxOf(boxRows(wt)), ...(inc ? { inc: inc.trim() } : {}) };
 }
 // fetch what isn't cached yet, wiki by wiki; stops at `until` (a time)
 async function fdFetch(pairs, until, workers = 6) {
@@ -111,14 +117,30 @@ async function fdFetch(pairs, until, workers = 6) {
   let done = 0, got = 0;
   await pool(batches, workers, async ([w, ts]) => {
     if (Date.now() > until || late()) return;
-    const j = await get(`https://${w}.fandom.com/api.php?format=json&redirects=1&action=query&prop=pageprops|categories|revisions&rvprop=content&rvslots=main&rvsection=0&ppprop=fandomdescription&clshow=!hidden&cllimit=max&titles=`
-      + encodeURIComponent(ts.map(t => t.replace(/_/g, ' ')).join('|')), {}, 2).catch(() => null);
+    const url = `https://${w}.fandom.com/api.php?format=json&redirects=1&action=query&prop=pageprops|categories|revisions&rvprop=content&rvslots=main&rvsection=0&ppprop=fandomdescription&clshow=!hidden&cllimit=max&titles=`
+      + encodeURIComponent(ts.map(t => t.replace(/_/g, ' ')).join('|'));
+    const j = await get(url, {}, 2).catch(() => null);
     if (!j?.query) return;
+    // cllimit counts categories across all 50 pages (500 at most): the rest come in more parts, or later pages get none
+    for (let n = 0; j.continue?.clcontinue && n < 8; n++) {
+      const k = await get(url + Object.entries(j.continue).map(([a, b]) => `&${a}=${encodeURIComponent(b)}`).join(''), {}, 2).catch(() => null);
+      if (!k?.query) break;
+      for (const pg of Object.values(k.query.pages || {})) { const o = j.query.pages?.[pg.pageid]; if (o && pg.categories) o.categories = [...(o.categories || []), ...pg.categories]; }
+      j.continue = k.continue;
+    }
     const back = {}; for (const r of [...(j.query.normalized || []), ...(j.query.redirects || [])]) back[r.to] = [...(back[r.to] || []), r.from, ...(back[r.from] || [])];
+    const vs = [];
     for (const pg of Object.values(j.query.pages || {})) {
       if (pg.missing !== undefined || !pg.title) continue;
-      const v = fdFactsOf(pg); got++;
+      const v = fdFactsOf(pg); got++; vs.push(v);
       for (const t of new Set([pg.title, ...(back[pg.title] || []).flatMap(x => [x, ...(back[x] || [])])])) { FDP.set(w + ':' + t, v); FDP.set(w + ':' + t.replace(/ /g, '_'), v); }
+    }
+    const inc = vs.filter(v => v.inc); // their boxes, from the box pages, 50 a call
+    for (let i = 0; i < inc.length; i += 50) {
+      const b = inc.slice(i, i + 50), k = await get(`https://${w}.fandom.com/api.php?format=json&redirects=1&action=query&prop=revisions&rvprop=content&rvslots=main&titles=` + encodeURIComponent(b.map(v => v.inc).join('|')), {}, 2).catch(() => null);
+      const by = {}; for (const pg of Object.values(k?.query?.pages || {})) if (pg.title) by[pg.title] = pg.revisions?.[0]?.slots?.main?.['*'] || '';
+      for (const r of k?.query?.normalized || []) if (by[r.to] != null) by[r.from] = by[r.to];
+      for (const v of b) { const wt = by[v.inc]; if (wt) { const box = boxOf(boxRows(wt)); if (box) v.box = (v.box ? v.box + ' ' : '') + box; } delete v.inc; }
     }
     for (const t of ts) if (!FDP.has(w + ':' + t)) FDP.set(w + ':' + t, null); // no such page
     if (++done % 500 == 0) { FDP.save(); log(`  fan-wiki pages: ${done}/${batches.length} calls`); }
@@ -133,10 +155,149 @@ let netCalls = 0;
 const ctx = vm.createContext({ self: {}, console, setTimeout, clearTimeout, AbortController, URL, fetch: () => { netCalls++; return Promise.reject(new Error('no network in the store builder')); } });
 vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
 vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
-const E = vm.runInContext('({P,fits,rarity,evFrom,boxFacts,alMap,norm,fameOf,LINK_I,LINK_W,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
+const E = vm.runInContext('({P,fits,rarity,evFrom,boxFacts,alMap,norm,fameOf,LINK_I,LINK_W,LINK_X,XA,XB,fdPick,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
 const { norm } = E;
 const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n && !p.off), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
 log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
+
+// ---------- trait text: what the rest of a page says about how they look, what they can do and what happens to them ----------
+// The lead and the box rarely say "he has a scar" or "she dies": the Appearance/Abilities sections and the story do. Only the
+// sentences that some trait question's own pattern matches are kept (a few hundred characters a page), and only where the
+// sentence is about them: in Appearance/Abilities/Personality sections any sentence not led by someone else's name; in the
+// story, only sentences whose subject is their name or he/she/they. engine.js reads them as ev.xa (XA questions) and ev.xb (XB).
+// (tests: /home/claude/swarm/ideaRead/test/tt.test.mjs loads everything from here to "end trait text")
+const TT = (() => {
+  const TA = E.P.filter(p => p.k && !p.n && E.XA.test(p.id)), TB = E.P.filter(p => p.k && !p.n && E.XB.test(p.id));
+  const UA = new RegExp(TA.map(p => p.k[1].source).join('|'), 'i'), UB = new RegExp(TB.map(p => p.k[1].source).join('|'), 'i');
+  const H_SKIP = /\b(other (media|versions?|appearances)|adaptations?|in (popular )?culture|merchandis\w*|toys?|legacy|cultural|development|creation|conception|concept|casting|portray\w*|voice[sd]?|actors?|actress|cast|references|notes|sources|see also|external links|further reading|gallery|galleries|trivia|quotes?|navigation|behind the scenes|production|video games?|non-canon|crossovers?|etymology|names?|relationships?|family tree|images?|navbox|footnotes|citations|bibliography|in other|alternate|alternative|what if|parod\w*|fan|cameos?|references in)\b/i;
+  const H_A = /\b(appearance|description|physical|design|personality|characteristics|traits?|abilities|powers?|skills?|equipment|weapons?|arsenal|techniques?|fighting style|combat|magic|biology|anatomy|attributes|stats|statistics|profile|transformations?|forms?)\b/i;
+  const H_C = /\b(reception|analysis|critic\w*|characteri[sz]ation|themes?|interpretations?)\b/i;
+  const NEG = /\b(not|never|no longer|unlike|nor|neither|rather than|instead of|falsely|rumou?red|supposedly|allegedly|mistaken\w*|pretend\w*|disguis\w*|fak(e|ed|es|ing)|nearly|almost|attempt\w*|tries to|tried to|wants? to|wanted to|plans? to|planned to|threaten\w*|dream\w*|illusions?|hallucinat\w*|what if|parod\w*|nicknamed?|if)\b|n't\b/i;
+  const PRON = /^(he|she|they|it)$/i, POSS = /^(his|her|their|its)$/i;
+  const COMMON = /^(a|an|the|in|on|at|during|after|before|as|when|while|like|following|since|due|despite|being|having|over|under|with|without|from|upon|throughout|later|initially|originally|currently|previously|also|however|additionally|furthermore|moreover|eventually|soon|then|now|both|one|two|three|this|these|that|those|there|because|although|though|once|by|for|to|of|each|all|some|many|most|another|other|several|whereas|thus|meanwhile|afterwards|afterward|ultimately|finally|still|even|only|instead|beneath|underneath|around|near|between|among|across|along|behind|inside|outside|his|her|their|its|he|she|they|it|unlike|due|years|later|according|aside|apart|besides|given|here|in|throughout|toward|towards|until|upon|within|yet|so|but|and|or|since|whether|what|which|who|whose|where|how|why|because|left|right|upper|lower|large|small|long|short|several|numerous|various|multiple|scars?|wounds?)$/i;
+  const STOPN = /^(the|of|and|mr|mrs|ms|dr|sir|lord|lady|king|queen|captain|master|doctor|professor|general|prince|princess|saint|san|von|van|de|del|la|le|da|di|du|jr|sr|iii|ii|mister|miss|madam|madame|old|young|little|big|great|black|white|red|blue|green)$/i;
+  const toks = names => new Set(names.flatMap(n => String(n || '').replace(/\s*\([^)]*\)\s*$/, '').split(/[^\p{L}\p{N}'’-]+/u)).map(w => w.replace(/['’]s$/, '').toLowerCase()).filter(w => w.length >= 3 && !STOPN.test(w)));
+  const words = s => s.replace(/^["'“‘(\[]+/, '').split(/\s+/).slice(0, 6).map(w => w.replace(/[^\p{L}\p{N}'’-]/gu, '').replace(/['’]s$/, ''));
+  // about them? strict: their name or he/she/they is the first name-like word of the sentence (or of the main clause after
+  // an opening phrase: "In the final battle Hiccup loses…", "After Maude's death, Ned…"); someone else's name first: no
+  const first = w => { for (const x of w) { if (T_.has(x.toLowerCase()) || PRON.test(x)) return true; if (/^\p{Lu}/u.test(x) && !COMMON.test(x)) return false; } return false; };
+  let T_ = new Set();
+  const leads = (s, T) => { T_ = T; const ws = [words(s)]; const k = s.indexOf(','); if (k > 0 && k < 90) ws.push(words(s.slice(k + 1))); return ws.some(first); };
+  // lenient (Appearance/Abilities, where nearly every sentence is about them): anything not led by someone else's name
+  const notOther = (s, T) => { const w = words(s); if (w.slice(0, 3).some(x => T.has(x.toLowerCase()))) return true;
+    const a = w[0] || ''; return !(/^\p{Lu}/u.test(a) && !COMMON.test(a)); };
+  const sents = t => t.split(/(?<=[.!?])["”’)]*\s+(?=["“‘(]?[\p{Lu}0-9])/u).map(x => x.trim()).filter(x => x.length > 8);
+  const snip = (s, m) => { if (s.length <= 260) return s; const i = Math.max(0, (m.index || 0) - 130); return s.slice(i, i + 260); };
+  // someone's name that is also a trait word ("killed by Scar", "the Black Widow program") is a name, not a trait
+  const mask = s => s.replace(/(?<=[\p{L}\p{N},;:)] )(?:\p{Lu}[\p{L}'’-]*)(?: \p{Lu}[\p{L}'’-]*)*/gu, m => UA.test(m) || UB.test(m) ? m.replace(/\p{L}/gu, 'x') : m);
+  // pick sentences out of [{h, t}] sections; lead = true: the first section is the lead (already read whole elsewhere: skipped)
+  function pick(secs, names, { lead = true, lenientStory = false } = {}) {
+    const T = toks(names), A = [], B = [], I = [], per = {};
+    // their name as the subject becomes he/she (the page's own usage), so "Bradley is killed" reads as "he is killed" to the patterns
+    const all = secs.map(x => x.t).join(' '), nh = (all.match(/\b(he|his|him|himself)\b/gi) || []).length, ns = (all.match(/\b(she|her|hers|herself)\b/gi) || []).length,
+      pr = nh > 2 * ns ? 'he' : ns > 2 * nh ? 'she' : '', esc = [...T].map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'),
+      NM = pr && esc ? new RegExp(`(?<![\\p{L}'’])(?:(?:${esc})[\\s.]*)+(?=\\s+(?:is|was|gets|got|has|had|dies|died|becomes|became|returns|returned|loses|lost|wears|wore|can|could|sacrifices|sacrificed|betrays|betrayed|\\p{Ll}+s|\\p{Ll}+ed)\\b)`, 'giu') : null;
+    const he = s => NM ? s.replace(NM, pr) : s;
+    const add = (L, s, Q) => { const t = he(s); for (const p of Q) { const m = t.match(p.k[1]); if (m && (per[p.id] = (per[p.id] || 0) + 1) <= 2) { L.push(snip(t, m)); return true; } } return false; };
+    secs.forEach((x, k) => {
+      if (k == 0 && lead && !x.h) return;
+      const h = x.h || '', kind = H_SKIP.test(h) ? '' : H_A.test(h) ? 'a' : H_C.test(h) ? 'c' : 'b';
+      if (!kind) return;
+      for (const s0 of sents(x.t)) {
+        if (s0.length > 600 || NEG.test(s0)) continue;
+        const s = mask(s0);
+        const ub = UB.test(s) || UB.test(he(s)), ua = UA.test(s) || UA.test(he(s));
+        if (!ua && !ub && !/\b(is|was|becomes|became|appears as|takes the form of|resembles|transforms into)\s+(a|an)\b/i.test(s)) continue;
+        if (kind == 'a') { if (!notOther(s, T)) continue; if (ua) add(A, s, TA); if (ub && leads(s, T)) add(B, s, TB); }
+        else if (kind == 'c') { if (!s.split(/\W+/).some(w => T.has(w.toLowerCase()))) continue; if (ua) add(A, s, TA); if (ub) add(B, s, TB); }
+        else { if (!(lenientStory ? notOther(s, T) : leads(s, T))) continue; if (ub) add(B, s, TB); if (ua && leads(s, T)) add(A, s, TA); }
+        if (leads(s, T) && I.join('; ').length < 240) // what they are: "Sir Dan is a skeletal knight", "takes the form of a giant fox"
+          for (const m of s.matchAll(/\b(?:is|was|becomes|became|appears as|takes the form of|resembles|transforms into)\s+(?:a|an)\s+([^,;:.()"]{3,70})/gi))
+            I.push(m[1].replace(/\s+\b(who|which|that|whose|of|from|in|with|and|but|whom|where|when|for|to|by|after|before|until|because|named|called)\b[\s\S]*$/i, '').trim());
+      }
+    });
+    const cut = (L, n) => { let o = ''; for (const s of L) { if (o.length + s.length > n) break; o += (o ? ' | ' : '') + s; } return o; };
+    const r = { a: cut(A, 900), b: cut(B, 900), i: cut([...new Set(I.filter(Boolean))], 240) };
+    return r.a || r.b || r.i ? r : null;
+  }
+  // wikitext -> [{h: "Parent / Child heading", t: plain text}]
+  function sections(wt) {
+    let s = String(wt || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/gi, '').replace(/<(gallery|tabber|mainpage|imagemap|math|syntaxhighlight|timeline|score)[\s\S]*?<\/\1>/gi, '')
+      .replace(/\{\{\s*(?:nihongo\w*|nowrap|nobr|small|visible anchor|w|sic|smallcaps|ill|un|plain ?link|ruby)\s*\|\s*([^{}|]*)[^{}]*\}\}/gi, '$1')
+      .replace(/\{\{\s*lang\s*\|[^{}|]*\|\s*([^{}|]*)[^{}]*\}\}/gi, '$1');
+    for (let n = 0; n < 8 && /\{\{[^{}]*\}\}/.test(s); n++) s = s.replace(/\{\{[^{}]*\}\}/g, '');
+    s = s.replace(/\{\|[\s\S]*?\n\|\}/g, '').replace(/\[\[(?:file|image|category|media):[^\[\]]*(?:\[\[[^\]]*\]\][^\[\]]*)*\]\]/gi, '')
+      .replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, '$1').replace(/\[https?:\S+ ([^\]]+)\]/g, '$1').replace(/\[https?:\S+\]/g, '')
+      .replace(/'{2,}/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&#?\w+;/g, ' ').replace(/__\w+__/g, '');
+    const out = [], stack = []; let buf = [];
+    const flush = () => { const t = buf.join(' ').replace(/\s+/g, ' ').trim(); if (t) out.push({ h: stack.map(x => x[1]).join(' / '), t }); buf = []; };
+    for (const line of s.split('\n')) {
+      const m = line.match(/^(={2,6})\s*(.+?)\s*\1\s*$/);
+      if (m) { flush(); while (stack.length && stack.at(-1)[0] >= m[1].length) stack.pop(); stack.push([m[1].length, m[2].trim()]); continue; }
+      if (/^\s*[|!{}]/.test(line)) continue; // leftover table or template rows
+      buf.push(/^\s*[*#:;]/.test(line) ? line.replace(/^\s*[*#:;]+\s*/, '') + (/[.!?]\s*$/.test(line) ? '' : '.') : line);
+    }
+    flush();
+    return out;
+  }
+  // a plain lead ("…sentence 4. Sentence 5…"): the sentences after the first n, as a story section about them
+  const rest = (t, n) => { const l = sents(t || ''); return l.length > n ? [{ h: 'lead', t: l.slice(n).join(' ') }] : []; };
+  // merge two results
+  const join = (...rs) => { const o = { a: '', b: '', i: '' }; for (const r of rs) if (r) for (const k of 'abi') if (r[k]) o[k] = (o[k] ? o[k] + ' | ' : '') + r[k]; return o.a || o.b || o.i ? o : null; };
+  return { pick, sections, rest, join, sents, toks, H_A };
+})();
+// ---------- end trait text ----------
+
+// Fan-wiki pages' Appearance / Abilities / Personality sections, as trait text ('wiki:Page' -> {a,b,i} or 0), kept 120 days.
+// A page's sections can only be asked for by number, and a whole page is ~40 KB, so each wiki's layout is learnt from 20
+// whole pages (which section numbers are usually Appearance/Abilities), then only those sections are fetched, 50 pages a
+// call. Pages under 1.5 KB (stubs: the summary already read is all there is) are skipped.
+const FDX = buckets('fdx', 1500, 120), FDXL = buckets('fdxl', 20, 120);
+const fxGet = (w, t) => (w && t && (FDX.get(w + ':' + t) || FDX.get(w + ':' + t.replace(/ /g, '_')))) || null;
+async function fdxFetch(pairs, until, workers = 4) {
+  const byWiki = new Map();
+  for (const [w, t] of pairs) if (!FDX.has(w + ':' + t) && fdGet(w, t) !== NONE) (byWiki.get(w) || byWiki.set(w, new Set()).get(w)).add(t);
+  let calls = 0, read = 0;
+  const api = (w, q) => (calls++, get(`https://${w}.fandom.com/api.php?format=json&redirects=1&action=query&${q}`, {}, 2).catch(() => null));
+  const tq = b => encodeURIComponent(b.map(t => t.replace(/_/g, ' ')).join('|'));
+  const asked = (j, b) => { const back = {}; for (const r of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) back[r.to] = [...(back[r.to] || []), r.from, ...(back[r.from] || [])];
+    const m = {}; for (const pg of Object.values(j.query?.pages || {})) if (pg.title && pg.missing === undefined) for (const t of [pg.title, ...(back[pg.title] || [])]) m[t] = pg; return m; };
+  const put = (w, t, r) => { FDX.set(w + ':' + t, r || 0); FDX.set(w + ':' + t.replace(/ /g, '_'), r || 0); if (r) read++; };
+  const name = t => t.replace(/_/g, ' ').replace(/\s*\([^)]*\)\s*$/, '');
+  async function section(w, b, k, out) { // section k of these pages; one page without it fails the call: halve and retry
+    if (!b.length) return;
+    const j = await api(w, `prop=revisions&rvprop=content&rvslots=main&rvsection=${k}&titles=${tq(b)}`);
+    if (!j) return;
+    if (j.error) { if (b.length > 1) { const h = b.length >> 1; await section(w, b.slice(0, h), k, out); await section(w, b.slice(h), k, out); } return; }
+    const m = asked(j, b); for (const t of b) { const wt = m[t.replace(/_/g, ' ')]?.revisions?.[0]?.slots?.main?.['*']; if (wt) (out[t] ||= []).push(...TT.sections('\n' + wt)); }
+  }
+  await pool([...byWiki], workers, async ([w, set]) => {
+    let ts = [...set], L = FDXL.get(w);
+    if (Date.now() > until || late()) return;
+    if (!L || ts.length <= 20) { // learn the layout from 20 whole pages (and read those pages whole)
+      const b = ts.slice(0, 20), j = await api(w, `prop=revisions&rvprop=content&rvslots=main&titles=${tq(b)}`);
+      if (!j?.query) return;
+      const m = asked(j, b), cnt = {}; let n = 0;
+      for (const t of b) { const wt = m[t.replace(/_/g, ' ')]?.revisions?.[0]?.slots?.main?.['*'];
+        if (!wt) { put(w, t, 0); continue; } n++;
+        [...wt.matchAll(/^(={1,6})\s*(.+?)\s*\1\s*$/gm)].forEach((h, i) => { if (TT.H_A.test(h[2])) cnt[i + 1] = (cnt[i + 1] || 0) + 1; });
+        put(w, t, TT.pick(TT.sections(wt), [name(t)])); }
+      if (!L) { L = Object.entries(cnt).filter(([, v]) => v >= Math.max(2, n * .25)).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => +x[0]); FDXL.set(w, L); }
+      ts = ts.slice(20);
+    }
+    for (let i = 0; i < ts.length && L.length; i += 50) {
+      if (Date.now() > until || late()) break;
+      const b = ts.slice(i, i + 50), sz = await api(w, `prop=revisions&rvprop=size&titles=${tq(b)}`);
+      if (!sz?.query) continue;
+      const m = asked(sz, b), big = b.filter(t => (m[t.replace(/_/g, ' ')]?.revisions?.[0]?.size || 0) >= 1500), out = {};
+      for (const k of L) await section(w, big, k, out);
+      for (const t of b) put(w, t, out[t] ? TT.pick(out[t], [name(t)], { lead: false }) : 0);
+      await sleep(100);
+    }
+    if (calls > 0 && calls % 2000 < 3) FDX.save();
+  });
+  FDX.save(); FDXL.save(); log(`  fan-wiki trait sections: ${read} pages with trait text (${calls} calls${Date.now() > until ? ', stopped for time: carrying on next build' : ''})`);
+}
 
 // ---------- Wikidata "truthy" values (what wdt: means: preferred rank if any, else normal) ----------
 const truthy = (e, P) => { const s = (e?.claims?.[P] || []).filter(x => x.rank != 'deprecated' && x.mainsnak?.snaktype == 'value'); const pr = s.filter(x => x.rank == 'preferred'); return pr.length ? pr : s; };
@@ -278,7 +439,7 @@ for (const e of chars) {
   ids(e, 'P19').forEach(x => PL.add(x));
   const vi = E.LINK_I.flatMap(P => ids(e, P)), vw = E.LINK_W.flatMap(P => ids(e, P));
   [...new Set([...vi, ...vw])].slice(0, 50).forEach(x => LBL.add(x));
-  ['P7047', 'P463'].flatMap(P => ids(e, P)).forEach(x => LBL.add(x));
+  ['P7047', 'P463', 'P1050', 'P1552', 'P5800', 'P9071', 'P2563'].flatMap(P => ids(e, P)).forEach(x => LBL.add(x)); // + the facts structured answers read by label (all abilities, not just the first 50 links)
 }
 log(`${W1.size} works, ${PL.size} places, ${LBL.size} linked items`);
 const WK = await entities([...W1], 'labels|descriptions|sitelinks|claims', new Map(), 3);
@@ -300,6 +461,7 @@ log(`subclass sets for ${Object.keys(CL).length}/${targets.size} classes`);
 
 // ---------- 5. Wikipedia: lead text and category tags ----------
 const WP = new Map(); // title -> {t,c}
+const CHW = new Map(); for (const e of chars) { const t = e.sitelinks?.enwiki?.title; if (t) CHW.set(t, [e.labels.en.value, ...(e.aliases?.en || []).map(a => a.value)].slice(0, 6)); }
 {
   const WC = buckets('wp', 400, 25), all = [...new Set(chars.map(e => e.sitelinks?.enwiki?.title).filter(Boolean))], batches = [];
   for (const t of all) if (WC.has(t)) WP.set(t, WC.get(t));
@@ -312,9 +474,9 @@ const WP = new Map(); // title -> {t,c}
       const j = await get('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts|categories&exintro=1&explaintext=1&exlimit=20&clshow=!hidden&cllimit=max&titles='
         + encodeURIComponent(b.join('|')) + Object.entries(cont).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('')).catch(() => null);
       if (!j) break;
-      for (const r of j.query?.redirects || []) redir[r.to] = r.from;
+      for (const r of j.query?.redirects || []) { redir[r.to] = r.from; (WP.get(r.from) || WP.set(r.from, { t: '', c: [] }).get(r.from)).r = r.to; }
       for (const pg of Object.values(j.query?.pages || {})) {
-        const t = redir[pg.title] || pg.title, o = WP.get(t) || { t: '', c: [] };
+        const t = redir[pg.title] || pg.title, o = WP.get(t) || { t: '', c: [] }; o.r ||= redir[pg.title] ? pg.title : '';
         if (pg.extract && !o.t) o.t = pg.extract.slice(0, 3000);
         for (const k of pg.categories || []) o.c.push(k.title.replace(/^Category:/, ''));
         WP.set(t, o);
@@ -323,8 +485,57 @@ const WP = new Map(); // title -> {t,c}
     }
     if (++done % 200 == 0) log(`  wikipedia: ${done}/${batches.length}`);
   });
+  // A sitelink that redirects to "List of X characters" gets that list's categories above (the game reads them live too),
+  // so structured answers use only the redirect page's OWN categories (Wikipedia files many character redirects
+  // under "Fictional blind characters", "Fictional twins"…): one call per 50 redirects, no redirect-following.
+  const rd = titles.filter(t => WP.get(t)?.r), rb = []; for (let i = 0; i < rd.length; i += 50) rb.push(rd.slice(i, i + 50));
+  await pool(rb, 2, async b => {
+    const j = await get('https://en.wikipedia.org/w/api.php?action=query&format=json&prop=categories&clshow=!hidden&cllimit=max&titles=' + encodeURIComponent(b.join('|'))).catch(() => null);
+    for (const pg of Object.values(j?.query?.pages || {})) { const o = WP.get(pg.title); if (o) o.rc = (pg.categories || []).map(k => k.title.replace(/^Category:/, '')); }
+  });
   for (const t of titles) WC.set(t, WP.get(t) || { t: '', c: [] }); WC.save();
-  log(`${WP.size} Wikipedia articles (${titles.length} fetched)`);
+  log(`${WP.size} Wikipedia articles (${titles.length} fetched, ${rd.length} of them redirects)`);
+}
+
+// ---------- 5b. Wikipedia: the rest of the article, as trait text ----------
+// Whole articles' wikitext, 20 a call (the lead alone rarely says "scar", "blind", "dies"): only the sentences about them
+// that a trait question matches are kept ({a,b,i}, ~1 KB at most). A sitelink that redirects to "List of X characters#Them"
+// gets their own section of the list instead (s: read as their lead; the list's intro and categories are not about them).
+// Kept 90 days; a share of the time budget each build, carrying on where the last one stopped.
+const WPX = buckets('wpx', 400, 90);
+{
+  const all = [...new Set(chars.map(e => e.sitelinks?.enwiki?.title).filter(Boolean))], todo = all.filter(t => !WPX.has(t)), batches = [];
+  for (let i = 0; i < todo.length; i += 20) batches.push(todo.slice(i, i + 20));
+  const until = Date.now() + (DEADLINE - Date.now()) * +(process.env.WPX_SHARE || .12); let done = 0, calls = 0, secs = 0, readN = 0;
+  await pool(batches, 2, async b => {
+    if (Date.now() > until || late()) return;
+    let cont = {}; const got = {}, from = {}; // page -> wikitext; page -> [[asked title, #fragment]]
+    for (let n = 0; n < 20; n++) {
+      calls++;
+      const j = await get('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=revisions&rvprop=content&rvslots=main&titles='
+        + encodeURIComponent(b.join('|')) + Object.entries(cont).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('')).catch(() => null);
+      if (!j) return; // next build
+      const nz = {}; for (const r of j.query?.normalized || []) nz[r.to] = r.from;
+      for (const r of j.query?.redirects || []) (from[r.to] ||= []).push([nz[r.from] || r.from, r.tofragment || '']);
+      for (const pg of Object.values(j.query?.pages || {})) { const wt = pg.revisions?.[0]?.slots?.main?.['*']; if (wt) got[pg.title] = wt; if (nz[pg.title]) (from[pg.title] ||= []).push([nz[pg.title], '']); }
+      if (!j.continue) break; cont = j.continue;
+    }
+    for (const [title, wt] of Object.entries(got)) {
+      const S = TT.sections(wt), asks = [...(from[title] || []), ...(b.includes(title) ? [[title, '']] : [])];
+      for (const [t, frag] of asks) {
+        if (!frag) { WPX.set(t, TT.pick(S, [t.replace(/\s*\([^)]*\)$/, ''), ...(CHW.get(t) || [])]) || 0); continue; }
+        const f = norm(frag.replace(/_/g, ' ')), i = S.findIndex(x => norm(x.h.split(' / ').pop()) == f);
+        if (i < 0) { WPX.set(t, 0); continue; }
+        const own = S.filter(x => x.h == S[i].h || x.h.startsWith(S[i].h + ' / ')), nm = [frag.replace(/_/g, ' '), t.replace(/\s*\([^)]*\)$/, ''), ...(CHW.get(t) || [])];
+        const r = TT.pick(own.map((x, k) => ({ h: k ? x.h.slice(S[i].h.length + 3) : 'their section', t: x.t })), nm, { lead: false }) || {};
+        WPX.set(t, { ...r, s: own[0].t.slice(0, 1500) }); secs++;
+      }
+    }
+    for (const t of b) if (!WPX.has(t)) WPX.set(t, 0);
+    readN += b.length;
+    if (++done % 200 == 0) { WPX.save(); log(`  wikipedia articles: ${done}/${batches.length}`); }
+  });
+  WPX.save(); log(`Wikipedia articles read for trait text: ${readN} of ${todo.length} new (${calls} calls, ${secs} list-article sections)${Date.now() > until ? '; carrying on next build' : ''}`);
 }
 
 // ---------- 6. readers (only matters for the well known: caps at Rookie/Skilled) ----------
@@ -360,6 +571,18 @@ const REAL = new Set();
   log(`${analogs.size} fictional versions of ${people.size} real people; ${REAL.size} names left to the live check`);
 }
 
+// ---------- 7b. structured answers that live in qualifiers: widowed ("end cause: death of subject's spouse") and twins ----------
+// (the entity cache keeps no qualifiers; two small queries instead of refetching every character)
+const QUAL = await keep('wd-qualifiers.json', 25, async () => {
+  const widow = (await sparql(`SELECT DISTINCT ?c WHERE { ?c p:P26 ?s . ?s pq:P1534 wd:Q24037741 }`).catch(() => [])).map(b => qid(b.c.value));
+  const twin = (await sparql(`SELECT DISTINCT ?c WHERE { VALUES ?k { wd:Q108714555 wd:Q108714611 wd:Q116972152 wd:Q116972167 } ?c p:P3373/pq:P1039 ?k }`).catch(() => [])).map(b => qid(b.c.value)); // kinship: twin brother/sister, identical twin brother/sister
+  return { widow, twin };
+});
+const QUALS = Object.entries(QUAL).map(([q, l]) => [q, new Set(l)]);
+log(`qualifier answers: ${QUALS.map(([q, s]) => q + ' ' + s.size).join(', ')}`);
+let structN = 0;
+const addStruct = (Y, tags) => { for (const q of tags) if (!Y.includes(q)) { Y.push(q); structN++; } };
+
 // ---------- 8. work it all out, with the game's own code ----------
 const DW = d => new Set(norm(d || '').split(' ').filter(w => w.length > 3 && !/^(fictional|character|characters|from|with|that|series|film|films|novel|comic|comics|book|video|game|games|anime|manga|television|universe|franchise|appearing|created|main|protagonist|antagonist|version)$/.test(w)));
 const recs = [];
@@ -374,12 +597,13 @@ const recs = [];
   // their fan-wiki page, as the game finds it live: Wikidata's Fandom link, else the franchise wiki their description names
   const FWK = Object.keys(E.FW);
   for (const e of chars) {
-    const v = (e.claims?.P6262 || []).map(x => x.mainsnak?.datavalue?.value).find(v => typeof v == 'string' && /^[a-z0-9-]+:./.test(v));
+    const v = E.fdPick((e.claims?.P6262 || []).map(x => x.mainsnak?.datavalue?.value), e.descriptions?.en?.value); // the franchise's English wiki, not "gameofthrones:ru:…" or cosplay
     if (v) { const i = v.indexOf(':'); e.fdw = [v.slice(0, i), v.slice(i + 1)]; continue; }
     const d = norm(e.descriptions?.en?.value || ''), w = d && FWK.find(w => E.FW[w][1].test(d));
     if (w && e.labels?.en?.value) e.fdw = [w, e.labels.en.value.replace(/ /g, '_')];
   }
   await fdFetch(chars.filter(e => e.fdw && !e.real).map(e => e.fdw), Date.now() + (DEADLINE - Date.now()) * .3);
+  await fdxFetch(chars.filter(e => e.fdw && !e.real).sort((a, b) => b.fame - a.fame).map(e => e.fdw), Date.now() + (DEADLINE - Date.now()) * +(process.env.FDX_SHARE || .12)); // best known first
   let n = 0, unk = 0;
   for (const e of chars) {
     if (e.real) continue;
@@ -409,21 +633,28 @@ const recs = [];
     const st = Object.values(e.claims || {}).reduce((s, l) => s + l.length, 0);
     const names = [name, ...alias].flatMap(x => x.split(/[\s.]+/)).filter(w => w.length > 3).map(w => w.toLowerCase());
     const R = { st, nw: works.length, h: works[0] ? { n: works[0].n, sl: works[0].sl } : null, tl: works.some(w => names.some(x => w.n.toLowerCase().includes(x))) ? 1 : 0,
-      th: works[0] ? THEMED.filter(p => p.k[1].test(works[0].t)).map(p => p.id) : [] }; // rarity's "is the work about this?" per question
+      th: works[0] ? THEMED.filter(p => (p.k[1].ci || p.k[1]).test(works[0].t)).map(p => p.id) : [] }; // rarity's "is the work about this?" per question
     // evidence text, as gather() builds it: Wikidata, Wikipedia and their fan-wiki page (AniList is left to the live check)
     const le = {}; for (const i of [...new Set([...E.LINK_I.flatMap(P => ids(e, P)), ...E.LINK_W.flatMap(P => ids(e, P))])].slice(0, 50)) { const x = lbl(i); if (x) le[i] = x; }
+    for (const i of E.LINK_X.flatMap(P => ids(e, P))) { const x = lbl(i); if (x) le[i] = x; } // medical condition, narrative role
     const x = Object.fromEntries(Object.keys(e.claims || {}).map(P => [P, truthy(e, P)]));
     c.Q = Q; c.Q2 = Q2; c.O = O; c.R = R; c.v = e.views ?? (wp ? 0 : 0);
-    c.evp = Promise.resolve(E.evFrom(c, x, le, WP.get(wp) || { t: '', c: [] }, e.fdw ? fdGet(...e.fdw) : NONE, null));
+    const wx = wp ? WPX.get(wp) : null, wpo = wx?.s ? { t: wx.s, c: [] } : WP.get(wp) || { t: '', c: [] }, fo = e.fdw ? fdGet(...e.fdw) : NONE, nms = [name, ...alias];
+    c.evp = Promise.resolve(E.evFrom(c, x, le, { ...wpo, x: TT.join(wx, TT.pick(TT.rest(wpo.t, 4), nms, { lead: false })) },
+      { ...fo, x: TT.join(e.fdw && fxGet(...e.fdw), TT.pick(TT.rest(fo.t, 3), nms, { lead: false })) }, null));
     if (c.v >= 0) E.PV[c.id] = c.v;
     const Y = [];
     for (const p of ASKS) { c.sf = null; c.sfp = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
+    // structured answers: Wikidata facts, their own Wikipedia categories (not a list article's), all their fan-wiki categories
+    { const W = WP.get(wp) || {}, F = e.fdw ? fdGet(...e.fdw) : NONE, own = W.r ? W.rc || [] : W.r === '' ? W.c || [] : []; // r undefined: cached before redirects were noted
+      addStruct(Y, wdTags(e, ASKS, truthy, lbl, NODES)); addStruct(Y, catTags([...own, ...F.c, ...(F.xc || [])], ASKS));
+      for (const [q, s] of QUALS) if (s.has(e.id) && ASKS.some(p => p.id == q)) addStruct(Y, [q]); }
     // works' names, for "Name (Series)" guesses
     const w = [...new Set(['P1441', 'P4584', 'P8345', 'P1080', 'P179', 'P361', 'P7047', 'P463'].flatMap(P => ids(e, P)).map(i => lbl(i)?.labels?.en?.value).filter(Boolean))].slice(0, 10); // + enemy of, member of: "Joker (Batman)", "Itachi (Akatsuki)"
     recs.push({ id: e.id, n: name, a: alias, d: desc.slice(0, 140), f: c.fame, v: c.v, wp, w, Y, O, R }); // Q and Q2 are within Y wherever they'd say yes
     if (++n % 5000 == 0) log(`  worked out ${n}/${chars.length}`);
   }
-  log(`worked out ${recs.length} characters (${unk} pattern answers unknown, ${netCalls} blocked network calls)`);
+  log(`worked out ${recs.length} characters (${unk} pattern answers unknown, ${netCalls} blocked network calls, ${structN} structured answers added)`);
 }
 
 // ---------- 8b. AniList: anime and manga characters Wikidata doesn't have ----------
@@ -452,7 +683,7 @@ try {
       if ([full, ...a.alt].some(n => (seen.get(norm(n)) || []).some(t => titles.some(w => t.includes(w))))) { dup++; continue; } // already in from Wikidata
       const alias = a.alt.filter(n => LATIN.test(n) && n.length > 1 && n.length < 40).slice(0, 10), id = 'AL' + x.id;
       const c = { id, name: full, alias, desc: `fictional character from ${a.from}`, wp: '', fame: Math.min(120, Math.round(a.fav / 100)), ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2, al: 1, v: 0 };
-      c.evp = Promise.resolve(E.evFrom(c, {}, {}, { t: '', c: [] }, { t: '', c: [] }, [a]));
+      c.evp = Promise.resolve(E.evFrom(c, {}, {}, { t: '', c: [], x: TT.pick(TT.rest(a.d, 4), [full, ...a.alt], { lead: false }) }, { t: '', c: [] }, [a]));
       const Y = []; for (const p of ASKS) { c.sf = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
       const w = [...new Set(x.media.nodes.flatMap(n => [n.title.english, n.title.romaji]).filter(Boolean))].slice(0, 6);
       recs.push({ id, n: full, a: alias, d: c.desc.slice(0, 140), f: c.fame, v: 0, wp: '', w, Y, O: [], al: 1 });
@@ -544,12 +775,14 @@ try {
       }
     }
     await fdFetch(pending.map(p => [w, p[0]]), DEADLINE - 3 * 60000, 2); // their pages: summary, categories (Males, Deceased, Dragons…), character box
+    await fdxFetch(pending.map(p => [w, p[0]]), DEADLINE - +(process.env.FDX_RESERVE_MIN || 45) * 60000, 1); // and their Appearance/Abilities sections, while there's time
     for (const [t, name, series] of pending) {
       const id = `FD:${w}:${t}`, kind = cross == 'v' ? 'villain' : cross == 'h' ? 'hero' : 'character';
       const desc = `fictional ${game ? 'video game ' : ''}${kind}${series ? ' from ' + series : ''}`;
       const c = { id, name, alias: [], desc, wp: '', fame: 0, ok: true, ns: 1, n: 0, hf: 0, works: [], rank: 2, al: 1, v: 0, fd: `${w}:${t}` };
-      c.evp = Promise.resolve(E.evFrom(c, {}, {}, NONE, fdGet(w, t), null));
+      const fo = fdGet(w, t); c.evp = Promise.resolve(E.evFrom(c, {}, {}, NONE, { ...fo, x: TT.join(fxGet(w, t), TT.pick(TT.rest(fo.t, 3), [name], { lead: false })) }, null));
       const Y = []; for (const p of ASKS) { c.sf = null; if (await E.fits(c, p).catch(() => false)) Y.push(p.id); }
+      { const F = fdGet(w, t); addStruct(Y, catTags([...F.c, ...(F.xc || [])], ASKS)); } // their fan-wiki categories, all of them
       recs.push({ id, n: name, a: [], d: desc.slice(0, 140), f: 0, v: 0, wp: '', w: series ? [series] : [], Y, O: [], al: 1, fd: c.fd });
       remember(norm(name), `${desc}`); added++;
     }
@@ -602,6 +835,27 @@ try {
   }
   log(`hand-made answer index: ${entries} entries, ${added} answers added`);
 } catch (e) { log('hand-made answer index skipped:', e.message); }
+
+// ---------- 8e. trope lists: Heroes Wiki and Villains Wiki categories (Mad Scientists, Anti-Heroes, Mentors, Traitors…) ----------
+// Members are matched to characters exactly, through every Wikidata Fandom link (P6262 "villains:Dr._Wily") or the FD record
+// of the same page; never by name. About 35 categories x 2 wikis, 500 members a call, cached 25 days.
+try {
+  const key = (w, t) => w + ':' + norm(String(t).replace(/_/g, ' ')), idx = new Map(), byId = new Map(recs.map(r => [r.id, r]));
+  for (const e of chars) for (const s of truthy(e, 'P6262')) { const v = s.mainsnak.datavalue?.value; const m = typeof v == 'string' && v.match(/^(villains|hero):(.+)$/); if (m) (idx.get(key(m[1], m[2])) || idx.set(key(m[1], m[2]), []).get(key(m[1], m[2]))).push(e.id); }
+  for (const r of recs) { const m = r.id.match(/^FD:(villains|hero):(.+)$/); if (m) (idx.get(key(m[1], m[2])) || idx.set(key(m[1], m[2]), []).get(key(m[1], m[2]))).push(r.id); }
+  let added = 0, calls = 0;
+  for (const w of ['hero', 'villains']) for (const cat of TROPECATS) {
+    const qs = catQ(cat).filter(q => ASKS.some(p => p.id == q)); if (!qs.length || late()) continue;
+    const titles = await keep(`trope/${w}-${cat.replace(/\W+/g, '_')}.json`, 25, async () => { const out = []; let cont = '';
+      for (let n = 0; n < 40; n++) { calls++;
+        const j = await get(`https://${w}.fandom.com/api.php?format=json&action=query&list=categorymembers&cmnamespace=0&cmlimit=500&cmtitle=${encodeURIComponent('Category:' + cat)}${cont}`).catch(() => null);
+        for (const m of j?.query?.categorymembers || []) out.push(m.title);
+        if (!j?.continue?.cmcontinue) break; cont = '&cmcontinue=' + encodeURIComponent(j.continue.cmcontinue); await sleep(200); }
+      return out; });
+    for (const t of titles) for (const id of idx.get(key(w, t)) || []) { const r = byId.get(id); if (!r) continue; for (const q of qs) if (!(r.Y ||= []).includes(q)) { r.Y.push(q); added++; } }
+  }
+  log(`trope lists (Heroes/Villains wikis): ${added} answers added (${calls} calls)`);
+} catch (e) { log('trope lists skipped:', e.message); }
 
 // ---------- 9. write ----------
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });

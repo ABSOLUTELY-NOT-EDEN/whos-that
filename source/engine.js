@@ -1,4 +1,6 @@
 let OLD=0; // testing switch: 1 = checker without the extra sources and built-in knowledge
+// /*LIVE{*/ … /*}LIVE*/: online-only code (live searches, evidence fetchers) the store builder still runs; build.sh leaves it out of
+// the game, where every candidate comes from the store. /*CLIENT:…*/: what the game gets in its place.
 // ===== Prompts =====
 // q: SPARQL pattern about ?c   k: [corpus, regex] text evidence   o: origin test   n: name test   y: era test on years
 // corpora: i = who they are, w = what they're from, f = family/lead text, g = gender
@@ -12,6 +14,7 @@ NH=c=>`?c wdt:P31 ?t . ?t wdt:P279* ?k . VALUES ?k {${c}} MINUS{?t wdt:P279* wd:
 M=(cls,wk)=>`{?c wdt:P31/wdt:P279* ?t . VALUES ?t {${cls}}} UNION {${W} ?w wdt:P31/wdt:P279* ?v . VALUES ?v {${wk}}}`,
 AN='dog|puppy|cat|kitten|bear|fox|rabbit|bunny|hare|mouse|mice|rat|duck|goose|bird|parrot|owl|penguin|chicken|rooster|pig|wolf|horse|pony|lion|tiger|leopard|panther|cheetah|monkey|ape|gorilla|chimpanzee|frog|toad|turtle|tortoise|fish|shark|whale|dolphin|octopus|crab|snake|lizard|crocodile|alligator|dinosaur|elephant|giraffe|zebra|hippo|rhino|kangaroo|koala|panda|raccoon|squirrel|hedgehog|badger|otter|beaver|skunk|deer|moose|goat|sheep|cow|bull|camel|bat|insect|bee|ant|spider|butterfly|caterpillar|worm|snail|pok[eé]mon|digimon|animal|creature|beast',
 R=s=>new RegExp('\\b(?:'+s+')(?:e?s)?\\b','i'),
+Rc=s=>Object.assign(new RegExp('\\b(?:'+s+')(?:e?s)?\\b'),{ci:R(s)}), // case-sensitive: the common noun ('a scar', 'a snake'), not a name or title ('Scar', 'Solid Snake', 'The Little Mermaid'); ci: any case, for work titles
 // Where the character is from inside their story (citizenship, birthplace, or "a German detective"), not where the work was made.
 NAT=(id,t,q,re)=>({id,g:'from',x:1,nat:re,natq:q,t:`A character from ${t} (within their story)`,
  q:[].concat(q).map(q=>`{?c wdt:P27|wdt:P172 wd:${q}} UNION {?c wdt:P19/wdt:P17 wd:${q}} UNION {?c wdt:P19 wd:${q}}`).join(' UNION '),k:['i',R(re)]}),
@@ -84,7 +87,7 @@ P.push(
  {id:'spy',g:'job',t:'A spy or secret agent',q:OC('wd:Q9352089'),k:['j',R('spy|secret agent|espionage|undercover|intelligence agent|mi6|cia')]},
  {id:'athlete',g:'job',t:'An athlete or sports player',q:OC('wd:Q2066131'),k:['j',R('athlete|footballer|basketball|baseball|boxer|wrestler|racer|tennis|soccer|volleyball|swimmer|runner|skater|player on the')]},
  {id:'cook',g:'job',t:'A cook or chef',q:OC('wd:Q156839 wd:Q3499072'),k:['j',R('cook|chef|baker|restaurant owner|culinary|pastry')]},
- {id:'twin',g:'fam',t:'A twin',k:['f',R('twin|twins|identical twin|twin brother|twin sister')]},
+ {id:'twin',g:'fam',t:'A twin',k:['f',Rc('twin|twins|identical twin|twin brother|twin sister')]},
  {id:'orphan',g:'fam',t:'An orphan',q:'?c wdt:P31/wdt:P279* wd:Q122765569 .',k:['f',R('orphan|orphaned|parents (were|was) killed|parents died|raised by (his|her) (uncle|aunt|grandparents)')]},
  FROM('Q142','France','french|frenchman|frenchwoman|france|paris|parisian|breton|gaul|gaulish'),FROM('Q884','South Korea','south korean|korean|korea|seoul|busan'),
  FROM('Q183','Germany','german|germany|berlin|bavarian|bavaria|prussian|munich|hamburg'),FROM('Q148','China','chinese|china|beijing|shanghai|hong kong|cantonese'),FROM('Q16','Canada','canadian|canada|toronto|vancouver|montreal|quebec|québécois|ontario'),
@@ -178,7 +181,7 @@ P.push(
  {id:'cousin',g:'fam',t:'A cousin of another character',k:['f',R('cousin|cousins|has an? cousin')]},
  {id:'auntuncle',g:'fam',t:'An aunt, uncle, niece or nephew of another character',k:['f',R('aunt|uncle|niece|nephew|auntie|has an? (aunt|uncle|niece|nephew)')]},
  {id:'stepfam',g:'fam',t:'A character with a step- or half-sibling or step-parent',k:['f',R('stepmother|stepfather|stepbrother|stepsister|stepson|stepdaughter|step-mother|step-father|half-brother|half-sister|stepmom|stepdad')]},
- {id:'widow',g:'fam',t:'A widow or widower',k:['f',R('widow|widower|widowed|late wife|late husband|his late|her late')]},
+ {id:'widow',g:'fam',t:'A widow or widower',k:['f',Rc('widow|widower|widowed|late wife|late husband|his late|her late')]},
  // Where they're from
  FROM('Q668','India','india|indian(?! ocean| chief| tribe| reservation)|mumbai|delhi|bollywood|kolkata|chennai|bengali|punjabi|tamil'),
  FROM('Q155','Brazil','brazil|brazilian|rio de janeiro|são paulo|sao paulo'),
@@ -260,15 +263,15 @@ NATS("fEast","Russia, Poland or Sweden",["Q159","Q36","Q34"],["russian|russia|so
 NATS("fAsia","China, South Korea or India",["Q148","Q884","Q668"],["chinese|china|beijing|shanghai|hong kong|cantonese","south korean|korean|korea|seoul|busan","india|indian(?! ocean| chief| tribe| reservation)|mumbai|delhi|bollywood|kolkata|chennai|bengali|punjabi|tamil"],["fromQ148","fromQ884","fromQ668"]),
 NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["netherlands|dutch|holland|amsterdam|dutchman","belgium|belgian|brussels|flemish|walloon","switzerland|swiss|geneva|zurich|bern"],["fromQ55","fromQ31"]),
 // ===== More questions (added 14 Dec 2026, Unlimited was getting repetitive) =====
-{id:'snake',g:'who',t:'A snake or serpent',k:['i',R('snake|serpent|cobra|python|viper|naga|boa constrictor|basilisk|anaconda|rattlesnake|sea serpent')]},
-{id:'wolf',g:'who',t:'A wolf or fox',k:['i',R('wolf|wolves|she-wolf|fox|foxes|vixen|kitsune|coyote|jackal|nine-tailed fox')]},
-{id:'farmanimal',g:'who',t:'A pig, cow, sheep or goat',k:['i',R('pig|piglet|hog|boar|swine|cow|bull|ox|sheep|lamb|ewe|goat|calf')]},
-{id:'mermaid',g:'who',t:'A mermaid or merman',k:['i',R('mermaid|merman|mermen|merfolk|merpeople|merperson|sea nymph')]},
+{id:'snake',g:'who',t:'A snake or serpent',k:['i',Rc('snake|serpent|cobra|python|viper|naga|boa constrictor|basilisk|anaconda|rattlesnake|sea serpent')],nm:/^(?:mr|mrs|ms|miss|brer|lord|lady|señor|sir)\.? (?:snake|serpent|python|cobra|viper)$/i},
+{id:'wolf',g:'who',t:'A wolf or fox',k:['i',Rc('wolf|wolves|she-wolf|fox|foxes|vixen|kitsune|coyote|jackal|nine-tailed fox')],nm:/^(?:mr|mrs|ms|miss|brer|big bad|lord|lady|señor|sir)\.? (?:wolf|fox)$/i},
+{id:'farmanimal',g:'who',t:'A pig, cow, sheep or goat',k:['i',Rc('pig|piglet|hog|boar|swine|cow|bull|ox|sheep|lamb|ewe|goat|calf')]},
+{id:'mermaid',g:'who',t:'A mermaid or merman',k:['i',Rc('mermaid|merman|mermen|merfolk|merpeople|merperson|sea nymph')]},
 {id:'flyer',g:'who',t:'A character who can fly',k:['j',R('can fly|able to fly|ability to fly|power of flight|powers of flight|flying ability|levitat\\w*|winged|has wings|sprouts wings|grows wings')]},
 {id:'elemental',g:'who',t:'A character with fire, ice or lightning powers',k:['j',R('pyrokinesis|pyrokinetic|cryokinesis|cryokinetic|electrokinesis|fire magic|ice magic|lightning magic|flame magic|fire powers|ice powers|lightning powers|fire-based|ice-based|fire release|lightning release|ice release|(controls?|manipulat\\w*|wields?|summons?) (fire|flames|ice|lightning|electricity)|breathes? fire')]},
 {id:'secretid',g:'who',t:'A character with a secret identity',k:['j',R('secret identity|secret identities|alter ego|alter-ego|civilian identity|dual identity|double life|masked vigilante|costumed identity')]},
 {id:'superhero',g:'who',t:'A superhero or vigilante',k:['j',R('superhero|superheroine|super hero|super-hero|vigilante|crime fighter|crime-fighter|crimefighter')]},
-{id:'eyepatch',g:'who',t:'A character with an eyepatch or only one eye',k:['j',R('eyepatch|eye patch|eye-patch|one-eyed|one eyed|lost (his|her|an|one) eye|missing (an|one|his|her) eye')]},
+{id:'eyepatch',g:'who',t:'A character with an eyepatch or only one eye',k:['j',R('eyepatch|eye patch|eye-patch|one-eyed|one eyed|lost (his|her|an|one) eye|missing (an|one|his|her) eye')],nm:/\bone[- ]eyed?\b/i},
 {id:'dies',g:'who',t:'A character who dies in their story',k:['j',R('(he|she) (is|was|gets|got) killed|killed off|(he|she) (dies|died)|sacrific\\w* (himself|herself|themselves|his life|her life)|(he|she) (is|was) murdered|(his|her) (own )?death (in|at|during)|death scene|dies at the end|dies in the|status: (deceased|dead|killed)')]},
 {id:'revived',g:'who',t:'A character who came back from the dead',k:['j',R('(is|was|gets|got) resurrected|brought back to life|(came|comes|returns?|returned) (back )?from the dead|came back to life|comes back to life|reanimated|raised from the dead|(is|was) revived|revived (by|after|as|with)')]},
 {id:'timetravel',g:'who',t:'A time traveller',k:['j',R('time travel\\w*|time-travel\\w*|travels? (back )?(through|in) time|travelled back in time|traveled back in time|time machine|from the future|time traveller|time traveler')]},
@@ -313,30 +316,30 @@ NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["neth
 {id:'avatar',g:'world',t:'An Avatar: The Last Airbender or Legend of Korra character',k:['w',R('avatar: the last airbender|the last airbender|legend of korra|avatar legends|avatar: seven havens')]},
 {id:'undertale',g:'world',t:'An Undertale or Deltarune character',k:['w',R('undertale|deltarune')]},
 // ===== Even more questions (added 15 Dec 2026, now that the store reads fan-wiki pages) =====
-{id:'scar',g:'who',t:'A character with a scar',k:['j',R('scar|scars|scarred|scarring|facial scar')]},
-{id:'blinddeaf',g:'who',t:'A blind or deaf character',k:['j',R('blind|blindness|deaf|deafness|lost (his|her|their) (sight|eyesight|hearing)|visually impaired|hearing impaired|cannot see|sightless|mute')]},
+{id:'scar',g:'who',t:'A character with a scar',k:['j',Rc('scar|scars|scarred|scarring|facial scar')],nm:/^scar$|scarface|^scarred\b/i},
+{id:'blinddeaf',g:'who',t:'A blind or deaf character',k:['j',R('blind|blindness|deaf|deafness|lost (his|her|their) (sight|eyesight|hearing)|visually impaired|hearing impaired|cannot see|sightless|mute')],nm:/^blind\b/i},
 {id:'prosthetic',g:'who',t:'A character with a robotic or artificial limb',k:['j',R('prosthetic|prosthesis|cybernetic (arm|leg|limb|hand)|mechanical (arm|leg|hand)|artificial (arm|leg|limb|hand)|automail|robotic (arm|leg|hand|limb)|metal arm|hook (for a|in place of his) hand|peg leg|wooden leg|bionic (arm|leg)')]},
 {id:'teleport',g:'who',t:'A character who can teleport or turn invisible',k:['j',R('teleport\\w*|invisib\\w*|intangib\\w*|phasing|phase through|turn invisible|warp (between|through)')]},
 {id:'strength',g:'who',t:'A character with super strength',k:['j',R('super strength|super-strength|superhuman strength|immense strength|incredible strength|enormous strength|monstrous strength|inhuman strength|tremendous strength|herculean strength')]},
 {id:'psychic',g:'who',t:'A telepath, psychic or mind reader',k:['j',R('telepath\\w*|telekines\\w*|telekinetic|psychic|psychokinesis|mind[- ]read\\w*|mind control|psionic|clairvoyan\\w*|esp(er)?')]},
-{id:'clone',g:'who',t:'A clone, duplicate or evil twin',k:['j',R('clone|clones|cloned|doppelg[aä]nger|evil twin|duplicate of|evil counterpart|mirror version|copy of (him|her)')]},
-{id:'halfhuman',g:'who',t:'A half-human or hybrid character',k:['j',R('half-human|half human|half-demon|half demon|half-elf|half elf|half-vampire|half vampire|half-blood|half blood|demigod|demigoddess|hybrid|half-dragon|half-saiyan|half-alien|half-fairy|dhampir|half-orc|half-angel|half-giant|half-breed|species: [a-z]+-human')]},
+{id:'clone',g:'who',t:'A clone, duplicate or evil twin',k:['j',Rc('clone|clones|cloned|doppelg[aä]nger|evil twin|duplicate of|evil counterpart|mirror version|copy of (him|her)')]},
+{id:'halfhuman',g:'who',t:'A half-human or hybrid character',k:['j',R('half-human|half human|half-demon|half demon|half-elf|half elf|half-vampire|half vampire|demigod|demigoddess|hybrid|half-dragon|half-saiyan|half-alien|half-fairy|dhampir|half-orc|half-angel|half-giant|half-breed|species: [a-z]+-human')]},
 {id:'cyborg',g:'who',t:'A cyborg',k:['j',R('cyborg|cybernetically enhanced|cybernetic implants|bionic|half-machine|part machine|part-machine|robotic body')]},
 {id:'sidekick',g:'who',t:'A sidekick or loyal companion',k:['j',R('sidekick|right-hand man|right hand man|loyal companion|faithful companion|trusty companion|best friend and companion')]},
 {id:'antihero',g:'who',t:'An anti-hero or reformed villain',k:['j',R('anti-hero|antihero|anti-heroine|antiheroine|reformed villain|former villain|redeemed|redemption|turns good|reformed|becomes an ally|changed sides|switched sides')]},
-{id:'traitor',g:'who',t:'A traitor or double agent',k:['j',R('traitor|betray\\w*|turncoat|double agent|defect\\w* to|treacher\\w*|backstab\\w*|mole within|spy within')]},
-{id:'prisoner',g:'who',t:'A prisoner or escaped convict',k:['j',R('prison|imprisoned|incarcerated|inmate|prisoner|convict|jailed|in jail|escaped from|serving a sentence|death row|penitentiary|locked up')]},
+{id:'traitor',g:'who',t:'A traitor or double agent',k:['j',Rc('traitor|betray\\w*|turncoat|double agent|defect\\w* to|treacher\\w*|backstab\\w*|mole within|spy within')]},
+{id:'prisoner',g:'who',t:'A prisoner or escaped convict',k:['j',Rc('prison|imprisoned|incarcerated|inmate|prisoner|convict|jailed|in jail|escaped from|serving a sentence|death row|penitentiary|locked up')]},
 {id:'rich',g:'who',t:'A rich character: millionaire, heir or aristocrat',k:['j',R('billionaire|millionaire|multimillionaire|wealthy|heiress|heir to (a|the|his|her) (fortune|company|business|empire|family business)|aristocrat\\w*|nobleman|noblewoman|socialite|tycoon|rich (family|girl|boy|man|woman|kid)|old money|family fortune|vast fortune')]},
-{id:'skeleton',g:'who',t:'A skeleton',k:['i',R('skeleton|skeletal|skull-faced|skull head|living bones')]},
-{id:'slime',g:'who',t:'A slime, blob or jelly creature',k:['i',R('slime|blob|goo|amoeba|jelly creature|gelatinous|ooze')]},
-{id:'goblin',g:'who',t:'A goblin, orc, ogre or troll',k:['i',R('goblin|goblins|orc|orcs|ogre|ogress|troll|trolls|kobold|gremlin|hobgoblin|uruk-hai')]},
+{id:'skeleton',g:'who',t:'A skeleton',k:['i',Rc('skeleton|skeletal|skull-faced|skull head|living bones')]},
+{id:'slime',g:'who',t:'A slime, blob or jelly creature',k:['i',Rc('slime|blob|goo|amoeba|jelly creature|gelatinous|ooze')]},
+{id:'goblin',g:'who',t:'A goblin, orc, ogre or troll',k:['i',Rc('goblin|goblins|orc|orcs|ogre|ogress|troll|trolls|kobold|gremlin|hobgoblin|uruk-hai')]},
 {id:'plant',g:'who',t:'A plant, tree or mushroom character',k:['i',R('sentient plant|living plant|plant creature|plant-like|plant monster|plant-based|anthropomorphic (plant|tree|flower|vegetable|fruit|mushroom)|talking (tree|flower|plant|vegetable)|tree spirit|tree-like|ent|ents|treant|dryad|mushroom|fungus|fungi|cactus|houseplant|vegetable|seedling|man-eating plant|carnivorous plant|venus flytrap')]},
 {id:'object',g:'who',t:'A living object or vehicle (car, train, teapot…)',k:['i',R('anthropomorphic (object|car|vehicle|train|locomotive|engine|plane|truck|food|teapot|clock|candlestick)|sentient (object|car|vehicle|train)|living (object|toy|car|vehicle|train)|talking (car|train|teapot|candlestick|clock|chair|lamp|vehicle|engine|truck|plane)|tank engine|race car|racecar|teapot|candlestick|mantel clock|anthropomorphic tow truck')]},
 {id:'healer',g:'job',t:'A nurse, medic or healer',k:['j',R('nurse|healer|medic|healing magic|cleric|medical ninja|white mage|paramedic|field medic|combat medic|apothecary|herbalist|physician')]},
 {id:'bodyguard',g:'job',t:'A bodyguard or royal guard',k:['j',R('bodyguard|body guard|royal guard|imperial guard|palace guard|guardsman|guardswoman|personal guard|protector of the|praetorian|knight of the royal')]},
 {id:'mobster',g:'job',t:'A mobster, yakuza or gang member',k:['j',R('mafia|mafioso|yakuza|mob boss|mobster|gang member|gangster|triad (gang|member|boss|leader)|chinese triad|drug cartel|cartel (boss|leader|member)|crime family|crime boss|crime lord|street gang|crime syndicate')]},
 {id:'hunter',g:'job',t:'A monster, demon or vampire hunter',k:['j',R('demon hunter|member of the demon slayer corps|demon slayer corps member|vampire hunter|vampire slayer|monster hunter|witcher|exorcist|ghost hunter|ghostbuster|devil hunter|hunts (monsters|demons|vampires|ghosts)')]},
-{id:'dancer',g:'job',t:'A dancer',k:['j',R('dancer|dancers|ballerina|ballet|dancing|danseuse|showgirl|belly dancer|breakdancer')]},
+{id:'dancer',g:'job',t:'A dancer',k:['j',Rc('dancer|dancers|ballerina|ballet|dancing|danseuse|showgirl|belly dancer|breakdancer')]},
 {id:'filmmaker',g:'job',t:'A photographer, filmmaker or YouTuber',k:['j',R('photographer|photojournalist|filmmaker|film director|movie director|cameraman|camerawoman|youtuber|streamer|vlogger|influencer|content creator|director of the film')]},
 {id:'gambler',g:'job',t:'A gambler',k:['j',R('gambler|gambling|gambles|casino|card shark|card sharp|poker player|bookmaker|bookie')]},
 {id:'officework',g:'job',t:'An office worker, secretary or salaryman',k:['j',R('office worker|salaryman|salarymen|secretary|receptionist|accountant|paper company|white-collar|middle manager|office manager|clerk at|cubicle|bank teller')]},
@@ -390,6 +393,45 @@ NATS("fLow","the Netherlands, Belgium or Switzerland",["Q55","Q31","Q39"],["neth
 {id:'celticmyth',g:'genre',t:'A figure from Irish, Welsh or Celtic mythology',k:['i',R('irish mythology|celtic mythology|welsh mythology|scottish mythology|scottish folklore|irish folklore|mabinogion|ulster cycle|fenian cycle|mythological cycle|tuatha dé danann|tuatha de danann|gaelic')]},
 {id:'hindumyth',g:'genre',t:'A figure from Hindu mythology',k:['i',R('hindu mythology|hindu god|hindu goddess|hindu deity|ramayana|mahabharata|puranas|vedic|hinduism')]}
 );
+/*LIVE{*/// The store builder's fuller patterns for the trait questions: more wordings, and guards against look-alikes
+// ("blind rage", "prison guard", "his late father"). The game keeps the short ones above (its one-line description
+// shortcut): every stored character's answers were already worked out with these. s: also reads the later sentences about them.
+{const PX={twin:Rc('twin(?!s| (?:sons|daughters|children|babies|girls|boys|tails?|blades?|swords?|pistols?|guns?|towers?|cities|engines?|peaks|beds?|moons?|suns?|braids?|buns|ponytails?|drills|kingdoms))|(?<!(?:of|including|and|with|raising|raised|has|had|have|to|adopted) (?:the |two |a pair of |his |her |their |young )?)twins(?! [A-Z])|identical twin|twin brother|twin sister|twin-brother|twin-sister'),
+ reporter:R('reporter|journalist|news anchor|newspaper|newscaster|photojournalist|columnist|editor-in-chief|tabloid|news reporter|anchorman|anchorwoman|correspondent|press photographer|paparazz[io]'),
+ widow:Rc('widow|widows|widower|(?<!(?:mother|father|aunt|uncle|grandmother|grandfather|sister|brother|niece|nephew)(?:,| is| was)? (?:a |the )?)widow|widowed(?! (?:mother|father|aunt|uncle|grandmother|grandfather|sister|brother|daughter|son|niece|nephew))|late (?:wife|husband)|(?:his|her) late (?:wife|husband|spouse)|(?:his|her) (?:wife|husband|spouse)(?: \\w+){0,2} (?:died|dies|passed away|was killed|is killed|was murdered|is murdered)|death of (?:his|her) (?:wife|husband|spouse)|lost (?:his|her) (?:wife|husband|spouse)'),
+ snake:Rc('snake|serpent|cobra|python|viper|naga|boa constrictor|basilisk|anaconda|rattlesnake|sea serpent|serpentine creature'),
+ wolf:Rc('wolf|wolves|she-wolf|fox|foxes|vixen|kitsune|coyote|jackal|nine-tailed fox|wolfdog|wolf-dog|direwolf|dire wolf|fennec|half-wolf|part wolf|wolf hybrid'),
+ farmanimal:Rc('pig|piglet|hog|warthog|boar|swine|sow|cow|bull|ox|oxen|sheep|lamb|ewe|ram|goat|calf|heifer|cattle|billy goat|porcine|bovine'),
+ mermaid:Rc('mermaid|merman|mermen|merfolk|merpeople|merperson|sea nymph|half-fish|fish-tailed|fishtailed'),
+ flyer:R('can fly|able to fly|ability to fly|power of flight|powers of flight|flying ability|levitat\\w*|winged|has wings|sprouts wings|grows wings|flight(?= \\()|(?:learns?|learned|learnt|uses?|used|allows? (?:him|her|it|them)|allowing (?:him|her|it|them)) to fly|(?:powers?|abilit(?:y|ies)|capable of|superhuman|including|such as|gift of)\\b[^.;]{0,80}?\\bflight|flight(?:,| and) (?:super|invulnerab|strength|speed|heat|x-ray|energy|telepath|telekines|enhanced|healing)|(?:he|she|it|they|who|which|that) (?:can |could |is able to |also |often |even )*(?:fly|flies|flew)(?! (?:a|an|the|his|her|their|planes?|jets?|aircraft|ships?|spaceships?|helicopters?|kites?|missions?|to|for|with|in|on|aboard|economy|home|back|away|off)\\b)|flying[- ](?:elephant|horse|pig|monkey|squirrel|reindeer|creature|beast|reptile|dinosaur|serpent|snake|demon|spirit|ghost|ability|abilities|power|powers|superhero|hero|robot|alien|type|fairy|nanny|boy|girl)|(?:feathered|angelic|bat-like|bird-like|dragon-like|insect-like|metal|mechanical|large|giant|huge) wings|(?:his|her|its) (?:own )?wings|fl(?:ies|ew|ying) through the (?:air|sky|skies)|soar(?:s|ed|ing)? (?:through|into|across) the (?:air|sky|skies)'),
+ secretid:R('secret identity|secret identities|alter ego|alter-ego|civilian identity|dual identity|double life|masked vigilante|costumed identity|hidden identity|double identity|(?:conceals|hides|keeps) (?:his|her|their) (?:true |real )?identity|identity (?:a )?secret|mild-mannered|by day (?:and|,)|secretly (?:the|a|an) (?:masked|costumed|super)'),
+ eyepatch:R('eyepatch|eye patch|eye-patch|one-eyed|one eyed|one eye|single eye|lost (?:his|her|an|one|the sight in (?:his|her|one)) (?:left |right )?eye|missing (?:an|one|his|her) (?:left |right )?eye|blind in one eye|patch over (?:his|her|one) eye|(?:artificial|magical|glass|mechanical|false|prosthetic|cybernetic) eye|eye (?:was |is )?(?:gouged|plucked|torn|cut) out'),
+ dies:R('(?:he|she) (?:is|was|gets|got|being) (?:\\w+ )?(?:killed|executed|beheaded|decapitated|slain|assassinated|poisoned|murdered|hanged|devoured|eaten alive|shot dead|stabbed to death|burned at the stake)|killed off|(?:he|she) (?:later |eventually |ultimately |tragically |finally |soon )?(?:dies|died|perishes|perished)|sacrific\\w* (?:himself|herself|themselves|his life|her life)|(?:his|her) (?:own )?(?:death|execution|beheading|assassination|murder|suicide|demise) (?:in|at|during|by|was|is|came|comes)|(?:his|her) (?:untimely|tragic|eventual) (?:death|demise)|death scene|dies at the end|dies in the|(?:takes|took|taking) (?:his|her) own life|commits suicide|committed suicide|kills (?:himself|herself)|killed (?:himself|herself)|mortally wounded|fatally wounded|status: (?:deceased|dead|killed|died)|(?:homicide|suicide|capital punishment|decapitation|killed in action)(?= \\()'),
+ revived:R('(?:is|was|gets|got|being) (?:later |eventually |soon |also |then )?(?:resurrected|revived|reanimated|brought back)|brought back to life|(?:came|comes|returns?|returned) (?:back )?from (?:the dead|death|the grave)|came back to life|comes back to life|returns? to life|returned to life|restored to life|reanimated|raised from the dead|ris(?:es|en)? from the dead|rose from the dead|resurrection|wished back|revived (?:by|after|as|with)|lazarus pits?|(?:killed|dies|died) (?:in )?(?:almost |nearly )?every episode|cheats? death'),
+ timetravel:R('time travel\\w*|time-travel\\w*|travels? (?:back )?(?:through|in) time|travel(?:l?ed|s)? (?:back )?to the past|travelled back in time|traveled back in time|time machine|from the future|time traveller|time traveler|from an alternate future|from (?:a|an|the) (?:dystopian |post-apocalyptic |alternate )?future|time-displaced|time portal|time lord'),
+ hacker:R('hacker|hacking|programmer|computer expert|computer genius|computer whiz|coder|software engineer|netrunner|computer scientist|tech genius|tech expert|technical analyst|computer analyst|computer specialist|cyber ?criminal|hacks into'),
+ madsci:/\b(?:mad scientists?|evil scientists?|evil genius|crazed scientists?|insane scientists?|scientist villains?|villainous scientists?|(?:mad|evil|crazed|insane|deranged|megalomaniac\w*|amoral|unethical|twisted) (?:geneticist|roboticist|inventor|biologist|chemist|doctor|professor|genius)s?)\b|^(?=[\s\S]*\b(?:scientist|roboticist|geneticist|biochemist|chemist|physicist|biologist|inventor|engineer)s?\b)(?=[\s\S]*(?:\b(?:main|primary|recurring|central|chief|principal) (?:villain|antagonist)|\bsupervillains?\b|\bvillains? \(|(?:^|; )(?:\w+ )?villains\b|\barch-?(?:enemy|nemesis)\b))/i,
+ mentor:R('serves as (?:a |the )?mentor|(?:is|was|becomes|became) (?:a |the |his |her )?mentor|mentor (?:to|of|and)|mentor figure|(?<!(?:his|her|their|whose|of|and|two|many|former) )mentors (?!and|or)\\w+|mentored (?!by)\\w+|mentor(?= \\()|sensei (?:to|of)|(?:his|her|their) (?:students|pupils|apprentices|disciples)|takes (?:him|her) (?:in )?as (?:his|her) (?:apprentice|student|pupil|disciple)|teacher and mentor|(?:he|she|who) (?:later |also |eventually |then )?(?:trains|trained|teaches|taught|tutors|tutored|coaches|coached) (?!(?:as|at|in|under|with|for|to|hard|himself|herself|alongside|pok[eé]mon|dogs|horses|animals|dragons|monsters|beasts|soldiers|troops)\\b)\\w+|martial arts (?:teacher|master|instructor)|(?:kung fu|karate) master|trainer of heroes|hero trainer|spiritual (?:guide|adviser|advisor) (?:to|of)'),
+ scar:Rc('scar|scars|scarring|facial scar|(?<!(?:emotionally|psychologically|mentally|deeply) )scarred(?! by (?:the|his|her|their) (?:death|loss|experience|events?|trauma|memor\\w+|childhood|past|war))|disfigured|disfigurement|facial burns|(?:burned|burnt|scalded) (?:half of )?(?:his|her) face|face (?:was |is )?(?:badly |severely |hideously |horribly )?(?:burned|burnt|disfigured)'),
+ blinddeaf:R('blind(?! (?:rage|fury|loyalty|faith|obedience|devotion|ambition|spot|date|eye|trust|hatred|love|panic|side|alley|corner|luck|spots))|blindness|deaf(?! to)|deafness|lost (?:his|her|their) (?:sight|eyesight|hearing|vision)|visually impaired|hearing impaired|cannot see|sightless|eyeless|born blind|mute(?! (?:button|point|swan))|muteness|sign language'),
+ prosthetic:R('prosthetic|prosthesis|cybernetic (?:arm|leg|limb|hand)|mechanical (?:arm|leg|hand|limb)|artificial (?:arm|leg|limb|hand)|automail|robotic (?:arm|leg|hand|limb)|metal (?:arm|leg|hand)|(?:golden|silver|steel|wooden) (?:hand|arm|leg)|hook (?:for a|in place of (?:his|her)) hand|hook hand|peg leg|wooden leg|bionic (?:arm|leg|hand)|replacement (?:arm|leg|hand|limb)'),
+ clone:Rc('clone|clones|cloned|cloning|doppelg[aä]nger|evil twin|duplicate of|evil counterpart|mirror version|copy of (?:him|her)|genetic (?:copy|duplicate|replica)|created from the (?:dna|DNA|cells|genetic material) of'),
+ halfhuman:R('half-human|half human|half-demon|half demon|half-elf|half elf|half-elven|half elven|peredhel|half-vampire|half vampire|demigod|demigoddess|hybrid|half-dragon|half-saiyan|half-alien|half-fairy|dhampir|half-orc|half-angel|half-giant|half-breed|half-yokai|half-youkai|half-wolf|half-beast|half-animal|half-fish|half-man|part-human|part human|centaur|minotaur|satyr|faun|nephilim|cambion|species: [a-z]+-human'),
+ sidekick:R('sidekick|right-hand man|right hand man|loyal companion|faithful companion|trusty companion|best friend and companion|animal companion|serves as (?:\\w+\\W?s |the |a |an )?(?:loyal |faithful |trusty )?(?:companion|sidekick|partner)'),
+ antihero:R('anti-hero|antihero|anti-heroine|antiheroine|reformed villain|former villain|redeemed|redemption|redeems (?:himself|herself)|turns good|reformed|becomes an ally|changed sides|switched sides|morally (?:ambiguous|grey|gray|complex)|ambiguous morality'),
+ traitor:Rc('traitor|betray\\w*|turncoat|double agent|defect\\w* to|treacher\\w*|backstab\\w*|mole within|spy within|double-cross\\w*|sells out|sold out (?:his|her|their)'),
+ prisoner:Rc('prison(?! (?:guard|warden|officer|doctor|chaplain|psychiatrist|governor|director))|imprisoned|incarcerated|inmate|prisoner|convict|convicted|jailed|in jail|escaped from (?:prison|jail)|serving a (?:life )?sentence|death row|penitentiary|locked up|life sentence|sentenced to'),
+ rich:R('billionaire|millionaire|multimillionaire|wealthy|heiress|heir to (?:a|the|his|her) (?:fortune|company|business|empire|family business)|aristocrat\\w*|nobleman|noblewoman|socialite|tycoon|rich (?:family|girl|boy|man|woman|kid)|old money|family fortune|vast fortune|noble (?:family|clan|house|families|clans|houses|lineage)|nobility|head of the \\w+ (?:clan|noble house)'),
+ skeleton:Rc('skeleton|skeletal|skull-faced|skull head|living bones|calavera|made of bones|bony undead'),
+ slime:Rc('slime|blob|goo|amoeba|jelly creature|gelatinous|ooze|amorphous|protoplasm\\w*|jelly-like|slimy creature'),
+ goblin:Rc('goblin|goblins|orc|orcs|ogre|ogress|troll|trolls|kobold|gremlin|hobgoblin|uruk-hai'),
+ plant:R('sentient plant|living plant|plant creature|plant-like|plant monster|plant-based|anthropomorphic (?:plant|tree|flower|vegetable|fruit|mushroom)|talking (?:tree|flower|plant|vegetable)|tree spirit|tree-like|ent|ents|treant|dryad|mushroom|fungus|fungi|cactus|houseplant|vegetable|seedling|man-eating plant|carnivorous plant|venus flytrap|vegetable matter|plant matter|plant elemental|(?:composed|made) of (?:swamp )?(?:vegetation|plants|plant matter)|swamp monster'),
+ object:R('anthropomorphic (?:object|car|vehicle|train|locomotive|engine|plane|truck|food|teapot|clock|candlestick)|sentient (?:object|car|vehicle|train|machine|computer)|living (?:object|toy|car|vehicle|train)|talking (?:car|train|teapot|candlestick|clock|chair|lamp|vehicle|engine|truck|plane)|tank engine|race car|racecar|teapot|candlestick|mantel clock|anthropomorphic tow truck|(?:artificially )?intelligent (?:car|vehicle|automobile)|(?:possessed|haunted|demonic|killer|evil|self-aware|self-driving) (?:car|automobile|vehicle|truck)|(?:car|vehicle|automobile) with a (?:mind|will|personality) of its own'),
+ healer:R('nurse|healer|medic|healing magic|cleric|medical ninja|medic-nin|white mage|paramedic|field medic|combat medic|apothecary|herbalist|physician|heals (?:others|the wounded|people|allies|injuries|wounds)|healing (?:powers?|abilit\\w+|arts|techniques?|jutsu|spells?|magic|ninjutsu)|medical ninjutsu'),
+ bodyguard:R('bodyguard|body guard|royal guard|imperial guard|palace guard|guardsman|guardswoman|personal guard|protector of the|praetorian|knight of the royal|kingsguard|queensguard|sworn shield|sworn sword|protects (?:his|her) (?:master|mistress|young master|lord|lady|king|queen|prince|princess)'),
+ hunter:R('demon hunter|member of the demon slayer corps|demon slayer corps member|demon slayer corps|vampire hunter|vampire slayer|monster hunter|monster slayer|witch hunter|witcher|exorcist|ghost hunter|ghostbuster|devil hunter|undead hunter|hunts (?:down )?(?:monsters|demons|vampires|ghosts|witches|the undead|supernatural)|slayer of (?:demons|vampires|monsters|the undead)|(?:kills|slays|hunts) (?:vampires|demons|monsters|the undead)|demon-slaying|vampire-hunting|monster-hunting|the slayer'),
+ dancer:Rc('dancer|dancers|ballerina|ballet|dancing|danseuse|showgirl|belly dancer|breakdancer|danc(?:es|ed) (?:ballet|professionally|for a living)|choreograph\\w+|tap dancer|ballroom|can-can|cabaret (?:dancer|performer|star)|exotic dancer|go-go dancer|dance (?:instructor|teacher|student|troupe|company)'),
+ gambler:R('gambler|gambling|gambles|casino|card shark|card sharp|cardsharp|card master|poker player|poker|blackjack|roulette|high roller|bookmaker|bookie')};for(const p of P)if(PX[p.id]){p.k=[p.k[0],PX[p.id],...p.k.slice(2)];p.s=1}}/*}LIVE*/
 // Retired questions: still in P (past days in the archive point at them by position), never dealt again.
 const OFF=new Set(['long','90s','2010s','y1930','y1940','y1960','y1970','y1980','y2000','y2020',
  'fromQ884','fromQ148','fromQ16','fromQ159','fromQ29','fromQ668','fromQ155','fromQ96','fromQ408','fromQ27','fromQ79','fromQ34','fromQ36','fromQ55','fromQ31']);for(const p of P)if(OFF.has(p.id))p.off=1; // single decades; countries too hard on their own (now grouped)
@@ -420,7 +462,7 @@ function sim(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a==b)return 1;
  const aw=a.split(' '),bw=b.split(' '),words=aw.reduce((s,x)=>s+Math.max(...bw.map((y,j)=>ed(x,y)-(j&&aw.length<2?.03:0))),0)/aw.length;
  return Math.max(ed(a,b),b.startsWith(a)?.9:bw.includes(a)?.88:0,words*.95,ed(a.replace(/ /g,''),b.replace(/ /g,''))*.98)}
 
-// Who could they mean? Name/alias search, plus character-only searches (exact and typo-tolerant), all at once.
+/*LIVE{*/// Who could they mean? Name/alias search, plus character-only searches (exact and typo-tolerant), all at once.
 const CF=' haswbstatement:'+'95074 15632617 1569167 80447738 87576284 15773317 15773347 3658341 1114461 15711870 3542731 386208 3375722 18327510 27921916 20643955'.split(' ').map(q=>'P31=Q'+q).join('|'),
  fail=o=>()=>(o.bad++,[]);
 async function candidates(text,hint){
@@ -442,13 +484,13 @@ async function candidates(text,hint){
    cirrus(w.filter(x=>x.length>2).map(x=>x.slice(0,Math.max(3,Math.ceil(x.length*.6)))+'*').join(' ')+CF), // start of each word
    fix])}
  const sure=new Set([...a,...more[0],...more[1],...more[2],...more[3][0],...h]);
- return{ids:[...new Set([a[0],b.ids[0],h[0],more[0][0],...a,...b.ids,...h,...more.flat(2)].filter(Boolean))].slice(0,50),sure,bad:o.bad}}
+ return{ids:[...new Set([a[0],b.ids[0],h[0],more[0][0],...a,...b.ids,...h,...more.flat(2)].filter(Boolean))].slice(0,50),sure,bad:o.bad}}/*}LIVE*/
 
 const CH=/fictional|character|protagonist|antagonist|villain|mascot|pok[eé]mon|digimon|mytholog|myth\b|deity|\bgod(dess)?\b|demigod|legendary|folklore|titaness/i, // myths and legends count (Zeus, Thor, King Arthur)
  REAL=/\b(1[0-9]{3}|20[0-2][0-9])\b|\b(born|singer|songwriter|actor|actress|politician|footballer|player|rapper|musician|businessman|businesswoman|entrepreneur|writer|author|president|emperor|monarch|youtuber|streamer|comedian|director|painter|scientist|military leader|athlete|presenter|influencer)\b/i,NOTCH=/\b(one|part) of the [\w' ]*tales\b|\b(vocal |musical |music )?ensemble\b|\bchoir\b|\b(rock |pop |boy |girl )?band from\b|^(an? |the )?(\d{4} )?(short story|poem|novel|play|song|album|single|tale)\b|\b(actor|actress|voice actor|portray\w*|cosplay\w*|singer|politician|footballer|wrestler|list of|disambiguation)\b|\b(z-move|g-max move|max move|signature move|special move|finishing move|pok[eé]mon move|move|attack|technique|ability|spell|item|weapon|type)( (in|of|from|used|that)\b|$)/i; // also moves, items and abilities (Bloom Doom is an attack)
-// Rank by name, then check only the closest few: one tiny query each, all at once.
+/*LIVE{*/// Rank by name, then check only the closest few: one tiny query each, all at once.
 const ask=(c,p)=>{const q=`ASK{${p.q.replace(/\?c\b/g,'wd:'+c.id)}}`; // one retry with a longer wait: a slow moment isn't a "no"
- return sq(q).catch(()=>sleep(800).then(()=>sq(q,9e3))).then(j=>j.boolean)};
+ return sq(q).catch(()=>sleep(800).then(()=>sq(q,9e3))).then(j=>j.boolean)};/*}LIVE*/
 // "Temari Nara from Naruto", "Haku (Spirited Away)", "Luna - Harry Potter", "Ash, Pokemon": name plus where they're from.
 const SPLIT=/^(.+?)\s*(?:\(([^)]+)\)|\sfrom\s+(.+)|\s[-–—|\/]\s*(.+)|,\s*(.+))\s*$/i;
 function splitHint(t){const m=t.trim().match(SPLIT);return m&&m[1].length>1?{name:m[1],hint:(m[2]||m[3]||m[4]||m[5]).trim()}:{name:t,hint:''}}
@@ -478,18 +520,18 @@ function hintFit(c,h){const hn=norm(h||'');if(!hn)return 0;const ts=titles(c);
  if(ts.some(x=>x==hn||ed(x,hn)>=.8||x.replace(/ /g,'')==hn.replace(/ /g,'')))return 1;
  const d=' '+[...ts,norm(c.desc||'')].join(' ')+' ',hw=hn.split(' ').filter(x=>x.length>1);
  return hw.length&&hw.every(x=>d.includes(' '+x+' ')||x.length>4&&d.split(' ').some(y=>ed(x,y)>.8))?.5:0}
-// Which works are these characters in? One small query, only when the player named a work.
+/*LIVE{*/// Which works are these characters in? One small query, only when the player named a work.
 const worksOf=(ids,ms=6e3)=>ids.length?sq(`SELECT ?c (GROUP_CONCAT(DISTINCT ?l;separator="|") AS ?ls) WHERE{VALUES ?c {${ids.map(i=>'wd:'+i).join(' ')}}
  ?c wdt:P1441|wdt:P4584|wdt:P8345|wdt:P1080|wdt:P179|wdt:P361 ?w . ?w rdfs:label ?l FILTER(LANG(?l)="en")}GROUP BY ?c`,ms)
  .then(j=>Object.fromEntries(j.results.bindings.map(b=>[id(b.c.value),b.ls.value.split('|')]))).catch(()=>({})):{};
-const PREF={'red hood':'Q1087546'};
+const PREF={'red hood':'Q1087546'};/*}LIVE*/
 async function identify(text,p,whole,again){
  const full=text,{name,hint}=whole?{name:text,hint:''}:splitHint(text);if(hint)text=name;
  // The built-in store (store/, Krillion-style): every Wikidata character, with the questions they fit worked out in
  // advance. A name in it is recognised from two small files, no searching. Typos, series hints and namesakes too.
  if(!again){let cs=await storeFind(text,hint,p).catch(()=>null);if(cs&&!cs.length&&hint)cs=await storeFind(full,'',p).catch(()=>null); // "Name (Series)" with no such series: maybe the brackets are part of the name
   if(cs)return cs;throw Error('busy')} // [] = no such character; null = store unreachable: say so (and retry), never a slow online search
- // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
+/*LIVE{*/ // Searches that failed (Wikidata busy) aren't "no such character": wait and retry once, then say we couldn't connect.
  let r=await candidates(text,hint);if(!r.ids.length&&r.bad){await sleep(1500);r=await candidates(text,hint);if(!r.ids.length&&r.bad){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')}} // Wikidata down: the fan wikis may still know them
  const{ids,sure}=r,e=ids.length?await ents(ids,'labels|descriptions|aliases|sitelinks').catch(()=>null):{};
  if(!e){const f=await fdFind(text,hint).catch(()=>null);if(f&&f.ns>=.85)return[f];throw Error('busy')} // Wikidata refused (rate limit): fan wikis, else retry later
@@ -585,11 +627,11 @@ async function identify(text,p,whole,again){
  // otherwise typing one common name everywhere and letting autocorrect find a rare fit would be a winning trick.
  if(!hint){const n=cs.filter(c=>c.ns>=.95&&c.ok!==false).length;if(n>=4&&!/\s/.test(text.trim()))cs.forEach(c=>c.amb=n)}
  if(cs[0])cs[0].rp=rarity(cs[0],p); // start scoring the likely pick now, so lock-in is instant
- return cs}
+ return cs/*}LIVE*/}
 
-// Gather everything written about a character, from four places at once:
+/*LIVE{*/// Gather everything written about a character, from four places at once:
 //  Wikidata (linked items), Wikipedia (lead + category tags), Fandom (lead + category tags), AniList (anime/manga character database).
-const LINK_I=['P31','P106','P39','P463','P2563','P1303','P101','P27'],LINK_W=['P1441','P4584','P1080','P179','P361'],
+const LINK_I=['P31','P106','P39','P463','P2563','P1303','P101','P27'],LINK_W=['P1441','P4584','P1080','P179','P361'],LINK_X=['P1050','P5800'], // + medical condition ("one-eyed", "blindness"), narrative role ("sidekick", "mentor"): job/trait text only
  WPQ='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts|categories&exintro=1&explaintext=1&clshow=!hidden&cllimit=max&titles=',
  // "Fictional pirates" -> "pirates"; skips tags like "Fictional characters who can teleport" that describe one power, not what they are
  HEAD=k=>/^fictional /i.test(k)&&!/\b(who|with|that|from|by|introduced|in fiction)\b/i.test(k)?k.slice(10).replace(/ (in|of|on) .*$/,''):'';
@@ -599,7 +641,7 @@ async function gather(c){
   vals=ps=>ps.flatMap(p=>(x[p]||[]).map(s=>s.mainsnak.datavalue?.value?.id).filter(Boolean)),
   vi=vals(LINK_I),vw=vals(LINK_W),
   // their fan-wiki page: Wikidata's link if it has one, else the franchise wiki their description points at
-  fd=c.fd||(x.P6262||[]).map(s=>s.mainsnak.datavalue?.value).filter(Boolean)[0]||(w=>w&&w+':'+c.name.replace(/ /g,'_'))(Object.keys(FW).find(w=>FW[w][1].test(norm(c.desc||'')))),
+  fd=c.fd||fdPick((x.P6262||[]).map(s=>s.mainsnak.datavalue?.value),c.desc)||(w=>w&&w+':'+c.name.replace(/ /g,'_'))(Object.keys(FW).find(w=>FW[w][1].test(norm(c.desc||'')))),
   gender=(x.P21||[]).map(s=>s.mainsnak.datavalue?.value?.id),none={t:'',c:[]};
  const[le,wp,fa,al]=await Promise.all([
   ents([...new Set([...vi,...vw])].slice(0,50),'labels|descriptions').catch(()=>({})),
@@ -610,6 +652,12 @@ async function gather(c){
   fd?fandom(fd):none,
   OLD?null:anilist(c)]);
  return evFrom(c,x,le,wp,fa,al)}
+// Of Wikidata's fan-wiki links, the franchise's own English wiki: not another language's copy ("gameofthrones:ru:…") or a
+// catch-all wiki (cosplay, VS Battles) that happens to come first. Also used by tools/build-store.mjs.
+const GENW=/^(cosplay|vsbattles|characterprofile|deathbattle|powerlisting|fanon\w*|\w*fanon|\w*fanfic\w*|ideas|crossover\w*)$/;
+function fdPick(v,d){const n=norm(d||''),fw=Object.keys(FW).find(w=>FW[w][1].test(n)),
+  sc=s=>{const w=s.split(':')[0];return w==fw?0:GENW.test(w)?3:/^(villains|hero|heroes)$/.test(w)?2:n.includes(w.replace(/-/g,' '))?.5:1};
+ return(v||[]).filter(s=>typeof s=='string'&&/^[a-z0-9-]+:./.test(s)&&!/^[a-z0-9-]+:[a-z]{2,3}(-[a-z]+)?:/.test(s)).map((s,i)=>[sc(s)+i/1e3,s]).sort((a,b)=>a[0]-b[0])[0]?.[1]}
 // Their evidence, from what was fetched (also used by tools/build-store.mjs, so stored answers match live ones).
 function evFrom(c,x,le,wp,fa,al){
  const vals=ps=>ps.flatMap(p=>(x[p]||[]).map(s=>s.mainsnak.datavalue?.value?.id).filter(Boolean)),vi=vals(LINK_I),vw=vals(LINK_W),
@@ -620,22 +668,35 @@ function evFrom(c,x,le,wp,fa,al){
   T=(ids,all)=>ids.map(i=>le[i]?`${le[i].labels?.en?.value||''} (${all?le[i].descriptions?.en?.value||'':FD(le[i].descriptions?.en?.value||'')})`:'').join('; '),
   sn=(s,n)=>s.split(/(?<=[a-z\)\]"]\.)\s+/).slice(0,n).join(' '),one=s=>sn(s,1),
   lead=(wp.t+' '+fa.t).trim(),first=one(wp.t)+' '+one(fa.t),
-  nm=new RegExp([c.name,...c.alias].filter(Boolean).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')||'^$','gi'),cl=s=>s.replace(nm,' '),
-  cats=OLD?[]:[...wp.c,...fa.c],heads=cats.map(HEAD).filter(Boolean).concat(fa.c.filter(k=>k.split(' ').length<3&&!/character|appearance|image|article|stub/i.test(k))).join('; '),
+  // their own names, as whole words and as written, read as "he": "Scar" goes, "a scar" stays; "Ace" isn't taken out of "face"
+  es=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),WB=a=>a.length?new RegExp('(?<![\\p{L}\\p{N}_])(?:'+a.sort((x,y)=>y.length-x.length).map(es).join('|')+')(?![\\p{L}\\p{N}_])','gu'):null,
+  ns=[...new Set([c.name,...c.alias].filter(Boolean).flatMap(s=>[s,s[0].toUpperCase()+s.slice(1)]))],nm=WB(ns),cl=s=>nm?s.replace(nm,'he'):s,
+  lc=k=>/^[A-Z](?:[a-z-]*s|[^A-Z]* [^A-Z]*)$/.test(k)?k[0].toLowerCase()+k.slice(1):k, // "Mermaids", "Twin characters" are common nouns; "Scar", "The Little Mermaid characters" aren't
+  cats=OLD?[]:[...wp.c,...fa.c].map(lc),heads=cats.map(HEAD).filter(Boolean).concat(fa.c.map(lc).filter(k=>k.split(' ').length<3&&!/character|appearance|image|article|stub/i.test(k))).join('; '),
   // AniList only counts if one of its works matches what Wikidata/Wikipedia say they're from.
   // (w has their own name blanked out so it can't count as evidence; wr keeps it, since "Arsène Lupin" is also the franchise.)
   ctx=norm(`${c.desc} ${T(vw,1)} ${one(wp.t)}`),A=al&&al.find(a=>a.w.some(t=>t.length>2&&ctx.includes(t))||!ctx&&a.exact),
-  ad=A?A.d:'',aw=A?A.wt:'';
+  ad=A?A.d:'',aw=A?A.wt:'',
+  // sentences further on that are about them ("He…", "In 1999, she…", "His face…"), not someone else ("His father died…")
+  SB=/^(?:[^,.;]{0,50}, )?(?:he|she|it)\b|^(?:his|her|its) (?:face|eyes?|body|arms?|legs?|hands?|left|right|skin|back|chest|forehead|cheeks?|head|hair|appearance|scars?|wife|husband|death|powers?|abilit\w+|signature|trademark|wings?|tail)\b/i,
+  ss=t=>cl(t).split(/(?<=[a-z\)\]"]\.)\s+/).map(x=>x.trim()).filter(x=>SB.test(x)).join(' '),sub=(ss(wp.t)+' '+ss(fa.t)+' '+ss(ad)).slice(0,4000),
+  // what those sentences say they are ("he is a skeletal knight"), for the what-they-are questions
+  ip=[...cl(first+' '+sub).matchAll(/\b(?:he|she|it) (?:is|was|becomes|became|turns into|transforms into|takes the form of|appears as|resembles) (?:also |actually |really |now |later |originally |essentially )?((?:an? |the |one of the )?[^,.;]{1,60}?)(?= of\b| who\b| that\b| which\b| with\b| and\b|[,.;]|$)/gi)].map(m=>m[1]).join('; '),
+  // the titles of their works, unless the title is theirs ("Buffy the Vampire Slayer"): "The Little Mermaid" doesn't make Ursula a mermaid
+  tl=WB([...new Set([...vw.map(i=>le[i]?.labels?.en?.value),...(c.works||[]),...(c.w||[])])].filter(t=>t&&t.length>3&&!ns.some(n=>n.split(/[\s.]+/).some(w=>w.length>3&&t.includes(w)))));
  if(A&&!gender.length&&A.g)gender.push(A.g=='Female'?'Q6581072':A.g=='Male'?'Q6581097':'');
  const bx=(fa.box||'')+(fa.c.some(k=>/^(deceased|dead)( characters| individuals)?$/i.test(k))?'status: deceased; ':''), // a "Deceased" category says so too
-  what=(bx.match(/\b(species|status): [^;.]+/g)||[]).join('; ');
+  what=(bx.match(/\b(species|status): [^;.]+/g)||[]).join('; '),
+  // the trait text the builder picked from the rest of their pages (see fits: XA/XB); Wikidata's date/manner/cause/place of death
+  xa=cl([wp.x?.a,fa.x?.a].filter(Boolean).join('; ')),xd=!bx.includes('status:')&&['P570','P1196','P509','P20'].some(P=>x[P]?.length)?'status: deceased; ':'',
+  xi=cl([wp.x?.i,fa.x?.i].filter(Boolean).join('; '));
  if(!gender.length){const g=(bx.match(/\bgender: ([a-z]+)/)||[])[1];if(/^(female|woman|girl|f)$/.test(g))gender.push('Q6581072');else if(/^(male|man|boy|m)$/.test(g))gender.push('Q6581097')}
  if(!gender.length){const k=fa.c.join('; ');if(/\bfemales?\b|female characters/i.test(k))gender.push('Q6581072');else if(/\bmales?\b|male characters/i.test(k))gender.push('Q6581097')} // fan wikis file characters under Males/Females
- return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${what}; ${one(ad)}`),j:cl(`${c.desc}; ${T(vi)}; ${bx}${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),
+ return c.ev={i:cl(`${c.desc}; ${T(vi)}; ${first}; ${heads}; ${what}; ${one(ad)}; ${xi}`),j:cl(`${c.desc}; ${T(vi)}; ${T(vals(LINK_X))}; ${bx}${xd}${sn(wp.t,4)} ${sn(fa.t,3)}; ${cats.join('; ')}; ${sn(ad,4)}`),xa,xb:cl([wp.x?.b,fa.x?.b].filter(Boolean).join('; ')),
   w:cl(`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`),wr:`${c.desc}; ${T(vw,1)}; ${first}; ${cats.join('; ')}; ${aw}`,
   f:cl(`${c.desc}; ${bx}${lead.slice(0,900)}; ${cats.join('; ')}; ${ad.slice(0,600)}`),
   b:`${c.desc}; ${T(vw,1)}; ${lead.slice(0,1500)}; ${cats.join('; ')}; ${aw}`, // studio/brand questions: name kept ("the Shrek films")
-  lead:lead+' '+ad,gender,co:A?.co}}
+  lead:lead+' '+ad,gender,co:A?.co,s:sub,ip,tl}}
 
 // The character box's family and job fields, as plain phrases: "Metal Lee (Son)" -> "has a son: Metal Lee". Family from a
 // later series (Rock Lee's son is from Boruto) is often only here.
@@ -1077,7 +1138,7 @@ watchdogs|Watch Dogs|watch ?dogs
 yakuza|Yakuza / Like a Dragon|yakuza|like a dragon
 doom|Doom|\\bdoom\\b
 wolfenstein|Wolfenstein|wolfenstein
-princeofpersia|Prince of Persia|prince of persia`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp(r.join('|')),w[0]=='*']]})),
+princeofpersia|Prince of Persia|prince of persia`.split('\n').map(l=>{const[w,n,...r]=l.split('|');return[w.replace('*',''),[n,new RegExp('(?<![a-z0-9])(?:'+r.map(a=>a.replace(/[^a-z0-9]/g,'').length<6&&!/\\b|\(\?/.test(a)?a+'(?![a-z0-9])':a).join('|')+')'),w[0]=='*']]})), // whole words: "d ?d" (D&D) is not "sled dog", "k ?on" not "Hofkonzert"
  FDC=/\bcharacters?\b|\bindividuals\b|\b(males?|females?|humans?|boys|girls|men|women)$|^(inhabitants|npcs|bosses|antagonists|protagonists|villains|heroes|culprits|bots|animatronics|playable)\b|\b(residents|citizens|inhabitants|neighbou?rs|members|family|crew|students|npcs|heroes|villains|agents|fighters|rangers|villagers|bachelor(ette)?s|demons|legends|digimon species|pok[eé]mon|knights|wizards|witches|pirates|ninjas|soldiers|warriors|servants?|champions|brawlers|operators|operatives|survivors|killers|resonators|gods|mercenaries|legends)$/i,
  FDX=/galler|filmograph|disambig|quotes|items?\b|media|series|episodes|stories|articles and|images/i,
  FDN=/organi[sz]ations|\bgroups\b|\bteams\b|locations|places|planets|^([\w.'&:-]+ ){0,3}episodes$|^([\w.'&:-]+ ){0,3}games$|\bfilms\b|\bbooks\b|songs|weapons|vehicles|^(sentient |playable )?species$|disambig|cast members|^cast$|\bactors\b|actresses|real.world|production staff|\bwriters\b|\bdirectors\b/i;
@@ -1132,7 +1193,7 @@ async function originOf(i){
  const r=(await sq(`SELECT ?s ?k ?d WHERE{{wd:${i} wdt:P495 ?k BIND(1 AS ?s)}UNION{wd:${i} wdt:P4584 ?w . ?w wdt:P495 ?k BIND(2 AS ?s)}UNION{wd:${i} wdt:P1441|wdt:P1080 ?w . ?w wdt:P495 ?k BIND(3 AS ?s) OPTIONAL{?w wdt:P577|wdt:P571 ?d}}}`)).results.bindings
   .map(b=>({s:+b.s.value,k:id(b.k.value),d:b.d?.value}));
  for(const s of[1,2]){const x=r.filter(o=>o.s==s);if(x.length)return x.map(o=>o.k)}
- const d=r.filter(o=>o.d).sort((a,b)=>a.d<b.d?-1:1);return(d.length?r.filter(o=>o.d?.slice(0,4)==d[0].d.slice(0,4)):r).map(o=>o.k)}
+ const d=r.filter(o=>o.d).sort((a,b)=>a.d<b.d?-1:1);return(d.length?r.filter(o=>o.d?.slice(0,4)==d[0].d.slice(0,4)):r).map(o=>o.k)}/*}LIVE*//*CLIENT:const FW={},fdFind=null,fdMore=null,candidates=null;*/
 
 // ===== Built-in knowledge (db.js): famous answers and franchises the checker must never get wrong =====
 // Matched on whole words of the name or its aliases:
@@ -1156,12 +1217,14 @@ const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
 // Corrections learned from player reports, after review. 'promptId|Qid': true = counts, false = doesn't.
 // Add entries here when reports show the checker got it wrong; they override every other rule.
 const DECR={old:[-5000,1950],pre1900:[-5000,1900],ancient:[-5000,1500],y1800:[1800,1900],y1900:[1900,1930],y1930:[1930,1940],y1940:[1940,1950],y1950:[1950,1980],y1960:[1960,1970],y1970:[1970,1980],y1980:[1980,1990],'90s':[1990,2000],y2000:[2000,2010],'2010s':[2010,2020],y2020:[2020,2030]};
-const FIX={'artist|Q714051':true,'bird|Q3244512':false,'military|Q3244512':false,'scifi|Q3244512':false,'teacher|Q3244512':false},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
+/*LIVE{*/const NEG=/\b(?:not|never|no longer|neither|nor|isn't|wasn't|aren't|weren't|doesn't|didn't|won't|pretends? to be|pretended to be|posing as|poses as|disguised as|disguises (?:him|her)self as|mistaken for|faked|fakes|feign\w*|rumou?red to be|believed to be)\s+(?:(?:a|an|the|be|been|being|have|has|had|truly|really|actually|his|her|their|own|quite|entirely)\s+)*[\w-]+/gi;/*}LIVE*/
+const  FIX={'artist|Q714051':true,'bird|Q3244512':false,'military|Q3244512':false,'scifi|Q3244512':false,'teacher|Q3244512':false},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
  // what the store already holds about them (their works, their one-line description) can say yes at once - questions
  // added since the store was last built have no stored answers yet
+ if(p.nm&&p.nm.test(c.name||''))return true; // the name says it: Scar, One-Eyed Jack, Mr. Snake
  if(c.st&&p.k&&!p.n&&!p.nat&&(p.k[0]=='w'?p.k[1].test((c.works||[]).join(' ; ')):p.k[1].test(c.desc||'')))return true;
  if(c.fd?.startsWith?.('manual:')&&!p.n&&!(OLD||known(c,p)))return!!c.Y?.includes(p.id); // hand-added characters: their list of questions is the whole answer
  if(p.from&&c.Y&&p.from.some(i=>c.Y.includes(i)))return true; // grouped countries: the store already knows the single-country answers
@@ -1177,7 +1240,7 @@ async function fits(c,p){
  // A stored character was checked against this question when the store was built:
  // its "no" is final, so a wrong answer is turned down at once instead of after a slow online re-check
  if(c.st&&!p.n&&!OLD)return false; // (questions newer than the store: only the shortcuts above can say yes - no online check)
- if(c.sf==null&&p.q&&!c.al)c.sf=c.Q?c.Q.includes(p.id):await(c.sfp||ask(c,p)).catch(()=>null);
+/*CLIENT:return false;*//*LIVE{*/ if(c.sf==null&&p.q&&!c.al)c.sf=c.Q?c.Q.includes(p.id):await(c.sfp||ask(c,p)).catch(()=>null);
  if(c.sf)return true;
  const ev=await evidence(c);
  if(!OLD&&!p.x&&franchise(ev.wr,p))return true;
@@ -1199,8 +1262,18 @@ async function fits(c,p){
   if(p.q&&!c.al){const v=c.Q2?c.Q2.includes(p.id):await sq(`ASK{${p.q.replace(WD,WD2).replace(/\?c\b/g,'wd:'+c.id)}}`).then(j=>j.boolean).catch(()=>null);if(v!=null)return v}
   return ys.length>0&&p.y(Math.min(...ys))}
  // What they are, not what they deal with: "Fictional monster hunters", "Care of Magical Creatures", "Viking fantasy"
- const tx=p.g=='who'||p.g=='job'?ev[p.k[0]].replace(/\b(?!bounty\b)[\w-]+ (hunters?|slayers?|killers?|tamers?|trainers?|keepers?|experts?|fighters?|fantasy|films?|movies?|games?)\b/gi,' $1').replace(/care of magical creatures|magical creatures|monsters? of the week/gi,' '):ev[p.k[0]];
- return!!p.k&&(p.k[1].test(tx)||!!p.k[2]&&p.k[2].test(ev.lead))} // k[2]: a looser test of their full write-up (Deidara calls his explosions "art")
+ // trait questions (s): also the later sentences about them (or, for what they are, what those say they are), and for the
+ // XA/XB questions the sentences the builder picked from the rest of their pages (ev.xa: how they look and what they can do;
+ // ev.xb: what happens to them); without their works' titles and without what's denied ("not a mermaid", "never dies")
+ const xx=(XA.test(p.id)?' ; '+(ev.xa||''):'')+(XB.test(p.id)?' ; '+(ev.xb||''):''),
+  ex=p.s||xx?(ev[p.k[0]]+(p.s?' ; '+((p.k[0]=='i'?ev.ip:ev.s)||''):'')+xx).replace(ev.tl||/^\b$/,' ').replace(NEG,' '):ev[p.k[0]];
+ // (a compound the question itself asks for stays: "vampire hunter" for the hunter question)
+ const tx=p.g=='who'||p.g=='job'?ex.replace(/\b(?!bounty\b)[\w-]+ (hunters?|slayers?|killers?|tamers?|trainers?|keepers?|experts?|fighters?|fantasy|films?|movies?|games?)\b/gi,(m,w)=>p.k[1].test(m)&&!p.k[1].test(m.slice(0,-w.length))?m:' '+w).replace(/care of magical creatures|magical creatures|monsters? of the week/gi,' '):ex;
+ return!!p.k&&(p.k[1].test(tx)||!!p.k[2]&&p.k[2].test(ev.lead))/*}LIVE*/} // k[2]: a looser test of their full write-up (Deidara calls his explosions "art")
+/*LIVE{*/// Which questions may read the sentences picked from the rest of the page (tools/build-store.mjs): xa = how they look
+// and what they can do (Appearance/Abilities/Personality sections), xb = what happens to them (story sections, only sentences about them)
+const XA=/^(scar|eyepatch|prosthetic|blinddeaf|flyer|elemental|teleport|strength|psychic|shapeshift|healer|martial|hacker|gambler|dancer|halfhuman|secretid|sidekick|antihero|mentor|madsci|rich|reporter|bodyguard|twin|widow|timetravel|cyborg|immortal|archer|hunter)$/,
+ XB=/^(dies|revived|traitor|widow|prisoner|antihero|secretid|timetravel|mentor|twin|orphan|immortal|madsci|reporter|rich)$/;/*}LIVE*/
 
 // ===== Rarity: how unlikely is anyone else to think of this character for this prompt? =====
 // Four ingredients, each from 0 (obvious) to 1 (rare); obscurity (fame) weighs most.
@@ -1223,7 +1296,7 @@ async function rarity(c,p){
    titled=c.R?!!c.R.tl:works.some(w=>names.some(n=>w.n.toLowerCase().includes(n))),
    lead=titled||LEAD.test(c.desc),spread=Math.min(1,(works.length-1)/10),doc=Math.min(1,st/80);
   Object.assign(out,{role:1-Math.max(lead?1:0,(spread+doc)/2),lead,works:works.length,home:home?.n,work:home?1-lg(home.sl):1,homeLangs:home?.sl||0});
-  if(themed)out.theme=home&&(c.R?c.R.th?.includes(p.id):p.k[1].test(home.t))?0:1;
+  if(themed)out.theme=home&&(c.R?c.R.th?.includes(p.id):(p.k[1].ci||p.k[1]).test(home.t))?0:1;
  }catch{out.role=out.work=c.al?.8:.5; // not on Wikidata at all: a deep cut, unless their fan wiki says otherwise
   if(c.fd){const l=await Promise.race([fdLinks(c.fd).catch(()=>null),sleep(1500).then(()=>null)]); // a slow fan wiki never holds up lock-in (its count is kept for next time)
    if(l!=null){const f=Math.log1p(l)/Math.log1p(1000);out.links=l;out.fame=out.role=out.work=1-.7*f*f}}}
@@ -1250,7 +1323,7 @@ async function rarity(c,p){
  if(c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}
  // The face of the question: their very name is the theme and they're well known (Frankenstein's monster for "a monster",
  // Cookie Monster too): the first answer anyone thinks of.
- if(p.k?.[1]&&(p.g=='who'||p.g=='job')&&p.k[1].test(c.name)&&(c.fame||0)>=20&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.icon=1}
+ if(p.k?.[1]&&(p.g=='who'||p.g=='job')&&(p.k[1].ci||p.k[1]).test(c.name)&&(c.fame||0)>=20&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.icon=1}
  return out}
 // What Wikidata says about how central they are: statement count and the works they're in (most famous first).
 async function rowOf(c){const r=(await sq(`SELECT ?st ?w ?wl ?wd ?sl (GROUP_CONCAT(DISTINCT ?gl;separator=", ") AS ?g) WHERE{wd:${c.id} wikibase:statements ?st .
@@ -1295,15 +1368,22 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  metaOk=m=>{if(!m.__x)return 1;if(!m.__r){m.__r=1;MF().then(n=>{if(n.built){Object.assign(m,n);delete m.__x}}).catch(()=>0).finally(()=>delete m.__r)}return 0},
  // a build's files never change (their address carries the build), so a saved copy is used without asking GitHub again
  sget=(m,k,u)=>m[k]||(m[k]=SM.then(M=>M.__x?Promise.reject():hf(u+'?b='+(M.built||''),M.built?{cache:'force-cache'}:void 0).then(r=>r.status==404&&M.built?hf(u+'?b='+M.built,{cache:'no-cache'}):r)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again // a saved "no such file" is checked once more
- nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM;if(!metaOk(m))return null;const s2=shardOf(k),s=(m.split||[]).includes(s2)?(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3):s2;return sget(SN,s,`${SD}n/${s}.json`)},
+ nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM;if(!metaOk(m))return null;const s2=shardOf(k),s3=(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3),s=(m.split||[]).includes(s2)?(m.split3||[]).includes(s3)?(k.slice(0,4).replace(/[^a-z0-9]/g,'_')+'___').slice(0,4):s3:s2;return sget(SN,s,`${SD}n/${s}.json`)}, // meta.split3: big three-letter files split again by four letters
  storeRec=async id=>{if(!/^(Q\d+|AL\d+|FD:.+)$/.test(id))return null;const M=await SM;if(!metaOk(M))return null;const n=M.shards||SHARDS,
   s=/^FD:/.test(id)?[...id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%n:+id.replace(/\D/g,'')%n; // fan-wiki pages: by a hash of the id
-  return(await sget(SC,s,`${SD}c/${s}.json`))?.[id]||null},
+  const r=(await sget(SC,s,`${SD}c/${s}.json`))?.[id];if(r&&typeof r.Y=='string')r.Y=(r.Y.match(/../g)||[]).map(x=>M.asks?.[parseInt(x,36)]).filter(Boolean); // Y as one string of 2-character numbers into meta.asks (smaller files)
+  return r||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
  withRec=(c,r)=>Object.assign(c,{al:r.al||c.al,fd:r.fd||c.fd,Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
 // The better-known characters' names, all in one file (store/fam.json): a slip anywhere in a name still finds them
 // ("Mikey Mouse" is in a different name file from Mickey Mouse). Fetched the first time it's needed, or once the page is idle.
-const SF={},famNames=()=>sget(SF,'f',`${SD}fam.json`).then(F=>{if(F)Object.defineProperty(F,'__f',{value:1});return F});
+// meta.fam 'ps': split instead into fam/a<first two letters>.json and fam/z<last two letters>.json, and a typo reads the two
+// for its own name (~10 KB, not the whole 900 KB list): one slip leaves the start or the end of a name as it was.
+const SF={},famAll=()=>sget(SF,'f',`${SD}fam.json`).then(F=>{if(F)Object.defineProperty(F,'__f',{value:1});return F}),
+ famNames=async k=>{const M=await SM;if(M.fam!='ps')return famAll();
+ const b=norm(k||'');if(b.length<2)return null;const f=s=>s.replace(/[^a-z0-9]/g,'_'),a='a'+f(b.slice(0,2)),z='z'+f(b.slice(-2)),
+  [A,Z]=await Promise.all([sget(SF,a,`${SD}fam/${a}.json`),sget(SF,z,`${SD}fam/${z}.json`)]);if(!A&&!Z)return null;
+ const F=Object.assign(Object.create(null),A,Z);Object.defineProperty(F,'__f',{value:1});return F};
 if(typeof window!='undefined')setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>famNames()),6000);
 // While they type: fetch what the lookup of the name so far will read, so Guess finds it already here. A name in the
 // file: its characters' files (the ones storeFind reads). Not (yet) a name: a slip would need the files the typo search
@@ -1312,7 +1392,7 @@ async function storeWarm(text){const k=norm(text||'');if(k.length<3)return;const
  const ids=m[k]||m['~'+k];
  if(ids){const tok=m[k]&&m['~'+k]?m['~'+k].filter(i=>!ids.includes(i)).slice(0,4):[];for(const i of [...ids.slice(0,8),...tok])storeRec(i).catch(()=>0);return}
  if(k.length<4)return; // (~15 KB on average)
- for(const a of TYPO1[k[0]]||[])nameShard(a+k.slice(1)).catch(()=>0);famNames()}
+ for(const a of TYPO1[k[0]]||[])nameShard(a+k.slice(1)).catch(()=>0);famNames(k)}
 // Keep the connection to github.io busy while a question is up: one that sits idle ~10 s can stall the next request
 // for ~10 s (see hf). A tiny request every few seconds of quiet keeps it alive; one that doesn't answer quickly means
 // the connection is already dead, so the next lookups go to the other servers at once instead of waiting 0.45 s.
@@ -1329,8 +1409,10 @@ async function storeFind(text,hint,p){
  if(!ids&&k.length>=4){const lim=k.length>=8?2:1,L=k.length>=9?3:k.length>=5?2:lim, // up to three slips in a long name, but only to the better known (fam.json) // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   // a slip in the first letter lives in another name file: "Cirby" is Kirby, "Sinderella" Cinderella
   vs=[...new Set((TYPO1[k[0]]||[]).map(a=>a+k.slice(1)))],
-  ms=[m,...((await Promise.race([Promise.all([...vs.map(v=>nameShard(v).catch(()=>null)),famNames()]),sleep(3000).then(()=>[])]))||[]).filter(Boolean)],hits=[];
-  for(const M of new Set(ms))for(const x of Object.keys(M)){const t=x[0]=='~';if(t&&!M.__f)continue;const y=t?x.slice(1):x;if(Math.abs(y.length-k.length)<=L){const d=lev(k,y);if(d<=L&&(d<3||M.__f))hits.push([x,d,M])}}
+  ms=[m,...((await Promise.race([Promise.all([...vs.map(v=>nameShard(v).catch(()=>null)),famNames(k)]),sleep(3000).then(()=>[])]))||[]).filter(Boolean)],hits=[],
+  scan=M=>{for(const x of Object.keys(M)){const t=x[0]=='~';if(t&&!M.__f)continue;const y=t?x.slice(1):x;if(Math.abs(y.length-k.length)<=L){const d=lev(k,y);if(d<=L&&(d<3||M.__f))hits.push([x,d,M])}}};
+  for(const M of new Set(ms))scan(M);
+  if(!hits.length&&(await SM).fam=='ps'){const F=await Promise.race([famAll(),sleep(3000).then(()=>null)]);if(F)scan(F)} // slips at both ends of a name: the whole list, as before
   hits.sort((a,b)=>a[1]-b[1]);const n1=hits.filter(h=>h[1]<=lim),n2=hits.filter(h=>h[1]>lim).slice(0,24);
   // two slips only reach the well known ("Zelder" is Zelda, not an obscure Zelger one letter away): checked below
   if(hits.length){ids=[...new Set([...n1.map(h=>h[2][h[0]][0]),...n2.map(h=>h[2][h[0]][0]),...n1.flatMap(h=>h[2][h[0]])])];far=new Set(n2.map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[2][h[0]].includes(i))));ftok=new Set(n1.filter(h=>h[0][0]=='~').map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[0][0]!='~'&&h[2][h[0]].includes(i))));ns=.88}}
@@ -1349,7 +1431,13 @@ async function storeFind(text,hint,p){
  {const f1=c=>{if(ns!=.88)return 1;const ns_=[c.name,...c.alias].filter(Boolean),b=ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);return norm(b)[0]==k[0]?1:.6}, // a typo: slips in the first letter are rarer ("Narto" is Naruto, not Barto)
   // and with a typo, the question says who they meant: someone it fits beats someone it doesn't
   fq=c=>ns==.88&&c.Y?.includes(p?.id)?3:1,
-  w=c=>((c.fame||0)+(ns==.88?1:0))*(norm(c.name)==k?3:c.tk||c.ft?.8:c.far?.7:1)*f1(c)*fq(c)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a))}
+  w=c=>((c.fame||0)+(ns==.88?1:0))*(norm(c.name)==k?3:c.tk||c.ft?.8:c.far?.7:1)*f1(c)*fq(c)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a)||(b.R?.st||0)-(a.R?.st||0))} // a tie (duplicates share fame): the fuller record, not a stage-musical stub
+ // A well-known character typed by name isn't any other wiki's page of that name (a cameo on the Angry Birds wiki,
+ // Garfield in Dexter), nor a far lesser one who only shares a word or alias of it ("Batman": Tim Drake, The Batman Who Laughs)
+ {const T=cs[0];if(!hint&&T&&ns==1&&norm(T.name)==k&&/^Q/.test(T.id)&&T.fame>=10){const tt=titles(T);
+  // (not the umbrella wikis that hold their own page - Disney, Villains, Heroes - nor holders of a shared title: "Hawkgirl")
+  const own=c=>/^FD:(disney|villains|hero|heroes|pixar|dreamworks):/.test(c.id)||titles(c).some(t=>tt.includes(t)),mantle=/\b(name|title|mantle|codename)s? (of|used by|held by|shared by) (several|multiple|various|many)\b/i.test(T.desc);
+  cs=cs.filter(c=>c==T||(norm(c.name)==k?own(c)||!/^(FD|AL)/.test(c.id)&&!(T.fame>=20&&(c.fame||0)*10<T.fame):mantle||!(T.fame>=20&&(c.fame||0)*3<T.fame)))}} // (an obscure namesake of a household name: "Batman" in One Piece)
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return[]}
  for(const c of cs){called(text,c);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())
@@ -1370,10 +1458,11 @@ async function views(c){if(c.al||!/^Q\d+$/.test(c.id))return 0;if(c.id in PV)ret
 // and scores each one with the same rarity() the game uses, so the tiers shown are the real ones.
 const EXT='VALUES ?ty {wd:Q15632617 wd:Q95074 wd:Q1569167 wd:Q15773347 wd:Q15773317 wd:Q80447738 wd:Q87576284 wd:Q1114461 wd:Q3658341} ?c wdt:P31 ?ty .',
  EXQ={japan:`${W} ?w wdt:P495 wd:Q17 .`,elsewhere:`${W} ?w wdt:P495 wd:Q30 .`};
-// Pre-worked examples ship in ex.js (built once, loaded only when someone opens a review); live lookup is the fallback.
-const exFile=()=>self.WT_EX?Promise.resolve():new Promise(r=>{const t=document.createElement('script');t.src='ex.js';t.onload=t.onerror=r;document.head.append(t)});
+// Pre-worked examples ship in ex/<question>.json (built from src/ex.js; a review reads only its own five questions'
+// files, ~1 KB each, not all of ex.js); live lookup is the fallback. EXV (set by build.sh) changes with ex.js.
+const EXL={},exList=id=>EXL[id]||=hf(`ex/${id}.json?v=${typeof EXV!='undefined'?EXV:''}`).then(r=>r.ok?r.json():[]).catch(()=>{delete EXL[id];return[]});
 async function examples(p,onStep){
- await exFile();const pre=(self.WT_EX?.[p.id]||[]).map(x=>({name:x.n,id:x.i,pts:x.p,tier:x.t,desc:''}));if(pre.length>=5)return pre;
+ const pre=(await exList(p.id)).map(x=>({name:x.n,id:x.i,pts:x.p,tier:x.t,desc:''}));if(pre.length>=5)return pre;
  try{const r=await examplesLive(p,onStep);return r.length>pre.length?r:pre}catch{return pre}}
 async function examplesLive(p,onStep){
  const key='whos-that:ex:'+p.id,old=(()=>{try{return JSON.parse(localStorage.getItem(key))}catch{}})();

@@ -55,7 +55,7 @@ const $=s=>document.querySelector(s),
  RK={'Too smart':['r0','🧠'],Rookie:['r1','★'],Skilled:['r2','★★'],Pro:['r3','★★★'],Veteran:['r4','★★★★'],God:['r5','✦']},
  EMO={'Too smart':'🧠',Rookie:'🟫',Skilled:'🟩',Pro:'🟦',Veteran:'🟪',God:'🌟'},
  sq5=a=>a.map(x=>!x||x.skip||x.to?'⬛':x.gem?'💎':EMO[x.tier]||'🟫').join(''),
- gemOf=(d,pid)=>{const L=GEMS[pid];return L?.length?L[rng('whos-that:gem:'+d+':'+pid)()*L.length|0]:null}, // each daily question's hidden answer
+ gemOf=(d,pid)=>{const L=GEMS[pid]?.split(',');return L?.length?['Q'+parseInt(L[rng('whos-that:gem:'+d+':'+pid)()*L.length|0],36)]:null}, // each daily question's hidden answer ([id]; its name comes with the review's examples)
  badge=a=>{const k=RK[a.tier]||RK.Rookie;return`<div class="rank ${k[0]}"><div class="em">${k[1]}</div><div><b>${a.tier||'Rookie'} answer</b><span>+${a.pts} points</span></div></div>`},
  tag=a=>`<em class="tg ${(RK[a.tier]||RK.Rookie)[0]}">${a.tier||'Rookie'}</em>`,
  chip=(good,t)=>`<span class="${good?'g':'b'}">${t}</span>`,
@@ -361,11 +361,12 @@ function review(g){view('arch');
  $('#card').innerHTML=`<div class="k">${g.mode=='c'?'Friend challenge':g.mode=='u'?`Unlimited · Set ${g.n+1}`:`#${num(g.d)}`} · Answer review</div><h2>The rarest answers for each question</h2>
  <p class="ds">Real examples, scored the same way as your picks. The deeper the cut, the higher it ranks.</p>
  ${g.Q.map((p,k)=>{const a=g.S.a[k]||{};return`<div class="rvq"><div class="k">Question ${k+1}</div><b>${esc(p.t)}</b>
-  <div class="ds">You: ${a.name?`${esc(a.name)} ${tag(a)}`:a.to?'time ran out':'skipped'}</div>${g.mode=='d'&&gemOf(g.d,p.id)?`<div class="ds">💎 Hidden gem: <b>${esc(gemOf(g.d,p.id)[1])}</b>${a.gem?' (you found it!)':''}</div>`:''}<div class="rvl" id="rv${k}"><span class="spin"></span>Finding answers…</div></div>`}).join('')}
+  <div class="ds">You: ${a.name?`${esc(a.name)} ${tag(a)}`:a.to?'time ran out':'skipped'}</div>${g.mode=='d'&&gemOf(g.d,p.id)?`<div class="ds">💎 Hidden gem: <b id="gm${k}">…</b>${a.gem?' (you found it!)':''}</div>`:''}<div class="rvl" id="rv${k}"><span class="spin"></span>Finding answers…</div></div>`}).join('')}
  <div class="row"><button class="ghost" id="bk">← Back to results</button><button class="ghost" id="hm">Home</button></div>`;
  $('#hm').onclick=home;$('#bk').onclick=()=>{G=g;view('game');end()};
  const show=(k,r,done)=>{const e=$('#rv'+k);if(!e)return;const by=t=>r.filter(x=>x.tier==t);
   e.innerHTML=TORDER.filter(t=>done||by(t).length).map(t=>`<div class="rvt"><em class="tg ${RK[t][0]}">${t}</em> ${by(t).length?by(t).map(x=>`<span title="${esc(x.desc||'')}">${esc(x.name)}</span>`).join(', '):`<span class="ds">${t=='Rookie'?'None. Even the most obvious answers score higher on this one':t=='God'?'Any truly obscure character who fits lands here':'No examples yet'}</span>`}</div>`).join('')+(done?'':'<span class="spin"></span>')||'<span class="spin"></span>'};
+ if(g.mode=='d')g.Q.forEach(async(p,k)=>{const gm=gemOf(g.d,p.id);if(!gm)return;const n=(await exList(p.id)).find(x=>x.i==gm[0])?.n||(await storeRec(gm[0]).catch(()=>null))?.n,e=$('#gm'+k);if(e&&n)e.textContent=n}); // the hidden gems' names
  (async()=>{for(let k=0;k<g.Q.length;k++){try{const r=await examples(g.Q[k],r=>show(k,[...r].sort((a,b)=>b.pts-a.pts),0));
    r.length?show(k,r,1):($('#rv'+k).textContent='No examples found for this one.')}catch{const e=$('#rv'+k);e&&(e.textContent='Couldn’t load examples right now — try again later.')}}})()}
 
