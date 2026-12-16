@@ -1,0 +1,189 @@
+king arthur
+sir lancelot
+lancelot
+sir galahad
+galahad
+sir gawain
+gawain
+sir percival
+percival@arthur|round_table|grail
+sir bedivere
+bedivere
+sir kay
+sir tristan
+tristan@arthur|isolde|round_table
+mordred
+sir mordred
+the green knight
+green knight
+the black knight
+don quixote
+ivanhoe
+el cid
+roland@charlemagne|chanson|paladin
+joan of arc
+brienne of tarth
+jaime lannister
+ser jaime lannister
+the hound
+sandor clegane
+the mountain
+gregor clegane
+barristan selmy
+ser barristan selmy
+jorah mormont
+ser jorah mormont
+duncan the tall
+ser duncan the tall
+loras tyrell
+arya stark
+jon snow
+oberyn martell
+syrio forel
+link@zelda|hyrule|nintendo
+the hero of time
+marth
+ike@fire_emblem
+roy@fire_emblem
+chrom
+lucina
+corrin@fire_emblem
+byleth
+meta knight
+galacta knight
+arthur@ghosts.n_goblins
+artorias
+knight artorias
+solaire
+solaire of astora
+siegmeyer
+the hollow knight
+hollow knight
+the knight@hollow_knight
+cloud strife
+sephiroth
+squall leonhart
+zack fair
+auron
+steiner@final_fantasy
+adelbert steiner
+agrias oaks
+cecil harvey
+dante@devil_may_cry
+vergil@devil_may_cry
+nero@devil_may_cry
+raiden@metal_gear
+gray fox
+sir daniel fortesque
+daniel fortesque
+shovel knight
+roronoa zoro
+dracule mihawk
+brook@one_piece
+kenshin himura
+himura kenshin
+ichigo kurosaki
+byakuya kuchiki
+kenpachi zaraki
+tanjiro kamado
+zenitsu agatsuma
+inosuke hashibira
+giyu tomioka
+kyojuro rengoku
+tengen uzui
+gyomei himejima
+sanemi shinazugawa
+muichiro tokito
+obanai iguro
+mitsuri kanroji
+kokushibo
+yoriichi tsugikuni
+kirito
+kazuto kirigaya
+asuna yuuki
+erza scarlet
+guts@berserk
+griffith@berserk
+casca@berserk
+saber@fate
+artoria pendragon
+gilgamesh@fate
+asta@black_clover
+yuno@black_clover
+mikasa ackerman
+levi ackerman
+miyamoto musashi
+musashi miyamoto
+sasaki kojiro
+ogami itto
+zatoichi
+samurai jack
+jack@samurai_jack
+jin sakai
+goemon ishikawa
+yasuo@league_of_legends
+yone@league_of_legends
+garen
+fiora@league_of_legends
+master yi
+genji@overwatch
+reinhardt
+brigitte@overwatch
+siegfried@soulcalibur
+nightmare@soulcalibur
+sophitia
+mitsurugi
+taki@soulcalibur
+yoshimitsu
+scorpion@mortal_kombat
+kenshi@mortal_kombat
+luke skywalker
+darth vader
+anakin skywalker
+obi-wan kenobi
+yoda
+mace windu
+qui-gon jinn
+count dooku
+darth maul
+ahsoka tano
+kylo ren
+rey@star_wars
+general grievous
+inigo montoya
+westley
+d'artagnan
+athos@musketeer
+porthos
+aramis
+zorro
+diego de la vega
+will turner
+aragorn
+boromir
+faramir
+eomer
+eowyn
+theoden
+witch-king of angmar
+the witch-king
+beowulf
+sir didymus
+puss in boots
+sir lancelot du lac
+she-ra
+adora@she-ra
+he-man
+leonardo@ninja_turtles|tmnt|teenage_mutant
+xena
+red sonja
+conan the barbarian
+geralt of rivia
+geralt@witcher
+ciri
+cirilla
+vesemir
+eskel
+lambert@witcher
+ezio auditore
+altair@assassin

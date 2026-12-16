@@ -1,0 +1,67 @@
+the doctor@who|doctor_who|tardis
+rose tyler
+clara oswald
+amy pond
+sherlock holmes@sherlock|bbc|cumberbatch
+john watson@sherlock|bbc
+jim moriarty
+basil fawlty
+sybil fawlty
+manuel@fawlty
+del boy
+derek trotter
+rodney trotter
+mr bean
+captain blackadder
+edmund blackadder
+baldrick
+david brent
+alan partridge
+tommy shelby
+arthur shelby
+polly gray
+thomas shelby
+fleabag
+villanelle
+eve polastri
+luther@bbc|idris
+john luther
+lady mary crawley
+robert crawley
+violet crawley
+matthew crawley
+sybil crawley
+edith crawley
+mr carson
+mrs hughes
+anna bates
+john bates
+thomas barrow
+mrs patmore
+daisy mason
+jeeves
+bertie wooster
+inspector morse
+endeavour morse
+hyacinth bucket
+victor meldrew
+father ted
+father dougal mcguire
+gavin@gavin_and_stacey
+stacey@gavin_and_stacey
+smithy@gavin_and_stacey
+nessa jenkins
+uncle bryn
+mark corrigan
+jeremy usborne
+super hans
+patsy stone
+edina monsoon
+rick@young_ones
+vyvyan
+neil@young_ones
+mike@young_ones
+dot cotton
+phil mitchell
+ken barlow
+jim royle

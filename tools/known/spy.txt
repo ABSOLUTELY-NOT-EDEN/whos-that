@@ -1,0 +1,112 @@
+james bond
+q@james_bond|bond
+moneypenny
+miss moneypenny
+felix leiter
+alec trevelyan
+jason bourne
+ethan hunt
+benji dunn
+luther stickell
+ilsa faust
+jack ryan
+jack bauer
+nina myers
+sydney bristow
+michael westen
+fiona glenanne
+sterling archer
+archer@archer|isis|figgis
+lana kane
+malory archer
+cyril figgis
+pam poovey
+cheryl tunt
+ray gillette
+krieger@archer
+maxwell smart
+agent 99
+the chief@get_smart
+austin powers
+felicity shagwell
+vanessa kensington
+johnny english
+harry hart
+eggsy
+gary unwin
+merlin@kingsman
+nick fury
+maria hill
+phil coulson
+black widow
+natasha romanoff
+yelena belova
+melinda may
+daisy johnson
+quake@marvel|shield
+peggy carter
+agent carter
+sharon carter
+agent 13
+solid snake
+big boss
+naked snake
+revolver ocelot
+the boss@metal_gear
+eva@metal_gear
+quiet@metal_gear
+meryl silverburgh
+sam fisher
+loid forger
+twilight@spy_x_family
+kim possible
+ron stoppable
+sam@totally_spies
+clover@totally_spies
+alex@totally_spies
+jerry@totally_spies
+perry the platypus
+agent p
+carmen sandiego
+cody banks
+carmen cortez
+juni cortez
+gregorio cortez
+ingrid cortez
+lance sterling
+walter beckett
+xander cage
+napoleon solo
+illya kuryakin
+john steed
+emma peel
+mrs peel
+george smiley
+karla@le_carre
+bill haydon
+alec leamas
+harry pearce
+mata hari
+evelyn salt
+eve polastri
+villanelle
+oksana astankova
+elizabeth jennings
+philip jennings
+stan beeman
+carrie mathison
+nicholas brody
+saul berenson
+chuck bartowski
+sarah walker
+john casey
+john smith@mr_and_mrs
+jane smith@mr_and_mrs
+ada wong
+sombra@overwatch
+widowmaker
+cassian andor
+jyn erso
+luthen rael
+k-2so
+clint barton

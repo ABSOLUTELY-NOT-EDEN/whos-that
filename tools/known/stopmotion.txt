@@ -1,0 +1,224 @@
+wallace@gromit
+gromit
+shaun the sheep
+shaun@sheep
+bitzer
+timmy@shaun|sheep
+the farmer@shaun
+feathers mcgraw
+lady tottington
+victor quartermaine
+preston@close_shave|wallace
+gwendoline ramsbottom
+piella bakewell
+ginger@chicken_run
+rocky@chicken_run
+rocky rhodes
+babs@chicken_run
+bunty@chicken_run
+mac@chicken_run
+fowler@chicken_run
+mrs tweedy
+mr tweedy
+nick@chicken_run
+fetcher@chicken_run
+morph
+chas@morph
+jack skellington
+sally@nightmare
+zero@nightmare
+oogie boogie
+lock@nightmare
+shock@nightmare
+barrel@nightmare
+the mayor@nightmare
+dr. finkelstein
+santa claus@nightmare
+coraline jones
+coraline
+the other mother
+the beldam
+wybie lovat
+wyborne lovat
+the cat@coraline
+mr. bobinsky
+april spink
+miriam forcible
+victor van dort
+emily@corpse_bride
+victoria everglot
+barkis bittern
+elder gutknecht
+scraps@corpse_bride
+victor frankenstein@frankenweenie
+sparky@frankenweenie
+mr. rzykruski
+edgar e. gore
+norman babcock
+neil downe
+agatha prenderghast
+aggie prenderghast
+mitch downe
+courtney babcock
+alvin@paranorman
+kubo@two_strings
+monkey@kubo
+beetle@kubo
+the moon king
+hanzo@kubo
+sariatu
+the sisters@kubo
+eggs@boxtrolls
+winnie portley-rind
+archibald snatcher
+fish@boxtrolls
+lord portley-rind
+sir lionel frost
+mr. link
+susan@missing_link
+adelina fortnight
+mr. fox
+fantastic mr. fox
+mrs. fox
+felicity fox
+ash fox
+kristofferson
+boggis@fox|dahl
+bunce@fox|dahl
+bean@fox|dahl
+franklin bean
+rat@fantastic_mr_fox
+kylie@fantastic_mr_fox
+badger@fantastic_mr_fox
+clive badger
+atari kobayashi
+chief@isle_of_dogs
+spots@isle_of_dogs
+rex@isle_of_dogs
+boss@isle_of_dogs
+duke@isle_of_dogs
+king@isle_of_dogs
+nutmeg@isle_of_dogs
+jupiter@isle_of_dogs
+mayor kobayashi
+tracy walker
+pinocchio@del_toro|guillermo
+sebastian j. cricket
+geppetto@del_toro|guillermo
+count volpe
+spazzatura
+candlewick
+podesta@pinocchio
+wendell@wendell_and_wild
+wild@wendell_and_wild
+kat elliot
+james@giant_peach
+the centipede@giant_peach
+centipede@giant_peach
+the grasshopper@giant_peach
+grasshopper@giant_peach
+miss spider
+the earthworm@giant_peach
+the ladybug@giant_peach
+the glowworm@giant_peach
+aunt sponge
+aunt spiker
+gumby
+pokey@gumby
+prickle@gumby
+goo@gumby
+the blockheads
+pingu
+pinga
+robby@pingu
+rudolph@rankin|1964
+hermey
+yukon cornelius
+clarice@rudolph
+bumble@rudolph
+sam the snowman
+king moonracer
+charlie-in-the-box
+burgermeister meisterburger
+winter warlock
+heat miser
+snow miser
+kris kringle@rankin|santa_claus_is_comin
+jessica@santa_claus_is_comin
+postman pat
+jess@postman_pat
+bob the builder
+wendy@bob_the_builder
+scoop@bob_the_builder
+muck@bob_the_builder
+dizzy@bob_the_builder
+roley@bob_the_builder
+lofty@bob_the_builder
+spud@bob_the_builder
+pilchard
+fireman sam
+norman price
+elvis cridlington
+station officer steele
+penny morris
+dilys price
+trevor evans
+bella lasagne
+the clangers
+major clanger
+tiny clanger
+small clanger
+the soup dragon
+the iron chicken
+bagpuss
+professor yaffle
+madeleine@bagpuss
+gabriel@bagpuss
+dougal@magic_roundabout
+zebedee
+florence@magic_roundabout
+brian@magic_roundabout
+ermintrude
+dylan@magic_roundabout
+windy miller
+captain flack
+the nerd@robot_chicken
+moral orel
+orel puppington
+clay puppington
+frank@creature_comforts
+rex the runt
+vince@rex_the_runt
+wendy@rex_the_runt
+max@mary_and_max
+max jerry horowitz
+mary daisy dinkle
+mary dinkle
+grace pudel
+gilbert pudel
+grace@snail
+reodor felgen
+solan@pinchcliffe
+ludvig@pinchcliffe
+cheburashka
+gena the crocodile
+crocodile gena
+shapoklyak
+pat and mat
+pat@pat_and_mat
+mat@pat_and_mat
+zucchini@my_life_as
+courgette
+camille@courgette|zucchini
+the cyclops@sinbad|harryhausen
+talos@jason|argonauts|harryhausen
+kong@1933
+the kraken@clash_of_the_titans
+bubo@clash_of_the_titans
+medusa@clash_of_the_titans|harryhausen
+calibos
+ymir@20_million|harryhausen
+the rhedosaurus
+rhedosaurus
+mighty joe young
+joe@mighty_joe

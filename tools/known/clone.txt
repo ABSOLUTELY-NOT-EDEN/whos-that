@@ -1,0 +1,75 @@
+boba fett
+captain rex
+rex@star_wars|clone_wars
+commander cody
+cody@star_wars|clone_wars
+fives@star_wars|clone_wars
+echo@star_wars|clone_wars|bad_batch
+omega@bad_batch
+hunter@bad_batch
+wrecker@bad_batch
+crosshair@bad_batch
+tech@bad_batch
+snoke
+mewtwo@pok
+conner kent
+kon el
+bizarro
+x 23
+laura kinney
+ben reilly
+scarlet spider
+kaine parker
+madelyne pryor
+stryfe
+rei ayanami
+misaka 10032
+sisters@toaru|index
+metal sonic
+dark link
+shadow link
+dark samus
+dark pit
+pittoo
+dark meta knight
+solid snake
+liquid snake
+solidus snake
+sam bell
+ripley 8
+lore@star_trek
+thomas riker
+katherine pierce
+elena gilbert
+silas@vampire_diaries
+albedo@ben_10
+hugo simpson
+leroy@lilo|stitch
+agent smith
+sarah manning
+cosima niehaus
+alison hendrix
+helena@orphan_black
+rachel duncan
+beth childs
+lincoln six echo
+jordan two delta
+kathy h
+goku black
+dani phantom
+danielle phantom
+hank venture
+dean venture
+mirror spock
+red@us_2019|jordan_peele
+adelaide wilson
+doug kinney
+kadaj
+loz@final_fantasy
+yazoo@final_fantasy
+copy x
+white zetsu
+mitsuki@naruto
+bio broly
+meta cooler
+metal cooler

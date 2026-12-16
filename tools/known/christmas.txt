@@ -1,0 +1,139 @@
+santa claus
+father christmas
+saint nicholas
+st nicholas
+kris kringle
+mrs claus
+rudolph
+rudolph the red-nosed reindeer
+dasher
+dancer@reindeer|santa
+prancer
+vixen@reindeer|santa
+comet@reindeer|santa
+cupid@reindeer|santa
+donner
+blitzen
+clarice@rudolph
+hermey
+yukon cornelius
+the abominable snow monster
+bumble@rudolph
+frosty the snowman
+frosty
+professor hinkle
+karen@frosty
+the grinch
+grinch
+cindy lou who
+max@grinch
+ebenezer scrooge
+bob cratchit
+tiny tim
+jacob marley
+the ghost of christmas past
+the ghost of christmas present
+the ghost of christmas yet to come
+fred@christmas_carol
+mr fezziwig
+fezziwig
+belle@christmas_carol
+jack skellington
+sandy claws
+the nutcracker
+nutcracker@hoffmann|tchaikovsky
+clara@nutcracker
+the sugar plum fairy
+sugar plum fairy
+the mouse king
+drosselmeyer
+buddy hobbs
+buddy@elf
+kevin mccallister
+harry@home_alone
+marv@home_alone
+clark griswold
+cousin eddie
+jack frost
+the snowman@briggs
+the snowman
+james@snowman
+the conductor@polar
+hero boy
+scott calvin
+bernard@santa_clause
+krampus
+jólakötturinn
+yule cat
+the yule lads
+belsnickel
+ded moroz
+snegurochka
+befana
+la befana
+olaf@frozen
+arthur christmas
+arthur claus
+steve claus
+grandsanta
+klaus@klaus
+jesper johansen
+the little drummer boy
+little drummer boy
+ralphie parker
+ralphie
+george bailey
+clarence odbody
+clarence@wonderful_life
+mr potter@wonderful_life
+henry f potter
+mary bailey
+zuzu bailey
+doris walker
+susan walker@miracle
+the burgermeister meisterburger
+burgermeister meisterburger
+winter warlock
+heat miser
+snow miser
+the heat miser
+the snow miser
+the elf on the shelf
+santa's little helper
+north@rise_of_the_guardians
+nicholas st north
+jack frost@guardians
+mr. hankey
+mr. hankey the christmas poo
+billy mack
+saint nick
+the little match girl
+little match girl
+charlie-in-the-box
+charlie in the box
+king moonracer
+the nutcracker prince
+fritz@nutcracker
+mother ginger
+baby jesus
+jesus
+the three wise men
+the magi
+balthazar@magi|wise
+melchior@magi|wise
+caspar@magi|wise
+gaspar@magi|wise
+virgin mary
+the virgin mary
+the angel gabriel
+king herod
+tiny tim cratchit
+mrs cratchit
+emily cratchit
+peter cratchit
+ghost of christmas past
+ghost of christmas present
+ghost of christmas yet to come
+the ghost of christmas future
+ghost of christmas future
+scrooge@christmas_carol|dickens|scrooge

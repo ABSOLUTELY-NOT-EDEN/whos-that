@@ -1,0 +1,301 @@
+hermione granger
+ginny weasley
+luna lovegood
+molly weasley
+minerva mcgonagall
+bellatrix lestrange
+dolores umbridge
+lily potter
+katniss everdeen
+princess leia
+leia organa
+padme amidala
+rey@star_wars
+ahsoka tano
+wonder woman
+diana prince
+catwoman
+selina kyle
+harley quinn
+poison ivy@batman|dc
+batgirl
+barbara gordon
+supergirl
+lois lane
+black widow
+natasha romanoff
+scarlet witch
+wanda maximoff
+captain marvel@carol|danvers|marvel
+carol danvers
+storm@x-men|marvel
+jean grey
+rogue@x-men|marvel
+mystique
+gamora
+nebula@marvel|guardians
+shuri
+she-hulk
+elsa@frozen
+anna@frozen
+moana
+mulan
+fa mulan
+ariel@little_mermaid
+belle@beauty
+cinderella
+snow white
+aurora@sleeping_beauty
+sleeping beauty
+rapunzel
+jasmine@aladdin
+pocahontas
+tiana
+merida
+vanellope von schweetz
+judy hopps
+dory@finding
+jessie@toy_story
+bo peep
+little bo peep
+mrs incredible
+elastigirl
+violet parr
+joy@inside_out
+sadness@inside_out
+maleficent
+ursula@little_mermaid
+cruella de vil
+the evil queen
+evil queen
+mother gothel
+lady tremaine
+minnie mouse
+daisy duck
+marge simpson
+lisa simpson
+maggie simpson
+lois griffin
+meg griffin
+velma dinkley
+daphne blake
+princess peach
+princess daisy
+princess zelda
+zelda@legend_of_zelda|zelda
+samus aran
+lara croft
+chun-li
+cammy
+jill valentine
+claire redfield
+ada wong
+ellie williams
+abby anderson
+aloy
+tifa lockhart
+aerith gainsborough
+yuna@final_fantasy
+lightning@final_fantasy
+bayonetta
+2b@nier
+tracer@overwatch
+mercy@overwatch
+d.va
+kitana
+mileena
+sonya blade
+amy rose
+rouge the bat
+blaze the cat
+isabelle@animal_crossing
+rosalina
+pauline@mario
+sakura haruno
+hinata hyuga
+hinata hyuuga
+tsunade
+ino yamanaka
+tenten
+nami@one_piece
+nico robin
+boa hancock
+yamato@one_piece
+bulma
+chi-chi
+videl
+android 18
+mikasa ackerman
+historia reiss
+annie leonhart
+sasha braus
+hange zoe
+nezuko kamado
+shinobu kocho
+mitsuri kanroji
+ochaco uraraka
+momo yaoyorozu
+tsuyu asui
+himiko toga
+asuna yuuki
+rem@re:zero
+emilia@re:zero
+misato katsuragi
+asuka langley soryu
+rei ayanami
+usagi tsukino
+sailor moon
+sailor mars
+sailor mercury
+sailor jupiter
+sailor venus
+makima
+power@chainsaw_man
+rukia kuchiki
+orihime inoue
+erza scarlet
+lucy heartfilia
+winry rockbell
+riza hawkeye
+mai sakurajima
+marin kitagawa
+nobara kugisaki
+maki zenin
+yor forger
+anya forger
+misty@pokemon
+jessie@pokemon
+nurse joy
+officer jenny
+serena@pokemon
+dawn@pokemon
+may@pokemon
+buffy summers
+willow rosenberg
+xena
+dana scully
+ellen ripley
+sarah connor
+eleven@stranger_things
+nancy wheeler
+max mayfield
+robin buckley
+joyce byers
+daenerys targaryen
+arya stark
+sansa stark
+cersei lannister
+brienne of tarth
+catelyn stark
+margaery tyrell
+rachel green
+monica geller
+phoebe buffay
+leslie knope
+april ludgate
+pam beesly
+elizabeth bennet
+jane eyre
+jo march
+anne shirley
+matilda wormwood
+pippi longstocking
+alice@alice|wonderland
+dorothy gale
+wendy darling
+tinker bell
+mary poppins
+nancy drew
+lisbeth salander
+scout finch
+daisy buchanan
+scarlett o'hara
+offred
+beatrice prior
+tris prior
+bella swan
+hester prynne
+wednesday addams
+morticia addams
+lucy van pelt
+peppermint patty
+sally brown
+olive oyl
+blossom@powerpuff
+bubbles@powerpuff
+buttercup@powerpuff
+dee dee@dexter
+marceline
+princess bubblegum
+ice queen@adventure_time
+star butterfly
+pearl@steven_universe
+garnet@steven_universe
+amethyst@steven_universe
+rose quartz
+peridot@steven_universe
+lapis lazuli@steven_universe
+korra
+katara
+toph beifong
+azula
+mai@avatar
+ty lee
+suki@avatar
+yue@avatar
+luz noceda
+amity blight
+anne boonchuy
+marcy wu
+sasha waybright
+she-ra
+adora@she-ra
+catra
+glimmer@she-ra
+kim possible
+shego
+raven@teen_titans
+starfire
+jinx@teen_titans|league_of_legends|arcane
+vi@arcane|league_of_legends
+caitlyn kiramman
+ahri
+lux@league_of_legends
+peppa pig
+bluey@bluey|heeler
+bingo@bluey|heeler
+chilli heeler
+dora the explorer
+dora@dora|explorer
+kiki@kiki
+chihiro
+san@mononoke
+nausicaa
+sophie hatter
+mei kusakabe
+satsuki kusakabe
+medusa@greek|myth|gorgon
+athena@greek|myth|goddess
+aphrodite
+hera@greek|myth|goddess
+artemis@greek|myth|goddess
+persephone@greek|myth|goddess
+isis@egypt|goddess
+freya@norse|goddess|myth
+frigg
+hel@norse|goddess|myth
+pandora@greek|myth
+helen of troy
+cleopatra
+joan of arc
+lady macbeth
+juliet capulet
+ophelia@hamlet
+miss piggy
+smurfette
+wilma flintstone
+betty rubble
+pebbles flintstone
+jane jetson
+judy jetson
+rosie@jetsons

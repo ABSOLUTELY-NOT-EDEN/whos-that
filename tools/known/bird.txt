@@ -1,0 +1,138 @@
+donald duck
+daisy duck
+scrooge mcduck
+huey duck
+dewey duck
+louie duck
+webby vanderquack
+launchpad mcquack
+darkwing duck
+ludwig von drake
+daffy duck
+tweety
+tweety bird
+road runner
+the road runner
+foghorn leghorn
+woody woodpecker
+woodstock@peanuts
+zazu
+iago@aladdin
+scuttle
+heihei
+hei hei
+flit@pocahontas
+kevin@pixar
+big bird
+zazu@lion_king
+howard the duck
+toucan sam
+sonny the cuckoo bird
+the aflac duck
+aflac duck
+red@angry_birds
+chuck@angry_birds
+bomb@angry_birds
+terence@angry_birds
+matilda@angry_birds
+mighty eagle
+falco lombardi
+falco@star_fox
+kazooie
+pidgey
+pidgeot
+pidgeotto
+spearow
+fearow
+farfetch'd
+ducklett
+psyduck
+golduck
+piplup
+torchic
+blaziken
+combusken
+rowlet
+decidueye
+fletchling
+talonflame
+hoothoot
+noctowl
+murkrow
+honchkrow
+articuno
+zapdos
+moltres
+lugia
+ho-oh
+chatot
+corviknight
+staraptor
+toucannon
+pelipper
+wingull
+swablu
+altaria
+dodrio
+doduo
+skarmory
+hawlucha
+quaxly
+pingu
+mumble@happy_feet
+skipper@madagascar
+kowalski@madagascar
+rico@madagascar
+private@madagascar
+tux@linux
+opus@bloom|berkeley
+blu@(^|[^a-z])rio([^a-z]|$)
+jewel@(^|[^a-z])rio([^a-z]|$)
+nigel@(^|[^a-z])rio([^a-z]|$)
+pedro@(^|[^a-z])rio([^a-z]|$)
+rafael@(^|[^a-z])rio([^a-z]|$)
+hedwig
+fawkes
+buckbeak
+errol@harry_potter
+pigwidgeon
+owl@winnie|pooh
+owl@pooh
+archimedes@sword_in_the_stone
+larry the bird
+duolingo owl
+duo@duolingo
+chicken little
+ginger@chicken_run
+rocky@chicken_run
+rocky rhodes
+babs@chicken_run
+fowler@chicken_run
+the little red hen
+little red hen
+chicken joe
+camilla the chicken
+sam the eagle
+big bird@sesame
+ugly duckling
+the ugly duckling
+jemima puddle-duck
+jemima puddleduck
+mayzie@seuss
+the raven@poe
+raven@poe
+diablo@sleeping_beauty
+huginn
+muninn
+garuda
+roc@sinbad|arabian
+kaepora gaebora
+medli
+revali
+tulin@zelda
+dodo@alice|wonderland
+the dodo@alice|wonderland
+heckle@terrytoons
+jeckle@terrytoons
+chilly willy
+the goose@untitled_goose

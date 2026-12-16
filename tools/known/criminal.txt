@@ -1,0 +1,216 @@
+joker@batman|dc_comics|gotham
+the joker@batman|dc|gotham
+harley quinn
+catwoman
+selina kyle
+oswald cobblepot
+penguin@batman|gotham|dc
+two face
+harvey dent
+the riddler
+riddler@batman|dc|gotham
+edward nygma
+poison ivy
+bane@batman|dc
+black cat@marvel|spider
+felicia hardy
+kingpin@marvel|spider|daredevil
+wilson fisk
+lex luthor
+mr freeze
+killer croc
+deadshot
+captain cold
+leonard snart
+heat wave@dc|flash
+mick rory
+tony montana
+vito corleone
+michael corleone
+sonny corleone
+fredo corleone
+tony soprano
+christopher moltisanti
+paulie gualtieri
+walter white
+jesse pinkman
+gus fring
+gustavo fring
+saul goodman
+jimmy mcgill
+mike ehrmantraut
+tuco salamanca
+hector salamanca
+lalo salamanca
+monkey d luffy
+roronoa zoro
+nami@one_piece
+usopp
+sanji@one_piece|vinsmoke
+vinsmoke sanji
+tony tony chopper
+nico robin
+franky@one_piece
+brook@one_piece
+jinbe
+shanks@one_piece
+marshall d teach
+blackbeard
+gol d roger
+portgas d ace
+trafalgar law
+trafalgar d water law
+boa hancock
+buggy@one_piece
+crocodile@one_piece
+donquixote doflamingo
+kaido@one_piece
+charlotte linlin
+big mom
+eustass kid
+edward newgate
+whitebeard
+jack sparrow
+captain jack sparrow
+hector barbossa
+davy jones
+captain hook
+james hook
+long john silver
+captain flint
+arsene lupin
+lupin iii
+arsene lupin iii
+daisuke jigen
+goemon ishikawa
+fujiko mine
+robin hood
+carmen sandiego
+aladdin
+danny ocean
+rusty ryan
+hans gruber
+spike spiegel
+faye valentine
+vicious@cowboy_bebop
+arthur morgan
+dutch van der linde
+john marston
+micah bell
+trevor philips
+michael de santa
+franklin clinton
+niko bellic
+carl johnson
+tommy vercetti
+kazuma kiryu
+goro majima
+thomas shelby
+tommy shelby
+arthur shelby
+alfie solomons
+nucky thompson
+jules winnfield
+vincent vega
+marsellus wallace
+henry hill
+hannibal lecter
+patrick bateman
+norman bates
+james moriarty
+professor moriarty
+fagin
+artful dodger
+jack dawkins
+bill sikes
+jean valjean
+abel magwitch
+swiper
+meowth@pok
+jessie@pokemon|team_rocket
+james@pokemon|team_rocket
+giovanni@pokemon
+kaito kid
+kaito kuroba
+revy@black_lagoon
+rebecca lee
+balalaika
+chrollo lucilfer
+jinx@arcane|league
+silco
+sly cooper
+bentley@sly
+murray@sly
+locke cole
+zidane tribal
+yuffie kisaragi
+balthier
+vaan@final_fantasy
+snake plissken
+keyser soze
+marty byrde
+jax teller
+omar little
+stringer bell
+avon barksdale
+piper chapman
+michael scofield
+lincoln burrows
+berlin@money_heist
+tokyo@money_heist
+nairobi@money_heist
+denver@money_heist
+rio@money_heist
+assane diop
+kaz brekker
+inej ghafa
+jesper fahey
+locke lamora
+gru@despicable
+neal caffrey
+tom ripley
+frank abagnale
+ma barker
+bonnie parker
+clyde barrow
+ned kelly
+billy the kid
+jesse james
+al capone
+dick turpin
+ali baba
+the forty thieves
+cassim
+cruella de vil
+hamburglar
+the hamburglar
+beagle boys
+joe dalton
+dalton brothers
+pete@disney|mickey
+peg leg pete
+bebop@tmnt|turtles
+rocksteady@tmnt|turtles
+shredder@tmnt|turtles
+the penguin@batman|dc
+mister freeze
+deathstroke
+slade wilson
+red hood
+jason todd
+captain boomerang
+king shark
+nebula@marvel
+yondu udonta
+star lord
+peter quill
+scott lang
+gambit@marvel|x-men
+remy lebeau
+mystique
+raven darkholme
+lady deathstrike
+tobias beecher
+vernon schillinger
+red@shawshank
+ellis boyd redding

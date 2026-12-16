@@ -1,0 +1,165 @@
+batman
+bruce wayne
+spider man
+peter parker
+miles morales
+spider gwen
+deadpool
+darth vader
+kylo ren
+zorro
+diego de la vega
+v@vendetta
+phantom of the opera
+michael myers@halloween
+jason voorhees
+ghostface
+leatherface
+kakashi hatake
+obito uchiha
+tobi@naruto
+haku@naruto
+kakuzu
+zero@code_geass
+lelouch lamperouge
+char aznable
+rau le creuset
+full frontal
+rorschach
+daredevil
+matt murdock
+robin@batman|dc|teen_titans
+dick grayson
+nightwing
+lone ranger
+the lone ranger
+green hornet
+the green hornet
+kato@green_hornet
+the spirit
+batgirl
+barbara gordon
+catwoman
+selina kyle
+red hood
+jason todd
+deathstroke
+slade wilson
+bane@batman|dc
+scarecrow@batman|dc
+black mask
+hush@batman
+moon knight
+leonardo@tmnt|turtles
+raphael@tmnt|turtles
+donatello@tmnt|turtles
+michelangelo@tmnt|turtles
+sub zero@mortal_kombat
+scorpion@mortal_kombat
+mileena
+kitana
+noob saibot
+genji shimada
+reaper@overwatch
+gabriel reyes
+roadhog
+soldier 76
+the mask
+stanley ipkiss
+doctor doom
+victor von doom
+shredder@tmnt|turtles
+oroku saki
+jango fett
+boba fett
+din djarin
+the mandalorian
+captain phasma
+skull kid
+zant
+meta knight
+ryu hayabusa
+ren amamiya
+akira kurusu
+ann takamaki
+ryuji sakamoto
+makoto niijima
+yusuke kitagawa
+goro akechi
+haru okumura
+tuxedo mask
+mamoru chiba
+kamen rider
+takeshi hongo
+tiger mask
+spawn@spawn|image
+al simmons
+black panther
+t challa
+ms marvel
+kamala khan
+kick ass
+dave lizewski
+hit girl
+mindy macready
+nite owl
+dan dreiberg
+the phantom
+racer x
+ken kaneki
+killer@one_piece
+inosuke hashibira
+sabito
+makomo
+sakonji urokodaki
+hotaru haganezuka
+sly cooper
+mysterio
+green goblin
+hobgoblin
+taskmaster
+baron zemo
+helmut zemo
+spider woman
+ladybug@miraculous
+marinette dupain cheng
+cat noir
+adrien agreste
+hawk moth
+the scarlet pimpernel
+guy fawkes@vendetta
+erik@phantom_of_the_opera
+the man in the iron mask
+iron mask
+the phantom of the opera
+casey jones@tmnt|turtles
+judge dredd
+ghost@modern_warfare|call_of_duty
+simon riley
+kamen rider black
+the batman
+dark knight
+overhaul@hero
+kai chisaki
+mr compress
+twice@hero
+masked man@mother|earthbound
+the shredder
+cobra commander
+destro
+snake eyes
+storm shadow
+reptile@mortal_kombat
+smoke@mortal_kombat
+rain@mortal_kombat
+ermac
+the masked man
+doctor fate
+kent nelson
+the question
+vic sage
+hood@marvel
+the hood
+masked rider
+wolverine
+the flash

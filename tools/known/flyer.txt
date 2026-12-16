@@ -1,0 +1,126 @@
+superman
+clark kent
+kal-el
+supergirl
+kara zor-el
+power girl
+superboy
+wonder woman
+diana prince
+shazam
+captain marvel@shazam|dc|carol|marvel
+carol danvers
+billy batson
+black adam
+martian manhunter
+miss martian
+green lantern
+hal jordan
+john stewart@green_lantern
+starfire
+raven@teen_titans|dc
+hawkman
+hawkgirl
+hawks@hero_academia
+iron man
+tony stark
+war machine
+falcon@marvel|avengers
+sam wilson
+vision@marvel|avengers
+thor
+thor odinson
+storm@x-men|marvel
+jean grey
+rogue@x-men|marvel
+angel@x-men|marvel
+archangel@x-men|marvel
+iceman@x-men|marvel
+human torch
+johnny storm
+silver surfer
+nova@marvel
+ultron
+homelander
+omni-man
+nolan grayson
+invincible
+mark grayson
+atom eve
+peter pan
+tinker bell
+dumbo
+mary poppins
+genie@aladdin
+iago@aladdin
+zazu
+goku
+son goku
+vegeta
+gohan
+piccolo
+frieza
+majin buu
+blossom@powerpuff
+bubbles@powerpuff
+buttercup@powerpuff
+danny phantom
+casper the friendly ghost
+casper@ghost
+moaning myrtle
+toothless
+smaug
+drogon
+haku@spirited_away
+howl@howl
+howl pendragon
+kiki@kiki
+the wicked witch of the west
+wicked witch of the west
+elphaba
+glinda
+tweety
+woodstock@peanuts
+zazu@lion
+scuttle
+pegasus@greek|myth|horse
+icarus@greek|myth
+hermes@greek|myth|god
+cupid@roman|myth|god|love
+eros@greek|myth|god
+charizard
+pidgeot
+rayquaza
+lugia
+ho-oh
+dragonite
+spyro
+spyro the dragon
+tails@sonic
+miles tails prower
+rouge the bat
+cream the rabbit
+kirby@nintendo|kirby
+meta knight
+lakitu
+pit@kid_icarus
+palutena
+dracula
+count dracula
+lestat
+nosferatu
+doctor strange
+stephen strange
+scarlet witch
+wanda maximoff
+loki
+star-lord
+peter quill
+the wasp
+wasp@marvel|avengers
+the vulture@marvel|spider
+vulture@marvel|spider
+green goblin
+norman osborn
+hobgoblin@marvel|spider
+maleficent

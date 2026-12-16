@@ -1,0 +1,249 @@
+pikachu@pok
+charizard@pok
+mewtwo@pok
+eevee@pok
+lucario@pok
+jigglypuff@pok
+meowth@pok
+son goku
+goku@dragon_ball
+vegeta@dragon_ball
+piccolo@dragon_ball
+frieza
+majin buu
+beerus
+superman
+kal el
+supergirl
+martian manhunter
+starfire
+thor@marvel|norse|asgard
+loki@marvel|norse|asgard
+groot
+rocket raccoon
+gamora
+drax the destroyer
+thanos
+silver surfer
+venom@marvel|spider
+chewbacca
+yoda
+grogu
+jabba the hutt
+r2 d2
+c 3po
+bb 8
+jar jar binks
+ahsoka tano
+darth maul
+optimus prime
+megatron
+bumblebee@transformers
+wall e
+baymax
+shrek
+donkey@shrek
+puss in boots
+mickey mouse
+minnie mouse
+donald duck
+goofy@disney|mickey
+pluto@disney|mickey
+scrooge mcduck
+bugs bunny
+daffy duck
+garfield@garfield|jim_davis
+snoopy
+scooby doo
+tom@tom_and_jerry
+jerry@tom_and_jerry
+sonic the hedgehog
+knuckles the echidna
+miles tails prower
+shadow the hedgehog
+amy rose
+kirby@nintendo|kirby
+yoshi
+bowser@mario|nintendo|koopa
+donkey kong
+diddy kong
+crash bandicoot
+spyro@spyro|dragon
+fox mccloud
+sly cooper
+totoro
+stitch@lilo
+doraemon
+simba
+mufasa
+nala@lion_king
+timon@lion_king
+pumbaa
+winnie the pooh
+tigger
+piglet@pooh
+eeyore
+nemo@finding_nemo
+dory@finding
+spongebob squarepants
+patrick star
+squidward tentacles
+eugene krabs
+mr krabs
+kermit the frog
+miss piggy
+elmo
+cookie monster
+big bird
+godzilla
+king kong
+dracula
+count dracula
+edward cullen
+alucard@hellsing|castlevania
+alf@melmac|alien_life_form
+xenomorph
+predator@predator|yautja
+smaug
+toothless@dragon
+drogon
+gollum
+frodo baggins
+bilbo baggins
+samwise gamgee
+legolas
+gandalf
+elrond
+dobby
+hedwig
+aslan
+nezuko kamado
+muzan kibutsuji
+inuyasha
+sesshomaru
+rimuru tempest
+zero two
+rem@re_zero|re:zero
+ram@re_zero|re:zero
+ryuk
+kurama@naruto
+kyubi
+olaf@frozen
+pinocchio
+astro boy
+marceline the vampire queen
+jake@adventure_time
+princess bubblegum
+garnet@steven_universe
+amethyst@steven_universe
+pearl@steven_universe
+peridot@steven_universe
+lapis lazuli@steven_universe
+bojack horseman
+mr peanutbutter
+judy hopps
+nick wilde
+po@kung_fu_panda
+master shifu
+tigress@kung_fu_panda
+remy@ratatouille
+mike wazowski
+james p sullivan
+sully@monsters
+lightning mcqueen
+sans@undertale
+papyrus@undertale
+toriel
+asgore dreemurr
+flowey
+glados
+cortana
+navi@zelda
+midna
+falco lombardi
+ratchet@ratchet_&_clank|lombax
+clank@ratchet
+banjo@kazooie
+kazooie
+marvin the martian
+tweety
+sylvester@looney|tweety
+wile e coyote
+road runner
+porky pig
+lola bunny
+twilight sparkle
+rainbow dash
+pinkie pie
+applejack
+fluttershy
+rarity@my_little_pony|pony
+spike@my_little_pony|pony
+spirit@stallion|cimarron
+pochita
+ryomen sukuna
+mahito
+kyubey
+luna@sailor_moon
+artemis@sailor_moon
+jiji@kiki
+calcifer
+no face
+haku@spirited
+hades@hercules|greek|myth
+zeus
+poseidon
+athena@greek|myth|god
+apollo@greek|myth|god
+hermes@greek|myth|god
+odin@norse|myth|marvel
+anubis
+ra@egypt
+medusa
+minotaur
+the minotaur
+pegasus@myth|greek|hercules
+cerberus
+the grinch
+grinch
+cat in the hat
+the lorax
+lorax
+paddington bear
+babar
+peter rabbit
+clifford the big red dog
+brian griffin
+santa s little helper
+krypto
+lassie
+benji@dog
+beethoven@dog
+marley@dog
+bolt@disney|dog
+slinky dog
+buzz lightyear
+woody@toy_story
+mr potato head
+optimus
+android 16
+cell@dragon_ball
+dalek@doctor_who
+k 9@doctor_who
+the doctor@doctor_who
+spock@star_trek
+worf
+data@star_trek
+quark@star_trek
+odo@star_trek
+ahsoka
+chewie
+ewok
+wicket@star_wars|ewok
+porg
+mothra
+rodan
+gamera
+ghidorah
+king ghidorah
+kong@kong

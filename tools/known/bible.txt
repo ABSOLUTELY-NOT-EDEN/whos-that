@@ -1,0 +1,181 @@
+adam@bible|genesis|eden
+eve@bible|genesis|eden
+cain@bible|genesis
+abel@bible|genesis
+seth@bible|genesis
+enoch@bible
+methuselah
+noah@bible|genesis|ark
+shem
+ham@bible|noah
+japheth
+nimrod@bible|genesis
+abraham@bible|genesis
+abram@bible
+sarah@bible|genesis|abraham
+hagar
+ishmael@bible|genesis|abraham
+isaac@bible|genesis|abraham
+rebekah
+rebecca@bible
+jacob@bible|genesis|isaac
+esau
+leah@bible|jacob
+rachel@bible|jacob
+laban
+joseph@bible|genesis|jacob
+benjamin@bible|jacob
+judah@bible|jacob
+reuben@bible|jacob
+levi@bible|jacob
+dinah@bible|jacob
+lot@bible|genesis|sodom
+lot's wife
+melchizedek
+moses@bible|exodus
+aaron@bible|exodus|moses
+miriam@bible|moses
+pharaoh@bible|exodus|moses
+zipporah
+jethro@bible|moses
+joshua@bible|moses|jericho
+caleb@bible|moses
+rahab
+gideon@bible|judges
+samson
+delilah
+deborah@bible|judges
+jael
+jephthah
+ruth@bible|naomi
+naomi@bible|ruth
+boaz
+samuel@bible|prophet
+eli@bible|samuel
+hannah@bible|samuel
+saul@bible|israel|king
+king saul
+david@bible|king|goliath
+king david
+goliath
+jonathan@bible|david|saul
+bathsheba
+uriah
+absalom
+solomon@bible|king
+king solomon
+the queen of sheba
+queen of sheba
+elijah@bible|prophet
+elisha
+ahab@bible|jezebel|king
+jezebel
+naaman
+jonah@bible|whale|prophet
+isaiah
+jeremiah@bible|prophet
+ezekiel
+daniel@bible|lions|prophet
+shadrach
+meshach
+abednego
+nebuchadnezzar
+belshazzar
+esther@bible|persia
+mordecai@bible|esther
+haman@bible|esther
+job@bible
+nehemiah
+ezra@bible
+hosea
+amos@bible|prophet
+micah@bible|prophet
+habakkuk
+zechariah@bible
+malachi
+jesus
+jesus christ
+jesus of nazareth
+mary@bible|jesus|virgin
+the virgin mary
+virgin mary
+mary magdalene
+joseph@bible|jesus|mary|nazareth
+john the baptist
+elizabeth@bible|john_the_baptist
+peter@apostle|bible
+saint peter
+simon peter
+andrew@apostle|bible
+james@apostle|bible
+john@apostle|bible
+john the apostle
+philip@apostle|bible
+bartholomew@apostle|bible
+thomas@apostle|bible
+doubting thomas
+matthew@apostle|bible
+judas iscariot
+judas@bible|iscariot
+thaddeus@apostle|bible
+simon the zealot
+matthias@apostle|bible
+paul@apostle|bible
+saint paul
+paul the apostle
+saul of tarsus
+barnabas
+timothy@bible|paul
+stephen@bible|martyr
+pontius pilate
+pilate
+herod@bible|king
+king herod
+herod antipas
+herodias
+salome@bible|herod
+caiaphas
+barabbas
+lazarus
+martha@bible|lazarus
+mary of bethany
+nicodemus
+zacchaeus
+the good samaritan
+the prodigal son
+the three wise men
+the magi
+gabriel@bible|angel|archangel
+the archangel gabriel
+the angel gabriel
+michael@bible|angel|archangel
+the archangel michael
+archangel michael
+raphael@bible|angel|archangel
+satan
+lucifer@bible|devil|satan|angel|hell|christian
+the devil
+beelzebub
+legion@bible|demon
+the serpent@eden|genesis
+leviathan@bible
+behemoth@bible
+the whore of babylon
+the beast@revelation
+tobit
+tobias@bible|tobit
+judith@bible|holofernes
+holofernes
+susanna@bible|daniel
+the witch of endor
+witch of endor
+balaam
+balaam's donkey
+nabal
+abigail@bible|david
+tamar@bible
+ichabod@bible
+potiphar
+potiphar's wife
+cyrus the great
+king cyrus

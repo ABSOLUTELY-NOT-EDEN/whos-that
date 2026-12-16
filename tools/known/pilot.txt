@@ -1,0 +1,126 @@
+han solo
+luke skywalker
+poe dameron
+wedge antilles
+lando calrissian
+anakin skywalker
+hera syndulla
+biggs darklighter
+din djarin
+maverick@top_gun
+pete mitchell
+iceman@top_gun
+tom kazansky
+goose@top_gun
+nick bradshaw
+rooster@top_gun
+bradley bradshaw
+hangman@top_gun
+steve hiller
+captain steven hiller
+buzz lightyear
+dave bowman
+david bowman
+frank poole
+cooper@interstellar
+joseph cooper
+dr ryan stone
+ryan stone@gravity
+matt kowalski
+mark watney
+dallas@alien
+starbuck@battlestar
+kara thrace
+apollo@battlestar
+lee adama
+hikaru sulu
+sulu@star_trek
+tom paris
+jordi la forge
+geordi la forge
+travis mayweather
+leela@futurama
+turanga leela
+wash@firefly
+hoban washburne
+amuro ray
+char aznable
+setsuna f seiei
+kira yamato
+athrun zala
+shinji ikari
+asuka langley soryu
+rei ayanami
+simon@gurren
+kamina
+hikaru ichijo
+rick hunter
+roy focker
+max sterling
+fox mccloud
+falco lombardi
+peppy hare
+slippy toad
+samus aran
+captain falcon
+olimar
+captain olimar
+louie@pikmin
+commander shepard
+joker@mass_effect
+jeff moreau
+cid@final_fantasy
+cid highwind
+setzer gabbiani
+balthier
+mobius one
+cipher@ace_combat
+porco rosso
+marco pagot
+jiro horikoshi
+nausicaa
+dola@laputa
+captain dola
+sky king
+dusty crophopper
+skipper@planes
+the aviator@little_prince
+pilot@little_prince
+rocketeer
+cliff secord
+the rocketeer
+hal jordan
+carol danvers
+captain marvel@carol|marvel|danvers
+james rhodes
+peter quill
+star-lord
+rocket raccoon
+yondu udonta
+ted striker
+roger murdock
+captain oveur
+clarence oveur
+rex kramer
+jock lindsey
+sully@sully|sullenberger
+chesley sullenberger
+whip whitaker
+william whitaker
+launchpad mcquack
+baloo@talespin
+kit cloudkicker
+rebecca cunningham
+don karnage
+tracer@overwatch
+d.va
+hana song
+major tom
+scott tracy
+virgil tracy
+alan tracy
+gordon tracy
+john tracy
+spike spiegel
+jet black
+faye valentine

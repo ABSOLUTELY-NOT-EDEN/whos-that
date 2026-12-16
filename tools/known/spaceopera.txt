@@ -1,0 +1,50 @@
+luke skywalker
+darth vader
+anakin skywalker
+han solo
+leia organa
+yoda
+obi wan kenobi
+chewbacca
+r2 d2
+c 3po
+palpatine
+kylo ren
+rey@star_wars
+din djarin
+grogu
+ahsoka tano
+james t kirk
+spock@star_trek
+leonard mccoy
+jean luc picard
+data@star_trek
+worf
+kathryn janeway
+commander shepard
+garrus vakarian
+liara t soni
+peter quill
+star lord
+gamora
+rocket raccoon
+groot
+drax the destroyer
+paul atreides
+duncan idaho
+chani@dune
+vladimir harkonnen
+spike spiegel
+jet black
+faye valentine
+reinhard von lohengramm
+yang wen li
+william adama
+kara thrace
+laura roslin
+malcolm reynolds
+river tam
+captain harlock
+ender wiggin
+amuro ray
+char aznable

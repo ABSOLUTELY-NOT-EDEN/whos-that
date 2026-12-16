@@ -1,0 +1,36 @@
+superman
+batman@dc|batman
+wonder woman
+spider-man
+peter parker
+bruce wayne
+clark kent
+iron man
+captain america
+thor@marvel
+hulk
+wolverine
+the joker@batman|dc
+joker@batman|dc
+harley quinn
+deadpool
+black panther
+lex luthor
+magneto
+storm@x-men|marvel
+tintin
+asterix
+obelix
+charlie brown
+snoopy
+garfield
+calvin@hobbes
+hobbes@calvin
+judge dredd
+hellboy
+spawn
+rorschach
+the flash@dc
+aquaman
+green lantern
+catwoman

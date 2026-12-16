@@ -1,0 +1,66 @@
+luke skywalker
+darth vader
+han solo
+princess leia
+leia organa
+yoda
+obi-wan kenobi
+chewbacca
+r2-d2
+c-3po
+rey@star_wars
+kylo ren
+boba fett
+din djarin
+grogu
+james t kirk
+spock
+leonard mccoy
+jean-luc picard
+data@star_trek
+worf
+kathryn janeway
+the doctor@doctor_who
+ellen ripley
+the terminator
+t-800
+sarah connor
+john connor
+neo@matrix
+trinity@matrix
+morpheus@matrix
+agent smith
+rick deckard
+roy batty
+paul atreides
+hal 9000
+marty mcfly
+doc brown
+emmett brown
+master chief
+commander shepard
+samus aran
+optimus prime
+megatron
+rick sanchez
+morty smith
+fry@futurama
+philip j fry
+bender@futurama
+leela@futurama
+turanga leela
+ender wiggin
+arthur dent
+ford prefect
+zaphod beeblebrox
+marvin the paranoid android
+wall-e
+e.t.
+peter quill
+star-lord
+malcolm reynolds
+river tam
+eleven@stranger_things
+spike spiegel
+amuro ray
+shinji ikari

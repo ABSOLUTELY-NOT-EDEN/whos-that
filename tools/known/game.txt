@@ -1,0 +1,20 @@
+mario@mario|nintendo
+luigi@mario|nintendo
+princess peach
+bowser@mario|nintendo|koopa
+link@zelda
+princess zelda
+ganondorf
+sonic the hedgehog
+pikachu@pok
+master chief
+lara croft
+kratos@god_of_war
+samus aran
+kirby@nintendo|kirby
+donkey kong
+pac man
+cloud strife
+solid snake
+doomguy
+steve@minecraft

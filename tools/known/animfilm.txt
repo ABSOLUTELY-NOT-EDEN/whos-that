@@ -1,0 +1,26 @@
+simba
+mufasa
+elsa@frozen
+anna@frozen
+olaf@frozen
+sheriff woody
+woody@toy_story
+buzz lightyear
+shrek
+donkey@shrek
+totoro
+chihiro ogino
+nemo@finding_nemo
+dory@finding
+moana@moana|disney
+maui@moana|disney
+remy@ratatouille
+wall e
+mike wazowski
+james p sullivan
+po@kung_fu_panda
+hiccup horrendous haddock iii
+toothless@dragon
+gru@despicable
+ariel@little_mermaid|disney
+aladdin

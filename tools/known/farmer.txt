@@ -1,0 +1,152 @@
+woody@toy_story
+sheriff woody
+jessie@toy_story
+the lone ranger
+lone ranger
+john marston
+arthur morgan
+dutch van der linde
+sadie adler
+jack marston
+rooster cogburn
+the man with no name
+blondie@good,_the_bad
+tuco
+angel eyes
+django@django|freeman|tarantino|corbucci
+django freeman
+billy the kid
+jesse james
+wyatt earp
+doc holliday
+butch cassidy
+the sundance kid
+sundance kid
+calamity jane
+annie oakley
+buffalo bill
+wild bill hickok
+pecos bill
+yosemite sam
+lucky luke
+mccree
+cole cassidy
+jesse mccree
+cassidy@overwatch
+boothill
+revolver ocelot
+ocelot@metal_gear
+quick draw mcgraw
+marshal dillon
+matt dillon@gunsmoke
+the rifleman
+lucas mccain
+shane@schaefer|western|1953
+will kane
+ethan edwards
+the ringo kid
+ringo kid
+tom doniphon
+liberty valance
+hopalong cassidy
+roy rogers
+gene autry
+cisco kid
+the cisco kid
+josey wales
+william munny
+little bill daggett
+bill daggett
+rango
+sheriff callie
+woody pride
+the marlboro man
+beth dutton
+john dutton
+rip wheeler
+kayce dutton
+jimmy hurdstrom
+ennis del mar
+jack twist
+the stranger@lebowski
+ben cartwright
+little joe cartwright
+hoss cartwright
+adam cartwright
+farmer brown
+farmer hoggett
+arthur hoggett
+farmer boggis
+farmer bunce
+farmer bean
+farmer maggot
+mr maggot
+old mcdonald
+old macdonald
+farmer jones
+mr jones@animal_farm
+jones@animal_farm
+mr pilkington
+mr frederick@animal_farm
+mr mcgregor
+farmer mcgregor
+mrs mcgregor
+uncle owen
+owen lars
+beru lars
+john arable
+fern arable
+homer zuckerman
+zuckerman@charlotte
+lurvy
+tom joad
+ma joad
+pa joad
+almanzo wilder
+charles ingalls
+pa ingalls
+caroline ingalls
+jonathan kent
+pa kent
+martha kent
+ma kent
+uncle henry@oz
+aunt em
+henry gale@oz
+hickory@oz
+hunk@oz
+gabriel oak
+bathsheba everdene
+konstantin levin
+jean de florette
+ugolin
+farmer pickles
+farmer fitzgibbons
+mr. tweedy
+mrs tweedy
+willard tweedy
+farmer giles
+giles@ham
+ma kettle
+pa kettle
+oliver wendell douglas
+oliver douglas
+lisa douglas
+eb dawson
+farmer@stardew
+marnie@stardew
+the farmer@stardew
+jack@harvest_moon
+farmer@harvest_moon
+pete@harvest_moon
+okonkwo
+wang lung
+o-lan
+farmer giles of ham
+eustace bagge
+muriel bagge
+eustace@courage
+muriel@courage
+the farmer@shaun
+farmer@shaun
+claire@harvest_moon

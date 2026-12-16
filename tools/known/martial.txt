@@ -1,0 +1,284 @@
+ryu@street_fighter
+ken masters
+chun-li
+guile@street_fighter
+blanka
+zangief
+dhalsim
+e. honda
+edmond honda
+balrog@street_fighter
+vega@street_fighter
+sagat
+m. bison
+akuma@street_fighter
+cammy
+cammy white
+dan hibiki
+sakura kasugano
+juri han
+fei long
+dee jay@street_fighter
+ibuki@street_fighter
+makoto@street_fighter
+gouken
+luke sullivan
+jamie siu
+kimberly jackson@street_fighter
+marisa@street_fighter
+jin kazama
+kazuya mishima
+heihachi mishima
+paul phoenix
+marshall law
+forest law
+king@tekken
+nina williams
+anna williams
+lei wulong
+hwoarang
+eddy gordo
+christie monteiro
+lili@tekken
+asuka kazama
+jun kazama
+bryan fury
+steve fox
+xiaoyu
+ling xiaoyu
+yoshimitsu
+armor king
+kuma@tekken
+liu kang
+kung lao
+johnny cage
+sonya blade
+jax briggs
+kitana
+mileena
+scorpion@mortal_kombat
+sub-zero
+raiden@mortal_kombat
+shang tsung
+goro@mortal_kombat
+kano@mortal_kombat
+jade@mortal_kombat
+kenshi@mortal_kombat
+kung jin
+terry bogard
+andy bogard
+joe higashi
+kyo kusanagi
+iori yagami
+mai shiranui
+athena asamiya
+geese howard
+rock howard
+ryo sakazaki
+robert garcia
+yuri sakazaki
+king@art_of_fighting|king_of_fighters|snk
+leona heidern
+ralf jones
+clark still
+chang koehan
+kim kaphwan
+akira yuki
+pai chan
+sarah bryant
+jacky bryant
+kasumi@dead_or_alive
+ayane@dead_or_alive
+hitomi@dead_or_alive
+ryu hayabusa
+jann lee
+lei fang
+tina armstrong
+bass armstrong
+helena douglas
+christie@dead_or_alive
+zack@dead_or_alive
+billy lee
+jimmy lee
+axel stone
+blaze fielding
+max thunder
+cody travers
+guy@final_fight
+haggar
+mike haggar
+rocky balboa
+apollo creed
+adonis creed
+ivan drago
+clubber lang
+jake lamotta
+billy hope
+maggie fitzgerald
+little mac
+doc louis
+glass joe
+king hippo
+mr. sandman
+bald bull
+soda popinski
+makunouchi ippo
+ippo makunouchi
+mamoru takamura
+ichiro miyata
+joe yabuki
+randy "the ram" robinson
+randy the ram robinson
+the ram@wrestler
+nacho libre
+ignacio@nacho
+bonesaw mcgraw
+thunderlips
+rikochet
+the flea@mucha_lucha
+mr. miyagi
+daniel larusso
+johnny lawrence
+miguel diaz
+robby keene
+john kreese
+terry silver
+chozen toguchi
+po@kung_fu_panda
+master shifu
+shifu
+tigress
+master tigress
+monkey@kung_fu_panda
+mantis@kung_fu_panda
+viper@kung_fu_panda
+crane@kung_fu_panda
+master oogway
+oogway
+tai lung
+lord shen
+kai@kung_fu_panda
+zhen@kung_fu_panda
+goku
+son goku
+vegeta
+gohan
+krillin
+piccolo
+yamcha
+tien shinhan
+master roshi
+mercenary tao
+jackie chun
+videl
+rock lee
+might guy
+neji hyuga
+neji hyuuga
+hinata hyuga
+hinata hyuuga
+tenten
+kenshiro
+raoh
+toki@hokuto|fist_of_the_north_star
+jagi
+shin@fist_of_the_north_star
+rei@fist_of_the_north_star
+ryu@fist_of_the_north_star
+baki hanma
+yujiro hanma
+doppo orochi
+kaoru hanayama
+retsu kaioh
+jack hanma
+ohma tokita
+kenichi shirahama
+miu furinji
+hayato furinji
+akisame koetsuji
+apachai hopachai
+shigure kosaka
+kensei ma
+sakaki shio
+bang@one-punch|one_punch
+silverfang
+garou@one-punch|one_punch
+suiryu
+sanji@one_piece
+jinbe
+ranma saotome
+akane tendo
+ryoga hibiki
+shampoo@ranma
+mousse@ranma
+happosai
+genma saotome
+soun tendo
+ryo hazuki
+jackie chan@jackie_chan_adventures
+jackie@jackie_chan_adventures
+uncle@jackie_chan_adventures
+jade chan@jackie_chan_adventures
+tohru@jackie_chan_adventures
+the bride@kill_bill
+beatrix kiddo
+o-ren ishii
+gogo yubari
+pai mei
+bill@kill_bill
+elle driver
+budd@kill_bill
+korra
+aang
+toph beifong
+zuko
+azula
+ty lee
+jet@avatar
+suki@avatar
+iroh@avatar
+uncle iroh
+master splinter
+splinter@tmnt|ninja_turtles|teenage_mutant
+shredder
+leonardo@ninja_turtles|tmnt|teenage_mutant
+michelangelo@ninja_turtles|tmnt|teenage_mutant
+donatello@ninja_turtles|tmnt|teenage_mutant
+raphael@ninja_turtles|tmnt|teenage_mutant
+karai
+batman
+bruce wayne
+lady shiva
+richard dragon
+bronze tiger
+cassandra cain
+ra's al ghul
+talia al ghul
+nightwing
+dick grayson
+black canary
+iron fist
+danny rand
+colleen wing
+shang-chi
+shang chi
+daredevil
+matt murdock
+elektra
+stick@marvel|daredevil
+black widow
+natasha romanoff
+neo@matrix
+morpheus@matrix
+trinity@matrix
+chen zhen
+wong fei-hung
+frank dux
+chong li
+kurt sloane
+tong po
+eric sloane
+hong kong phooey
+kim possible
+shego
+sakura@street_fighter

@@ -1,0 +1,158 @@
+alfred pennyworth
+alfred@batman
+jarvis@marvel|iron_man|avengers
+edwin jarvis
+sebastian michaelis
+dobby
+kreacher
+winky
+lumiere
+cogsworth
+mrs potts
+chip@beauty|potts
+babette@beauty
+plumette
+madame de garderobe
+cinderella
+lurch
+igor@frankenstein|young
+igor
+renfield
+mr carson
+charles carson
+mrs hughes
+elsie hughes
+anna bates
+john bates
+thomas barrow
+daisy mason
+mrs patmore
+beryl patmore
+o'brien@downton
+sarah o'brien
+william mason@downton
+molesley
+mr molesley
+hudson@upstairs
+mr hudson
+mrs bridges
+rose buck
+jeeves
+reginald jeeves
+stevens@remains
+mr stevens
+miss kenton
+mrs danvers
+nelly dean
+ellen dean
+samwise gamgee
+sam gamgee
+passepartout
+sancho panza
+planchet
+geoffrey@fresh_prince
+geoffrey butler
+niles@the_nanny
+mr belvedere
+lynn belvedere
+benson@soap|benson
+benson dubois
+florence@jeffersons
+florence johnston
+rosie@jetsons
+rosie the robot
+alice nelson
+mr french
+giles french
+mrs garrett
+edna garrett
+mary poppins
+nanny mcphee
+fran fine
+maria von trapp
+fraulein maria
+ram@re:zero|re_zero
+rem@re:zero|re_zero
+sakuya izayoi
+tohru@kobayashi
+mey-rin
+maylene
+finnian
+bardroy
+tanaka@black_butler
+hayate ayasaki
+roberta@black_lagoon
+walter c. dornez
+walter dornez
+walter@hellsing
+sayoko shinozaki
+sayoko@code_geass
+hobson@arthur
+hobson
+cadbury@richie
+nestor@tintin
+aibileen clark
+minny jackson
+mammy@gone_with_the_wind
+prissy@gone_with_the_wind
+pork@gone_with_the_wind
+dilsey
+tituba
+ariel@tempest
+caliban
+grumio
+tranio
+nurse@romeo_and_juliet
+the nurse@romeo
+emilia@othello
+maria@twelfth_night
+malvolio
+leporello
+figaro@barber|mozart|beaumarchais|seville|marriage
+susanna@figaro
+despina
+sganarelle
+truffaldino
+harlequin@commedia
+arlecchino@commedia
+brighella
+colombina
+columbina@commedia
+igor@discworld
+fritz@frankenstein
+ygor
+dobby the house elf
+kreacher the house elf
+winky the house elf
+hokey@harry_potter
+the genie@aladdin
+genie@aladdin
+cogsworth@beauty
+chip potts
+lumière
+fifi@beauty
+sultan@beauty
+the wardrobe@beauty
+nanny@muppet_babies
+kato@green_hornet
+kato
+cato fong
+cato@pink_panther
+mervyn bunter
+lane@importance|earnest
+merriman@earnest
+crichton@admirable|crichton
+the admirable crichton
+higgins@magnum
+jonathan higgins
+anna@downton
+bates@downton
+barrow@downton
+carson@downton
+gwen@downton
+gwen dawson
+ethel parks
+edna braithwaite
+jimmy kent
+alfred nugent
+andy parker@downton

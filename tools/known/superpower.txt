@@ -1,0 +1,206 @@
+superman
+clark kent
+supergirl
+wonder woman
+diana prince
+the flash@dc|flash
+flash@dc|justice|barry|wally
+barry allen
+wally west
+green lantern
+hal jordan
+john stewart@green_lantern
+aquaman
+martian manhunter
+cyborg@dc|teen_titans|justice
+shazam
+captain marvel@shazam|dc|marvel|carol
+billy batson
+starfire
+raven@teen_titans|dc
+beast boy
+kid flash
+zatanna
+doctor fate
+black canary
+power girl
+darkseid
+doomsday@dc|superman
+general zod
+bizarro
+brainiac@dc|superman
+sinestro
+black adam
+reverse-flash
+captain cold
+killer frost
+poison ivy@batman|dc
+clayface
+homelander
+starlight@the_boys
+a-train
+the deep@the_boys
+queen maeve
+soldier boy
+butcher@the_boys
+spider-man
+peter parker
+miles morales
+gwen stacy@spider|ghost-spider
+spider-gwen
+hulk
+bruce banner
+she-hulk
+thor
+thor odinson
+loki
+captain america
+steve rogers
+wolverine
+logan@x-men|wolverine
+professor x
+charles xavier
+magneto
+jean grey
+phoenix@x-men|marvel
+storm@x-men|marvel
+cyclops@x-men|marvel
+rogue@x-men|marvel
+gambit
+nightcrawler
+kitty pryde
+shadowcat
+iceman@x-men|marvel
+beast@x-men|marvel
+colossus@x-men|marvel
+mystique
+sabretooth
+juggernaut
+deadpool
+cable@x-men|marvel
+domino@marvel|x-men
+psylocke
+emma frost
+jubilee@x-men|marvel
+quicksilver@marvel|x-men|avengers
+scarlet witch
+wanda maximoff
+vision@marvel|avengers
+captain marvel@marvel|carol
+carol danvers
+ms marvel
+kamala khan
+doctor strange
+stephen strange
+ghost rider
+silver surfer
+galactus
+thanos
+human torch
+johnny storm
+invisible woman
+sue storm
+mister fantastic
+reed richards
+the thing@fantastic
+ben grimm
+venom@marvel|spider
+carnage@marvel|spider
+daredevil
+luke cage
+jessica jones
+iron fist
+black panther@marvel
+shang-chi
+moon knight
+ant-man
+the wasp
+wasp@marvel|avengers
+squirrel girl
+mr incredible
+elastigirl
+mrs incredible
+violet parr
+dash parr
+jack-jack parr
+frozone
+syndrome@incredibles
+eleven@stranger_things
+vecna
+carrie white
+matilda wormwood
+izuku midoriya
+all might
+katsuki bakugo
+shoto todoroki
+ochaco uraraka
+tomura shigaraki
+all for one
+endeavor@hero_academia
+hawks@hero_academia
+dabi
+himiko toga
+eraser head
+shota aizawa
+saitama
+genos
+tatsumaki
+mob@psycho
+shigeo kageyama
+goku
+son goku
+vegeta
+gohan
+piccolo
+frieza
+cell@dragon_ball
+majin buu
+naruto uzumaki
+sasuke uchiha
+gon freecss
+killua zoldyck
+yusuke urameshi
+tetsuo shima
+kaneda@akira
+akira@akira
+sailor moon
+satoru gojo
+ryomen sukuna
+sukuna
+yuji itadori
+monkey d luffy
+blossom@powerpuff
+bubbles@powerpuff
+buttercup@powerpuff
+mojo jojo
+ben tennyson
+ben 10
+danny phantom
+danny fenton
+static shock
+invincible
+mark grayson
+omni-man
+nolan grayson
+atom eve
+allen the alien
+sonic the hedgehog
+super sonic
+kirby@nintendo|kirby
+cole macgrath
+alex mercer
+delsin rowe
+neo@matrix
+the mask@mask
+stanley ipkiss
+hancock@hancock
+bumblebee@teen_titans|dc
+miss martian
+blue beetle
+jaime reyes
+hellboy
+spawn@spawn|todd
+the spectre
+swamp thing
+john constantine
+static@dc|milestone

@@ -1,0 +1,60 @@
+mario
+luigi
+princess peach
+bowser
+yoshi
+toad@mario
+wario
+waluigi
+donkey kong
+diddy kong
+dixie kong
+king k. rool
+sonic the hedgehog
+sonic@sega|hedgehog
+tails@sonic
+knuckles the echidna
+knuckles@sonic
+amy rose
+shadow the hedgehog
+dr. eggman
+doctor eggman
+dr. robotnik
+kirby
+king dedede
+meta knight
+mega man
+megaman
+rayman
+crash bandicoot
+coco bandicoot
+neo cortex
+spyro
+spyro the dragon
+sly cooper
+ratchet@ratchet
+clank@ratchet
+jak@daxter
+daxter
+banjo@kazooie
+kazooie
+gruntilda
+the knight@hollow_knight
+hornet@hollow_knight
+madeline@celeste
+cuphead
+mugman
+the kid@meat_boy|super_meat_boy
+meat boy
+bandage girl
+ori@blind_forest|will_of_the_wisps
+gex
+earthworm jim
+conker
+mr. game & watch
+spelunky guy
+shovel knight
+six@little_nightmares
+mono@little_nightmares
+alucard
+samus aran

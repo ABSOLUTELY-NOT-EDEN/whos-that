@@ -1,0 +1,243 @@
+superman
+batman@dc|batman|wayne
+bruce wayne
+clark kent
+wonder woman
+diana prince
+spider-man
+peter parker
+miles morales
+spider-gwen
+gwen stacy@spider|marvel
+iron man
+tony stark
+captain america
+steve rogers
+thor@marvel|asgard|avengers
+hulk
+bruce banner
+she-hulk
+black widow
+natasha romanoff
+hawkeye@marvel|avengers|clint
+clint barton
+kate bishop
+black panther
+t'challa
+shuri
+doctor strange
+stephen strange
+captain marvel
+carol danvers
+ms marvel
+kamala khan
+scarlet witch
+wanda maximoff
+vision@marvel|avengers
+ant-man
+scott lang
+the wasp
+wasp@marvel|avengers
+janet van dyne
+hope van dyne
+falcon@marvel|sam_wilson
+sam wilson
+the winter soldier
+bucky barnes
+war machine
+star-lord
+peter quill
+gamora
+groot
+rocket raccoon
+drax the destroyer
+mantis@marvel|guardians
+deadpool
+wade wilson
+wolverine
+logan@x-men|wolverine
+professor x
+charles xavier
+cyclops@x-men|marvel
+jean grey
+storm@x-men|marvel
+ororo munroe
+rogue@x-men|marvel
+gambit@x-men|marvel
+beast@x-men|marvel
+nightcrawler
+colossus@x-men|marvel
+iceman@x-men|marvel
+kitty pryde
+shadowcat
+jubilee@x-men|marvel
+psylocke
+cable@x-men|marvel
+domino@marvel|x-men
+daredevil
+matt murdock
+the punisher
+frank castle
+luke cage
+jessica jones
+iron fist
+danny rand
+moon knight
+marc spector
+ghost rider
+blade@marvel|vampire
+silver surfer
+mister fantastic
+reed richards
+invisible woman
+sue storm
+human torch
+johnny storm
+the thing@fantastic|marvel
+ben grimm
+squirrel girl
+nova@marvel
+the flash@dc
+barry allen
+wally west
+green lantern
+hal jordan
+john stewart@green_lantern|dc
+guy gardner
+kyle rayner
+green arrow
+oliver queen
+aquaman
+arthur curry
+cyborg@dc|teen_titans
+victor stone
+martian manhunter
+supergirl
+kara danvers
+kara zor-el
+batgirl
+barbara gordon
+robin@batman|dc|dick_grayson|teen_titans
+dick grayson
+nightwing
+jason todd
+red hood@dc|batman
+tim drake
+damian wayne
+catwoman
+black canary
+huntress@dc
+zatanna
+hawkman
+hawkgirl
+shazam
+captain marvel@dc|shazam
+billy batson
+blue beetle
+booster gold
+starfire
+raven@teen_titans
+beast boy
+the atom@dc
+plastic man
+the question@dc
+swamp thing
+static shock
+static@dc|milestone
+power girl
+steel@dc|superman
+superboy
+conner kent
+batwoman
+the spectre
+the spirit@eisner
+the phantom@lee_falk|phantom
+the green hornet
+green hornet
+zorro
+the lone ranger
+spawn
+hellboy
+mark grayson
+omni-man
+atom eve
+homelander
+starlight@boys
+annie january
+billy butcher
+queen maeve
+rorschach
+nite owl
+dr manhattan
+doctor manhattan
+silk spectre
+ozymandias@watchmen
+the comedian
+mr incredible
+bob parr
+elastigirl
+helen parr
+violet parr
+dash parr
+jack-jack parr
+frozone
+kick-ass
+hit-girl
+big daddy@kick-ass
+captain underpants
+the tick
+arthur@tick
+darkwing duck
+danny phantom
+kim possible
+ben tennyson
+ben 10
+blossom@powerpuff
+bubbles@powerpuff
+buttercup@powerpuff
+ladybug@miraculous
+marinette dupain-cheng
+cat noir
+adrien agreste
+megamind
+metro man
+underdog
+mighty mouse
+super grover
+the greatest american hero
+saitama
+genos
+tatsumaki
+mumen rider
+all might
+izuku midoriya
+deku
+katsuki bakugo
+shoto todoroki
+ochaco uraraka
+endeavor@hero
+hawks@hero
+tsuyu asui
+eijiro kirishima
+shota aizawa
+kamen rider
+red ranger
+tommy oliver
+jason lee scott
+ultraman
+astro boy
+cyborg 009
+kotetsu kaburagi
+wild tiger
+barnaby brooks jr
+v@vendetta
+paul kersey
+travis bickle
+batman beyond
+terry mcginnis
+light yagami
+kira@death_note
+dexter morgan
+captain planet
+sailor moon
+usagi tsukino

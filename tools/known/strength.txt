@@ -1,0 +1,122 @@
+superman
+clark kent
+supergirl
+power girl
+wonder woman
+diana prince
+shazam
+captain marvel@shazam|dc|carol|marvel
+carol danvers
+billy batson
+black adam
+martian manhunter
+cyborg@dc|teen_titans|justice
+doomsday@dc|superman
+darkseid
+general zod
+bizarro
+starfire
+aquaman
+lobo@dc
+hulk
+bruce banner
+she-hulk
+red hulk
+thor
+thor odinson
+thing@fantastic
+the thing@fantastic
+ben grimm
+colossus@x-men|marvel
+juggernaut
+luke cage
+jessica jones
+spider-man
+peter parker
+miles morales
+venom@marvel|spider
+captain america
+steve rogers
+abomination@marvel|hulk
+rhino@marvel|spider
+thanos
+hercules@marvel|disney|greek|myth|heracles
+heracles
+beast@x-men|marvel
+rogue@x-men|marvel
+gamora
+drax the destroyer
+drax@marvel|guardians
+groot
+ms marvel
+squirrel girl
+homelander
+queen maeve
+soldier boy
+butcher@the_boys
+black noir
+mr incredible
+bob parr
+omni-man
+nolan grayson
+invincible
+mark grayson
+allen the alien
+battle beast
+goku
+son goku
+vegeta
+gohan
+broly
+piccolo
+frieza
+majin buu
+saitama
+all might
+izuku midoriya
+monkey d luffy
+tsunade
+sakura haruno
+might guy
+rock lee
+yujiro hanma
+baki hanma
+eren yeager@titan
+reiner braun
+erza scarlet
+toguro
+younger toguro
+kenshiro
+raoh
+gon freecss
+asta@black_clover
+yuji itadori
+ryomen sukuna
+toji fushiguro
+maki zenin
+pippi longstocking
+popeye
+obelix
+asterix
+hercules
+samson@bible|judges
+paul bunyan
+john henry
+beowulf
+kratos@god_of_war
+donkey kong
+bowser
+knuckles the echidna
+buttercup@powerpuff
+blossom@powerpuff
+bubbles@powerpuff
+mojo jojo
+hellboy
+the incredible hulk
+garnet@steven_universe
+jasper@steven_universe
+amethyst@steven_universe
+superboy
+conner kent
+kara zor-el
+kal-el

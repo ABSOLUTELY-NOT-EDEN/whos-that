@@ -8,7 +8,7 @@
 //   store/n/<xx>.json  names -> character ids, sharded by the name's first two letters
 //   store/c/<nnn>.json characters, sharded by id number % SHARDS
 //   store/meta.json    build date, counts, shard count
-import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 const UA = 'WhosThatGame/1.0 (https://github.com/ABSOLUTELY-NOT-EDEN/whos-that; store builder)';
@@ -571,6 +571,37 @@ try {
     recs.push({ id, n: c.n, a: c.a || [], d: c.d || '', f: c.f || 0, v: 0, wp: '', w: c.w || [], Y: c.Y || [], O: [], al: 1, fd: 'manual:' + c.n }); }
   log(`${M.length} characters added by hand`);
 } catch (e) { log('manual characters skipped:', e.message); }
+
+// ---------- 8d. the hand-made answer index (tools/known/<question>.txt): every character listed there counts ----------
+// Same matching as the game's known() for db.js lists, but done once here so the lists never reach the browser.
+try {
+  const dir = new URL('./known/', import.meta.url), byWord = new Map(); let entries = 0;
+  for (const f of readdirSync(dir)) {
+    const q = f.replace(/\.txt$/, ''); if (!ASKS.some(p => p.id == q)) continue;
+    for (const line of readFileSync(new URL(f, dir), 'utf8').split('\n')) {
+      const [a, g] = line.trim().split('@'); const e = norm(a || '').split(' ').filter(Boolean); if (!e.length) continue;
+      let guard = null; if (g) try { guard = new RegExp(g.replace(/_/g, ' '), 'i'); } catch { guard = /$^/; } // a broken guard matches nothing entries++;
+      (byWord.get(e[0]) || byWord.set(e[0], []).get(e[0])).push([q, e, guard]);
+    }
+  }
+  let added = 0;
+  for (const r of recs) {
+    const names = [r.n, ...(r.a || [])].map(norm).filter(Boolean).map(n => n.split(' ')), seen = new Set();
+    for (const w of new Set(names.flat())) for (const [q, e, guard] of byWord.get(w) || []) {
+      if (seen.has(q) || (r.Y || []).includes(q)) continue;
+      // stricter than the game's known(): every stored character is tagged, so a loose match would hit thousands of namesakes.
+      // Full name (or reversed) for multi-word entries; a one-word entry needs the whole name (fame 3+) or, as the first/last
+      // word of a short name, a well-known character (fame 8+); a "@series" guard lifts the fame limits.
+      const ej = e.join(' '), rev = [...e].reverse().join(' '), f = r.f || 0;
+      const exact = names.some(ws => { const j = ws.join(' '); return j == ej || e.length > 1 && j == rev; });
+      const part = e.length == 1 && names.some(ws => ws.length <= 3 && (ws[0] == e[0] || ws.at(-1) == e[0]));
+      const hit = exact && (e.length > 1 || f >= 3 || guard) || part && (f >= 8 || guard);
+      if (!hit || guard && !guard.test(`${r.d || ''} ${(r.w || []).join(' ')} ${(r.a || []).join(' ')}`)) continue;
+      (r.Y ||= []).push(q); seen.add(q); added++;
+    }
+  }
+  log(`hand-made answer index: ${entries} entries, ${added} answers added`);
+} catch (e) { log('hand-made answer index skipped:', e.message); }
 
 // ---------- 9. write ----------
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });

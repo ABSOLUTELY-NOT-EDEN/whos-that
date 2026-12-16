@@ -1,0 +1,183 @@
+king arthur
+arthur pendragon
+arthur@arthurian|camelot|round_table
+merlin
+morgan le fay
+guinevere
+lancelot
+sir lancelot
+lancelot du lac
+galahad
+sir galahad
+gawain
+sir gawain
+percival@arthur|round_table|grail
+perceval
+parzival
+sir percival
+mordred
+tristan@isolde|arthur|round_table
+isolde
+iseult
+bedivere
+sir bedivere
+sir kay
+kay@arthur|round_table
+lady of the lake
+the lady of the lake
+nimue
+viviane
+vivien@arthur
+uther pendragon
+igraine
+elaine of astolat
+the lady of shalott
+lady of shalott
+the green knight
+green knight
+bors@arthur|round_table
+sir bors
+lamorak
+gareth@arthur|round_table
+gaheris
+agravaine
+pellinore
+king pellinore
+the fisher king
+fisher king
+morgause
+ector@arthur
+sir ector
+beowulf
+grendel
+grendel's mother
+hrothgar
+wiglaf
+unferth
+wealhtheow
+the wife of bath
+wife of bath
+the miller@chaucer|canterbury
+the knight@chaucer|canterbury
+the pardoner
+the prioress
+the reeve
+the summoner
+the franklin
+the squire@chaucer|canterbury
+the nun's priest
+chanticleer
+chauntecleer
+pertelote
+troilus
+criseyde
+robin hood
+maid marian
+little john
+friar tuck
+will scarlet
+alan-a-dale
+alan a dale
+much the miller's son
+the sheriff of nottingham
+sheriff of nottingham
+guy of gisborne
+prince john@robin_hood
+king richard@robin_hood
+richard the lionheart
+roland@chanson|charlemagne|paladin
+oliver@chanson|charlemagne|paladin
+charlemagne
+ganelon
+siegfried@nibelung|niebelung|norse|wagner
+sigurd
+brunhild
+brünnhilde
+brunhilde
+kriemhild
+gunther@nibelung|niebelung
+hagen@nibelung|niebelung
+fafnir
+regin
+el cid
+rodrigo diaz de vivar
+saint george
+st george
+the pied piper
+pied piper of hamelin
+pied piper
+tannhauser
+tannhäuser
+lohengrin
+parsifal
+reynard the fox
+reynard
+isengrim
+dante@divine_comedy|inferno
+virgil@divine_comedy|inferno
+beatrice@divine_comedy|beatrice_portinari
+sir orfeo
+cuchulainn
+cú chulainn
+fionn mac cumhaill
+finn mccool
+oisin
+diarmuid
+gráinne
+grainne
+deirdre@ulster|irish
+queen medb
+medb
+william tell
+prester john
+the wandering jew
+pope joan
+tam lin
+thomas the rhymer
+true thomas
+wayland the smith
+weyland smith
+väinämöinen
+vainamoinen
+lemminkäinen
+lemminkainen
+ilmarinen
+kullervo
+louhi
+ilya muromets
+dobrynya nikitich
+alyosha popovich
+koschei
+koschei the deathless
+baba yaga
+vasilisa the beautiful
+vasilisa
+sadko
+kaguya-hime
+princess kaguya
+momotaro
+urashima taro
+issun-boshi
+kintaro
+sinbad
+sindbad
+sinbad the sailor
+aladdin@1001|arabian|thousand
+ali baba
+scheherazade
+shahryar
+morgiana
+herne the hunter
+herne
+dick whittington
+lady godiva
+peeping tom
+the black knight@arthur|monty|holy_grail
+black knight@arthur|monty|holy_grail
+the knights who say ni
+tim the enchanter
+sir robin@holy_grail
+brave sir robin
+dennis@holy_grail
+the questing beast
+questing beast

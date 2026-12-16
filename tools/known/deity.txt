@@ -1,0 +1,313 @@
+zeus
+hera
+poseidon
+hades@greek|myth|hercules
+athena
+apollo@greek|myth
+artemis@greek|myth
+ares@greek|myth
+aphrodite
+hermes@greek|myth
+hephaestus
+dionysus
+demeter
+persephone
+hestia
+kronos
+cronus
+gaia
+uranus@greek|myth
+nyx@greek|myth
+eros
+cupid
+nike@greek|goddess
+hecate
+pan@greek|myth|satyr
+odin
+thor
+loki
+frigg
+freya
+freyja
+baldur
+balder
+tyr@norse
+heimdall
+hel@norse
+hela
+njord
+frey
+freyr
+sif@norse|marvel
+ra@egypt
+amun
+anubis
+osiris
+isis@egypt
+horus
+set@egypt
+seth@egypt
+thoth
+bastet
+bast@egypt|marvel
+sekhmet
+hathor
+ptah
+sobek
+jupiter@roman|god
+juno@roman|goddess
+mars@roman|god
+venus@roman|goddess
+mercury@roman|god
+neptune@roman|god
+pluto@roman|god
+minerva@roman|goddess
+diana@roman|goddess
+vulcan@roman|god
+saturn@roman|god
+janus
+brahma
+vishnu
+shiva
+krishna
+rama
+ganesha
+ganesh
+hanuman
+lakshmi
+parvati
+durga
+kali
+saraswati
+indra
+agni
+surya
+yama
+kama@hindu
+amaterasu
+susanoo
+tsukuyomi
+izanagi
+izanami
+inari
+raijin
+fujin
+quetzalcoatl
+huitzilopochtli
+tezcatlipoca
+tlaloc
+kukulkan
+inti
+viracocha
+pele@hawaii|goddess
+maui@moana|polynesia|demigod
+te fiti
+te ka
+morrigan@celtic|irish
+the morrigan
+dagda
+lugh
+brigid
+cernunnos
+satan
+lucifer@bible|devil|satan|angel|hell|christian|demon
+the devil
+beelzebub
+mephistopheles
+mephisto
+asmodeus
+baal
+belial
+mammon
+lilith
+azazel
+abaddon
+leviathan@demon|bible|hell
+astaroth
+pazuzu
+crowley@supernatural|good_omens
+aziraphale
+diablo@diablo
+mephisto@diablo
+baal@diablo
+lilith@diablo
+inarius
+tyrael
+imperius
+sparda
+mundus
+kratos
+alastor@hazbin
+charlie morningstar
+lucifer morningstar
+blitzo
+stolas
+asmodeus@helluva|hazbin
+beelzebub@helluva|hazbin
+belphegor
+lucifer@helluva|hazbin|morningstar
+mammon@helluva|hazbin
+satan@helluva|hazbin
+pochita
+makima
+the gun devil
+diablo@slime|tensura
+mephisto pheles
+satan@blue_exorcist
+beerus
+lord beerus
+whis
+zeno@dragon_ball
+zen-oh
+kami@dragon_ball
+dende
+supreme kai
+shin@dragon_ball
+champa
+tomoe@kamisama
+nanami momozono
+yato@noragami
+bishamon@noragami
+ebisu@noragami
+kaguya otsutsuki
+ryuk
+rem@death_note
+sidoh
+gelus
+ryomen sukuna
+aqua@konosuba
+eris@konosuba
+hestia@danmachi
+freya@danmachi
+loki@danmachi
+madoka kaname
+arceus@pok
+palutena
+hades@kid_icarus
+medusa@kid_icarus
+viridi
+the goddess hylia
+hylia
+din@zelda
+nayru
+farore
+demise
+malladus
+majora
+the fierce deity
+fierce deity
+chernabog
+hades@hercules
+zeus@hercules
+eru iluvatar
+iluvatar
+manwe
+varda
+elbereth
+morgoth
+melkor
+aule
+yavanna
+ulmo
+mandos
+oromë
+orome
+tulkas
+lucifer@sandman
+anansi
+mr nancy
+mr wednesday
+czernobog
+coyote@native|trickster|myth
+raven@native|trickster|myth
+sun wukong
+the monkey king
+monkey king
+jade emperor
+guanyin
+nezha
+erlang shen
+chang'e
+houyi
+hou yi
+nuwa
+fuxi
+pangu
+xiwangmu
+queen mother of the west
+zhong kui
+yan luo
+king yama
+asura@asura's_wrath
+mithras
+ahura mazda
+angra mainyu
+ahriman
+marduk
+tiamat@babylon|mesopotamia
+ishtar
+inanna
+enki
+enlil
+anu@mesopotamia
+nergal
+ereshkigal
+baphomet
+moloch
+dagon
+cthulhu
+nyarlathotep
+azathoth
+yog-sothoth
+shub-niggurath
+hastur
+dagoth ur
+azura@elder_scrolls|daedric
+sheogorath
+molag bal
+mehrunes dagon
+hermaeus mora
+boethiah
+meridia
+nocturnal@elder_scrolls|daedric
+clavicus vile
+akatosh
+talos@elder_scrolls
+lorkhan
+vaermina
+peryite
+hircine
+malacath
+namira
+sanguine@elder_scrolls
+jyggalag
+mephala
+khorne
+nurgle
+tzeentch
+slaanesh
+the god-emperor of mankind
+vecna
+lolth
+asmodeus@d&d|dungeons
+tiamat@d&d|dungeons
+the living tribunal
+eternity@marvel
+the one-above-all
+dormammu
+mephisto@marvel
+blackheart
+satannish
+trigon
+neron@dc
+darkseid
+highfather
+etrigan
+etrigan the demon
+khonshu
+taweret
+ammit
+amaterasu@okami
+chibiterasu
+orochi@okami
+yami@okami

@@ -1,0 +1,124 @@
+kermit the frog
+kermit@muppet
+godzilla
+yoshi@mario|nintendo|dinosaur
+bowser
+koopa troopa
+bowser jr
+leonardo@ninja_turtles|tmnt|teenage_mutant
+michelangelo@ninja_turtles|tmnt|teenage_mutant
+donatello@ninja_turtles|tmnt|teenage_mutant
+raphael@ninja_turtles|tmnt|teenage_mutant
+leonardo@turtle
+michelangelo@turtle
+donatello@turtle
+raphael@turtle
+leatherhead@tmnt|turtles
+crush@finding_nemo
+squirt@finding_nemo
+squirtle
+wartortle
+blastoise
+charmander
+charmeleon
+froakie
+frogadier
+greninja
+politoed
+poliwag
+poliwhirl
+poliwrath
+seismitoad
+palpitoad
+tympole
+treecko
+grovyle
+sceptile
+mudkip
+marshtomp
+swampert
+turtwig
+grotle
+torterra
+ekans
+arbok
+seviper
+serperior
+snivy
+servine
+sandile
+krookodile
+krokorok
+totodile
+croconaw
+feraligatr
+torkoal
+pascal@tangled
+rex@toy_story
+the lizard@spider
+lizard@spider|marvel
+curt connors
+killer croc
+waylon jones
+rango
+gex@gecko|gex
+gex the gecko
+the geico gecko
+geico gecko
+kaa
+sir hiss
+nagini
+the basilisk
+basilisk@harry_potter
+jormungandr
+apophis
+apep
+louis@princess_and_the_frog
+tick-tock the crocodile
+tick tock the crocodile
+the crocodile@peter_pan
+toad@wind_in_the_willows
+mr toad
+toad of toad hall
+frogger
+slippy toad
+freddie the frog
+michigan j frog
+pepe the frog
+frog@frog_and_toad|lobel
+toad@frog_and_toad|lobel
+keroro
+gamabunta
+gamakichi
+reptile@mortal_kombat
+gorn@star_trek
+wally gator
+tortoise@aesop|hare
+the tortoise@aesop|hare
+master oogway
+oogway
+franklin the turtle
+franklin@turtle
+verne@over_the_hedge
+yertle the turtle
+yertle
+morla
+cecil turtle
+king k. rool
+k. rool
+kritter
+sir hiss@robin_hood
+reptar
+rex@dinosaur
+barney@dinosaur|purple
+barney the dinosaur
+littlefoot
+cera@land_before_time
+ducky@land_before_time
+spike@land_before_time
+sharptooth
+blue@jurassic
+dino@flintstones
+gertie the dinosaur
+arlo@good_dinosaur
+petrie@land_before_time

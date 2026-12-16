@@ -1,0 +1,150 @@
+r2 d2
+r2d2
+c 3po
+c3po
+bb 8
+bb8
+k 2so
+chopper@star_wars|rebels
+ig 88
+ig 11
+hk 47
+l3 37
+wall e
+eve@wall-e|pixar
+baymax
+optimus prime
+bumblebee@transformers
+megatron
+starscream
+soundwave
+grimlock
+ratchet@transformers
+ironhide
+jazz@transformers
+the terminator
+terminator
+t 800
+t 1000
+t x
+skynet
+data@star_trek
+lore@star_trek
+hal 9000
+glados
+wheatley
+cortana
+edi@mass_effect
+legion@mass_effect
+ultron
+vision@marvel|avengers
+jarvis@marvel|iron_man|stark
+friday@marvel|iron_man|stark
+astro boy
+doraemon
+mega man
+rockman
+proto man
+zero@mega_man|rockman
+bender@futurama
+bender bending rodriguez
+robby the robot
+gort
+marvin the paranoid android
+k 9@doctor_who
+rosey the robot
+rosie@jetsons
+johnny 5
+chappie
+ava@ex_machina
+dolores abernathy
+maeve millay
+bishop@alien
+ash@alien
+david@prometheus|alien_covenant
+sonny@i_robot
+andrew martin@bicentennial
+agent smith
+the iron giant
+iron giant
+metal sonic
+clank@ratchet
+claptrap
+bastion@overwatch
+zenyatta
+orisa
+echo@overwatch
+android 16
+mettaton
+robo@chrono_trigger
+kos mos
+chi@chobits
+tin man
+tin woodman
+tik tok@oz
+codsworth
+nick valentine
+2b@nier
+9s@nier
+a2@nier
+yorha no 2 type b
+connor@detroit
+kara@detroit
+markus@detroit
+brainiac
+red tornado
+the vision
+tars@interstellar
+case@interstellar
+dum e
+kryten
+holly@red_dwarf
+calculon
+robot@lost_in_space
+ed 209
+xj 9
+jenny wakeman
+robotboy
+m3gan
+megan@m3gan
+the robot@lost_in_space
+huyang
+bmo
+b mo
+cyborg@dc|teen_titans
+atom@real_steel
+gipsy danger
+sentinel@x-men|marvel
+mechagodzilla
+rx 78 2
+gundam
+mazinger z
+voltron
+arale norimaki
+sigma@mega_man|maverick
+x@mega_man|rockman
+mega man x
+bass@mega_man|rockman
+roll@mega_man|rockman
+cutie honey
+haro@gundam
+the machine@person_of_interest
+samaritan@person_of_interest
+mother@alien|nostromo
+joi@blade_runner
+roy batty
+rachael@blade_runner
+pris@blade_runner
+k@blade_runner
+cylon
+number six
+caprica six
+david 8
+t 800 model 101
+k9
+fembot
+mecha streisand
+robot devil
+hedonismbot
+roberto@futurama
+clamps@futurama

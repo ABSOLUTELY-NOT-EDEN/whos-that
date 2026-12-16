@@ -1,0 +1,83 @@
+hamlet
+ophelia
+claudius@hamlet|shakespeare
+gertrude@hamlet|shakespeare
+polonius
+laertes@hamlet|shakespeare
+horatio@hamlet|shakespeare
+yorick
+romeo montague
+juliet capulet
+romeo@shakespeare|romeo_and_juliet
+juliet@shakespeare|romeo_and_juliet
+mercutio
+tybalt
+benvolio
+friar laurence
+macbeth
+lady macbeth
+banquo
+macduff
+othello
+desdemona
+iago@othello|shakespeare
+cassio
+emilia@othello|shakespeare
+king lear
+cordelia@lear|shakespeare
+goneril
+regan@lear|shakespeare
+edmund@lear|shakespeare
+edgar@lear|shakespeare
+prospero
+miranda@tempest|shakespeare
+ariel@tempest|shakespeare
+caliban
+puck@midsummer|shakespeare
+robin goodfellow
+oberon
+titania
+nick bottom
+lysander
+demetrius@midsummer|shakespeare
+hermia
+helena@midsummer|shakespeare
+shylock
+portia@merchant|shakespeare
+antonio@merchant|shakespeare
+falstaff
+john falstaff
+prince hal
+henry v@shakespeare
+richard iii@shakespeare
+julius caesar@shakespeare
+brutus@shakespeare|caesar
+mark antony@shakespeare
+cleopatra@shakespeare
+cassius@shakespeare|caesar
+viola@twelfth|shakespeare
+orsino
+olivia@twelfth|shakespeare
+malvolio
+sebastian@twelfth|shakespeare
+rosalind
+orlando@you_like|shakespeare
+jaques
+touchstone@shakespeare|you_like
+beatrice@much_ado|shakespeare
+benedick
+petruchio
+katherina minola
+bianca@shrew|shakespeare
+timon of athens
+coriolanus
+titus andronicus
+aaron the moor
+tamora
+lavinia@titus|shakespeare
+pericles@shakespeare
+leontes
+hermione@winter|shakespeare
+perdita
+troilus
+cressida
