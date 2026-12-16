@@ -5,7 +5,7 @@ on:
     - cron: '17 4 3 * *'   # monthly, 3rd day, 04:17 UTC
   push:
     branches: [main]
-    paths: ['tools/build-store.mjs', 'tools/manual-characters.json', 'tools/known/**', '.github/workflows/index.yml']
+    paths: ['tools/build-store.mjs', 'tools/qindex.mjs', 'tools/manual-characters.json', 'tools/known/**', '.github/workflows/index.yml']
 permissions:
   contents: write
 concurrency:

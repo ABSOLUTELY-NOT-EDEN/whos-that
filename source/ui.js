@@ -207,7 +207,7 @@ function ask_(){
  <div id="st" class="st"></div><div id="res"></div>
  <div class="row"><button class="ghost" id="skip">Skip</button></div>`;
  const q=$('#q');q.focus();
- q.oninput=()=>{clearTimeout(typeT);clearTimeout(warmT);const v=q.value.trim(),nm=v.replace(/\s*[(\-–—,|\/].*$/,'');if(v.length>=2){nameShard(nm);warmT=setTimeout(()=>storeWarm(nm).catch(()=>0),200)} /* fetch the store's name file while they type, and on a short pause the files the lookup will read */if(v.length>3&&(v.match(/\(/g)||[]).length==(v.match(/\)/g)||[]).length&&!/[\s(\-–—,:]$/.test(v))typeT=setTimeout(()=>look(v,p).catch(()=>0),400)}; // start looking once they pause on a whole name (not mid-bracket), to spare the databases
+ q.oninput=()=>{clearTimeout(typeT);clearTimeout(warmT);const v=q.value.trim(),nm=v.replace(/\s*[(\-–—,|\/].*$/,'');if(v.length>=2){nameShard(nm);warmT=setTimeout(()=>storeWarm(nm,p).catch(()=>0),200)} /* fetch the store's name file while they type, and on a short pause the files the lookup will read */if(v.length>3&&(v.match(/\(/g)||[]).length==(v.match(/\)/g)||[]).length&&!/[\s(\-–—,:]$/.test(v))typeT=setTimeout(()=>look(v,p).catch(()=>0),400)}; // start looking once they pause on a whole name (not mid-bracket), to spare the databases
  $('#f').onsubmit=e=>{e.preventDefault();q.value.trim()&&guess(q.value.trim())};
  $('#skip').onclick=()=>finish({skip:1,pts:0});
  clock(G.mode=='d'&&G.S.t!=null?G.S.t:TIME)}

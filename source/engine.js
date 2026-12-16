@@ -1203,13 +1203,13 @@ async function originOf(i){
 let KN={},FRX;
 // db.js entries: a name, or "name@series" when the name alone is too common ("link@zelda": only Link from Zelda)
 const known=(c,p)=>{const D=self.WT_DB;if(!D)return false;
- const names=[c.name,...c.alias].map(norm).filter(Boolean).map(n=>n.split(' '));
+ const names=c.kn&&c.kn[0]===c.name?c.kn[1]:(c.kn=[c.name,[c.name,...c.alias].map(norm).filter(Boolean).map(n=>n.split(' '))])[1]; // (kept: the store builder asks this ~300 times a character)
  return[p.id,...(D.I[p.id]||'').split(' ')].some(i=>(KN[i]||=(D.K[i]||'').split('|').filter(Boolean).map(e=>{const[a,g]=e.split('@');return[a[0],norm(a).split(' '),g&&new RegExp(g.replace(/_/g,' '),'i')]})).some(([m,e,g])=>(!g||g.test(c.desc+' '+(c.works||[]).join(' ')+' '+(c.alias||[]).join(' ')))&&names.some(w=>
   m=='^'?w[0]==e[0]:m=='$'?w.at(-1)==e[0]:e.length>1?e.every(x=>w.includes(x)):w.join(' ')==e[0]||w.length<=4&&(w[0]==e[0]||w.at(-1)==e[0]))))};
 const frx=()=>FRX||=self.WT_DB.F.split('\n').map(l=>{const[r,ids]=l.split('>');return[new RegExp('\\b(?:'+r+')(?=\\W|$)','i'),ids.split(' ')]}),
  fromFranchise=t=>!!self.WT_DB&&frx().some(([r,ids])=>!ids.every(i=>/^(fantasy|scifi|horror|comedy)$/.test(i))&&r.test(t));
 const franchise=(t,p)=>{const D=self.WT_DB;if(!D)return false;
- return frx().some(([r,ids])=>ids.includes(p.id)&&r.test(t))};
+ return(FRP[p.id]||=frx().filter(([r,ids])=>ids.includes(p.id))).some(([r])=>r.test(t))},FRP={};
 
 // Final verdict, cheapest and surest first:
 //  1. corrections from reviewed player reports   2. name rules   3. built-in famous answers and franchises
@@ -1221,6 +1221,7 @@ const DECR={old:[-5000,1950],pre1900:[-5000,1900],ancient:[-5000,1500],y1800:[18
 const  FIX={'artist|Q714051':true,'bird|Q3244512':false,'military|Q3244512':false,'scifi|Q3244512':false,'teacher|Q3244512':false},ORIG={JP:'Q17',KR:'Q884',CN:'Q148',TW:'Q865'};
 async function fits(c,p){
  const k=p.id+'|'+c.id;if(k in FIX)return FIX[k];
+ if(c.st&&!p.n){const t=await qTier(c,p);if(t!==undefined)return t>=0||t==-1&&!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p))} // the question's answer index decides (db.js lists can still add a yes, unless struck off by hand)
  if(c.Y&&!p.n&&c.Y.includes(p.id))return true; // the built-in store already worked this out
  // what the store already holds about them (their works, their one-line description) can say yes at once - questions
  // added since the store was last built have no stored answers yet
@@ -1288,6 +1289,7 @@ const TIERS=[[10,'Rookie'],[30,'Skilled'],[50,'Pro'],[85,'Veteran'],[100,'God']]
  LEAD=/\b(?<!(?:secondary|supporting|minor|side|co-|deutero) )(protagonist|main character|title character|titular|eponymous|lead character|mascot)\b/i; // "secondary protagonist" (Viper) isn't the lead
 async function rarity(c,p){
  if(c.smart)return{pts:0,tier:'Too smart',smart:c.smart,fame:1,name:c.name};
+ const it=await qTier(c,p).catch(()=>{});if(it>=0&&c.fd)c={...c,fd:void 0}; // the index has their tier: no slow fan-wiki count
  const themed=(p.g=='who'||p.g=='job')&&p.k&&p.k[0]!='g',
   fame=1-lg(c.fame),out={fame,name:c.name};
  try{if(c.al)throw 0; // not on Wikidata (AniList / Fandom finds): nothing to look up there
@@ -1324,6 +1326,8 @@ async function rarity(c,p){
  // The face of the question: their very name is the theme and they're well known (Frankenstein's monster for "a monster",
  // Cookie Monster too): the first answer anyone thinks of.
  if(p.k?.[1]&&(p.g=='who'||p.g=='job')&&(p.k[1].ci||p.k[1]).test(c.name)&&(c.fame||0)>=20&&out.pts>TIERS[0][0]){out.pts=TIERS[0][0];out.tier=TIERS[0][1];out.icon=1}
+ if(it>=0){const t=TIERS[it%5];out.pts=t[0];out.tier=t[1]; // the question's answer index (as worked out above at build, or set by hand)
+  if(it<5&&c.amb&&out.pts>TIERS[1][0]){out.pts=TIERS[1][0];out.tier=TIERS[1][1];out.amb=c.amb}}
  return out}
 // What Wikidata says about how central they are: statement count and the works they're in (most famous first).
 async function rowOf(c){const r=(await sq(`SELECT ?st ?w ?wl ?wd ?sl (GROUP_CONCAT(DISTINCT ?gl;separator=", ") AS ?g) WHERE{wd:${c.id} wikibase:statements ?st .
@@ -1375,6 +1379,17 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
   return r||null},
  // a stored character's facts on a candidate (stored answers make fits() and rarity() instant)
  withRec=(c,r)=>Object.assign(c,{al:r.al||c.al,fd:r.fd||c.fd,Y:r.Y||[],Q:r.Y||[],Q2:r.Y||[],O:r.O||[],R:r.R,v:r.v,works:c.works?.length?c.works:r.w||[],st:1});
+// The per-question answer index (store/q/<question>/<n>.json, tools/qindex.mjs): who counts for a question, and how rare
+// each is for it. meta.q[question] = its number of files; a character's file and key are two hashes of their id. A
+// question without one (newer than the store) or a file that can't be fetched: the stored answers Y decide, as before.
+const qh=(s,h,m,r)=>{for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),m);if(r)h^=h>>>r}return h>>>0}, // two unrelated hashes (FNV-1a; a murmur-style mix)
+ qKey=(id,n)=>[qh(id,2166136261,16777619)%n,(qh(id,2538058380,1540483477,15)%2176782336).toString(36).padStart(6,'0')],
+ SQI={},QM={},qN=async p=>!p||p.n?0:(await SM).q?.[p.id]||0,
+ qGet=(q,s)=>QM[q+'/'+s]||(QM[q+'/'+s]=sget(SQI,q+'/'+s,`${SD}q/${q}/${s}.json`).then(a=>{if(!a){delete QM[q+'/'+s];return null}
+  const m=new Map();(Array.isArray(a)?a:[]).forEach((t,i)=>{for(let j=0;j+6<=t.length;j+=6)m.set(t.slice(j,j+6),i<10?i:-2)});return m})),
+ // tier 0..4 (Rookie..God; 5..9 set by hand), -1 not in the index, -2 struck off it by hand, undefined no index to ask
+ qTier=async(c,p)=>{if(!c?.st||!p||p.n)return;const n=await qN(p);if(!n)return;c.qi||={};if(p.id in c.qi)return c.qi[p.id];
+  const[s,k]=qKey(c.id,n),m=await qGet(p.id,s);if(!m)return;return c.qi[p.id]=m.has(k)?m.get(k):-1};
 // The better-known characters' names, all in one file (store/fam.json): a slip anywhere in a name still finds them
 // ("Mikey Mouse" is in a different name file from Mickey Mouse). Fetched the first time it's needed, or once the page is idle.
 // meta.fam 'ps': split instead into fam/a<first two letters>.json and fam/z<last two letters>.json, and a typo reads the two
@@ -1388,9 +1403,11 @@ if(typeof window!='undefined')setTimeout(()=>(window.requestIdleCallback||setTim
 // While they type: fetch what the lookup of the name so far will read, so Guess finds it already here. A name in the
 // file: its characters' files (the ones storeFind reads). Not (yet) a name: a slip would need the files the typo search
 // reads (the first-letter-slip name files and fam.json).
-async function storeWarm(text){const k=norm(text||'');if(k.length<3)return;const m=await nameShard(text);if(!m)return;
+async function storeWarm(text,p){const k=norm(text||'');if(k.length<3)return;const m=await nameShard(text);if(!m)return;
  const ids=m[k]||m['~'+k];
- if(ids){const tok=m[k]&&m['~'+k]?m['~'+k].filter(i=>!ids.includes(i)).slice(0,4):[];for(const i of [...ids.slice(0,8),...tok])storeRec(i).catch(()=>0);return}
+ if(ids){const tok=m[k]&&m['~'+k]?m['~'+k].filter(i=>!ids.includes(i)).slice(0,4):[],w=[...ids.slice(0,8),...tok];for(const i of w)storeRec(i).catch(()=>0);
+  const n=await qN(p);if(n)for(const i of w)qGet(p.id,qKey(i,n)[0]); // and the question's answer-index files they're in
+  return}
  if(k.length<4)return; // (~15 KB on average)
  for(const a of TYPO1[k[0]]||[])nameShard(a+k.slice(1)).catch(()=>0);famNames(k)}
 // Keep the connection to github.io busy while a question is up: one that sits idle ~10 s can stall the next request
@@ -1424,7 +1441,10 @@ async function storeFind(text,hint,p){
  {const more=[...new Set([...ids.slice(first.length-tok.length,60),...(m['~'+k]||[]).slice(0,40)])].filter(i=>!first.includes(i));
   const want=r=>{const o={name:r.n,alias:r.a||[],desc:r.d||'',works:r.w||[]};return hint?hintFit(o,hint)>0:p&&!p.n&&((r.Y||[]).includes(p.id)||known(o,p))};
   if(more.length&&(hint||p&&!p.n)&&!rs.some(x=>x&&want(x[1]))){const r2=await Promise.race([Promise.all(more.map(i=>storeRec(i).then(r=>r&&want(r)&&[i,r]))),sleep(2500).then(()=>[])]);rs=[...rs,...r2]}}
- let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),ft:ftok.has(id),n:0,hf:0,rank:2,idx:1},r)).filter(c=>!c.far||c.fame>=10||c.Y?.includes(p?.id));
+ let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),ft:ftok.has(id),n:0,hf:0,rank:2,idx:1},r));
+ if(p&&!p.n&&cs.length&&await qN(p)){const ts=await Promise.race([Promise.all(cs.map(c=>qTier(c,p).catch(()=>{}))),sleep(5000).then(()=>null)]); // (fetched while they typed: storeWarm)
+  if(ts)cs.forEach((c,i)=>{const t=ts[i];if(t===undefined)return;const y=c.Y.includes(p.id);if(t>=0&&!y)c.Y=[...c.Y,p.id];else if(t<0&&y)c.Y=c.Y.filter(x=>x!=p.id)})}
+ cs=cs.filter(c=>!c.far||c.fame>=10||c.Y?.includes(p?.id));
  {const nb=Math.max(0,...cs.filter(c=>!c.far&&!c.ft).map(c=>c.fame||0));cs=cs.filter(c=>!c.far||c.Y?.includes(p?.id)||nb<Math.max(10,c.fame/2))} // one slip to someone well known beats two ("Cirby": Kirby, not Circe)
  // the one actually called that counts triple against one who's also known by it: "Jupiter" is Jupiter, not Zeus,
  // but "Frankenstein" is still Mary Shelley's monster, not a minor comics character called just Frankenstein

@@ -8,6 +8,7 @@
 //   store/n/<xx>.json  names -> character ids, sharded by the name's first two letters
 //   store/c/<nnn>.json characters, sharded by id number % SHARDS
 //   store/meta.json    build date, counts, shard count
+import { buildQIndex, readKnown, matchRec } from './qindex.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { wdTags, catTags, catQ, CATRE, TROPECATS } from './struct-tags.mjs'; // structured answers: Wikidata facts and category lists, see that file
@@ -155,7 +156,7 @@ let netCalls = 0;
 const ctx = vm.createContext({ self: {}, console, setTimeout, clearTimeout, AbortController, URL, fetch: () => { netCalls++; return Promise.reject(new Error('no network in the store builder')); } });
 vm.runInContext(readFileSync(`${SRC}/db.js`, 'utf8'), ctx);
 vm.runInContext(readFileSync(`${SRC}/engine.js`, 'utf8').replace(/^let OLD=0;/, 'var OLD=0;'), ctx);
-const E = vm.runInContext('({P,fits,rarity,evFrom,boxFacts,alMap,norm,fameOf,LINK_I,LINK_W,LINK_X,XA,XB,fdPick,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
+const E = vm.runInContext('({P,fits,rarity,withRec,qKey,TIERS,evFrom,boxFacts,alMap,norm,fameOf,LINK_I,LINK_W,LINK_X,XA,XB,fdPick,PV,WD,WD2,FW,FG:typeof FG!="undefined"?FG:new Set()})', ctx);
 const { norm } = E;
 const QP = E.P.filter(p => p.q), ASKS = E.P.filter(p => !p.n && !p.off), THEMED = E.P.filter(p => (p.g == 'who' || p.g == 'job') && p.k && p.k[0] != 'g');
 log(`engine: ${E.P.length} questions, ${QP.length} with Wikidata patterns`);
@@ -807,33 +808,10 @@ try {
 
 // ---------- 8d. the hand-made answer index (tools/known/<question>.txt): every character listed there counts ----------
 // Same matching as the game's known() for db.js lists, but done once here so the lists never reach the browser.
-try {
-  const dir = new URL('./known/', import.meta.url), byWord = new Map(); let entries = 0;
-  for (const f of readdirSync(dir)) {
-    const q = f.replace(/\.txt$/, ''); if (!ASKS.some(p => p.id == q)) continue;
-    for (const line of readFileSync(new URL(f, dir), 'utf8').split('\n')) {
-      const [a, g] = line.trim().split('@'); const e = norm(a || '').split(' ').filter(Boolean); if (!e.length) continue;
-      let guard = null; if (g) try { guard = new RegExp(g.replace(/_/g, ' '), 'i'); } catch { guard = /$^/; } // a broken guard matches nothing entries++;
-      (byWord.get(e[0]) || byWord.set(e[0], []).get(e[0])).push([q, e, guard]);
-    }
-  }
-  let added = 0;
-  for (const r of recs) {
-    const names = [r.n, ...(r.a || [])].map(norm).filter(Boolean).map(n => n.split(' ')), seen = new Set();
-    for (const w of new Set(names.flat())) for (const [q, e, guard] of byWord.get(w) || []) {
-      if (seen.has(q) || (r.Y || []).includes(q)) continue;
-      // stricter than the game's known(): every stored character is tagged, so a loose match would hit thousands of namesakes.
-      // Full name (or reversed) for multi-word entries; a one-word entry needs the whole name (fame 3+) or, as the first/last
-      // word of a short name, a well-known character (fame 8+); a "@series" guard lifts the fame limits.
-      const ej = e.join(' '), rev = [...e].reverse().join(' '), f = r.f || 0;
-      const exact = names.some(ws => { const j = ws.join(' '); return j == ej || e.length > 1 && j == rev; });
-      const part = e.length == 1 && names.some(ws => ws.length <= 3 && (ws[0] == e[0] || ws.at(-1) == e[0]));
-      const hit = exact && (e.length > 1 || f >= 3 || guard) || part && (f >= 8 || guard);
-      if (!hit || guard && !guard.test(`${r.d || ''} ${(r.w || []).join(' ')} ${(r.a || []).join(' ')}`)) continue;
-      (r.Y ||= []).push(q); seen.add(q); added++;
-    }
-  }
-  log(`hand-made answer index: ${entries} entries, ${added} answers added`);
+try { // (matching rule and the list format, with "=Tier" and <question>.no.txt: tools/qindex.mjs)
+  const K = readKnown(new URL('./known/', import.meta.url).pathname, new Set(ASKS.map(p => p.id)), norm); let added = 0;
+  for (const r of recs) matchRec(r, K.add, norm, en => { if (!(r.Y ||= []).includes(en.q)) { r.Y.push(en.q); added++; } });
+  log(`hand-made answer index: ${K.entries} entries, ${added} answers added`);
 } catch (e) { log('hand-made answer index skipped:', e.message); }
 
 // ---------- 8e. trope lists: Heroes Wiki and Villains Wiki categories (Mad Scientists, Anti-Heroes, Mentors, Traitors…) ----------
@@ -859,6 +837,8 @@ try {
 
 // ---------- 9. write ----------
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
+// the per-question answer indexes (store/q/): who counts for each question and how rare they are for it (tools/qindex.mjs)
+let QI = null; try { QI = (await buildQIndex({ recs, E, src: SRC, dir: new URL('./known/', import.meta.url).pathname, out: OUT, log })).meta; } catch (e) { log('per-question answer index skipped:', e.stack || e.message); }
 mkdirSync(`${OUT}/n`, { recursive: true }); mkdirSync(`${OUT}/c`, { recursive: true });
 const shard = k => { const s = k.slice(0, 2).replace(/[^a-z0-9]/g, '_'); return s.length == 2 ? s : s + '_'; };
 const N = Object.create(null); // shard -> { key: [ids] } (no prototype: a character called "constructor" broke a build)  ("~key" = one word of a longer name, e.g. "luffy")
@@ -901,5 +881,5 @@ for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.string
   }
   for (const k of Object.keys(F)) F[k] = F[k].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
   writeFileSync(`${OUT}/fam.json`, JSON.stringify(F)); log(`fam.json: ${Object.keys(F).length} names`); }
-writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), characters: recs.length, keys, shards: SHARDS, split, asks: ASKS.map(p => p.id) })); // asks: the questions every stored character was checked against
+writeFileSync(`${OUT}/meta.json`, JSON.stringify({ built: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), characters: recs.length, keys, shards: SHARDS, split, asks: ASKS.map(p => p.id), ...(QI ? { q: QI } : {}) })); // asks: the questions every stored character was checked against
 log(`wrote ${OUT}/: ${recs.length} characters, ${keys} names, ${Object.keys(N).length} name shards`);
