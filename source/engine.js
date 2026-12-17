@@ -1235,7 +1235,7 @@ async function fits(c,p){
   // a family or given name alone counts only where the name's first or last letter is asked: "Harribel" for H, "Hermione"
   // ends in a vowel; but "Tony" doesn't make Tony Stark's name short, nor "Potter" make Harry Potter single-named
   pc=c.part&&!/^L[A-Z]$|^(vowelend|bookend)$/.test(p.id);
-  return c.said?(sp||pc?[c.name]:[c.said,c.name]).some(p.n):[c.name,...c.alias].some(p.n)} // what they called them, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E)
+  return c.said?(sp||pc?[c.name]:c.part||norm(c.said)==norm(c.name)?[c.said,c.name]:[c.said]).some(p.n):[c.name,...c.alias].some(p.n)} // what they called them, or the full name it autocorrected to ("Scrooge" -> Ebenezer Scrooge counts for E); a different name of theirs is just that name ("Clark Kent" isn't an S because he's Superman)
  if(!OLD&&!p.x&&(known(c,p)||franchise(c.desc,p)))return true;
  if(!OLD&&p.nat&&known(c,p))return true; // the country questions' famous answers (db.js) - not their franchises
  // A stored character was checked against this question when the store was built:
@@ -1372,6 +1372,7 @@ const SN={},SC={},SHARDS=512,SD=typeof location!='undefined'&&/storetest/.test(l
  metaOk=m=>{if(!m.__x)return 1;if(!m.__r){m.__r=1;MF().then(n=>{if(n.built){Object.assign(m,n);delete m.__x}}).catch(()=>0).finally(()=>delete m.__r)}return 0},
  // a build's files never change (their address carries the build), so a saved copy is used without asking GitHub again
  sget=(m,k,u)=>m[k]||(m[k]=SM.then(M=>M.__x?Promise.reject():hf(u+'?b='+(M.built||''),M.built?{cache:'force-cache'}:void 0).then(r=>r.status==404&&M.built?hf(u+'?b='+M.built,{cache:'no-cache'}):r)).then(r=>r.ok?r.json():r.status==404?{}:Promise.reject()).catch(()=>{delete m[k];return null})), // a hiccup isn't remembered as an empty file: the next lookup tries again // a saved "no such file" is checked once more
+ SR={},realName=async t=>{const k=norm(t||'');if(k.length<3)return null;const s=(k.slice(0,2).replace(/[^a-z0-9]/g,'_')+'_').slice(0,2),f=await sget(SR,s,`real/${s}.json`);return f?.[k]||null}, // famous real people (tools/real-people.mjs)
  nameShard=async t=>{const k=norm(t||'');if(k.length<2)return null;const m=await SM;if(!metaOk(m))return null;const s2=shardOf(k),s3=(k.slice(0,3).replace(/[^a-z0-9]/g,'_')+'__').slice(0,3),s=(m.split||[]).includes(s2)?(m.split3||[]).includes(s3)?(k.slice(0,4).replace(/[^a-z0-9]/g,'_')+'___').slice(0,4):s3:s2;return sget(SN,s,`${SD}n/${s}.json`)}, // meta.split3: big three-letter files split again by four letters
  storeRec=async id=>{if(!/^(Q\d+|AL\d+|FD:.+)$/.test(id))return null;const M=await SM;if(!metaOk(M))return null;const n=M.shards||SHARDS,
   s=/^FD:/.test(id)?[...id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%n:+id.replace(/\D/g,'')%n; // fan-wiki pages: by a hash of the id
@@ -1422,7 +1423,7 @@ async function storeFind(text,hint,p){
  if(!ids&&m['~'+k]){ids=m['~'+k];ns=.9} // "Luffy": one word of "Monkey D. Luffy"
  else if(ids&&m['~'+k])tok=m['~'+k].filter(i=>!ids.includes(i)).slice(0,4); // "Wanda": Wanda Maximoff as well as the minor characters called just Wanda
  if(!ids&&!tok.length&&/^\S+ \S+$/.test(k)){const r=k.split(' ').reverse().join(' '),m2=await Promise.race([nameShard(r).catch(()=>null),sleep(3000).then(()=>null)]);if(m2?.[r])ids=m2[r]} // family name first: "Harribel Tier", "Kurosaki Ichigo"
- let far=new Set(),ftok=new Set();
+ let far=new Set(),ftok=new Set(),sd=new Map();
  if(!ids&&k.length>=4){const lim=k.length>=8?2:1,L=k.length>=9?3:k.length>=5?2:lim, // up to three slips in a long name, but only to the better known (fam.json) // one slip, two in a long name ('hermoine granger'); 'bloom doom' isn't 'black doom'
   // a slip in the first letter lives in another name file: "Cirby" is Kirby, "Sinderella" Cinderella
   vs=[...new Set((TYPO1[k[0]]||[]).map(a=>a+k.slice(1)))],
@@ -1432,7 +1433,8 @@ async function storeFind(text,hint,p){
   if(!hits.length&&(await SM).fam=='ps'){const F=await Promise.race([famAll(),sleep(3000).then(()=>null)]);if(F)scan(F)} // slips at both ends of a name: the whole list, as before
   hits.sort((a,b)=>a[1]-b[1]);const n1=hits.filter(h=>h[1]<=lim),n2=hits.filter(h=>h[1]>lim).slice(0,24);
   // two slips only reach the well known ("Zelder" is Zelda, not an obscure Zelger one letter away): checked below
-  if(hits.length){ids=[...new Set([...n1.map(h=>h[2][h[0]][0]),...n2.map(h=>h[2][h[0]][0]),...n1.flatMap(h=>h[2][h[0]])])];far=new Set(n2.map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[2][h[0]].includes(i))));ftok=new Set(n1.filter(h=>h[0][0]=='~').map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[0][0]!='~'&&h[2][h[0]].includes(i))));ns=.88}}
+  if(hits.length){ids=[...new Set([...n1.map(h=>h[2][h[0]][0]),...n2.map(h=>h[2][h[0]][0]),...n1.flatMap(h=>h[2][h[0]])])];far=new Set(n2.map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[2][h[0]].includes(i))));ftok=new Set(n1.filter(h=>h[0][0]=='~').map(h=>h[2][h[0]][0]).filter(i=>!n1.some(h=>h[0][0]!='~'&&h[2][h[0]].includes(i))));ns=.88
+  for(const[x,d,M]of hits){const f=(x[0]=='~'?x[1]:x[0])==k[0];for(const i of M[x]){const o=sd.get(i);if(!o||d<o[0]||d==o[0]&&f&&!o[1])sd.set(i,[d,f])}}}} // how far each is from what they typed
  if(!ids)return []; // not in the store at all: no such character (the store is the whole answer now - no slow online search)
  const first=[...ids.slice(0,ns==.88?24:8),...tok];
  let rs=await Promise.race([Promise.all(first.map(i=>storeRec(i).then(r=>r&&[i,r]))),sleep(6000).then(()=>null)]);if(!rs)return null;
@@ -1444,13 +1446,15 @@ async function storeFind(text,hint,p){
  let cs=rs.filter(Boolean).map(([id,r])=>withRec({id,name:r.n,alias:r.a||[],desc:r.d||'',fame:r.f||0,wp:r.wp||'',ok:true,ns:tok.includes(id)?.9:ns,tk:tok.includes(id),far:far.has(id),ft:ftok.has(id),n:0,hf:0,rank:2,idx:1},r));
  if(p&&!p.n&&cs.length&&await qN(p)){const ts=await Promise.race([Promise.all(cs.map(c=>qTier(c,p).catch(()=>{}))),sleep(5000).then(()=>null)]); // (fetched while they typed: storeWarm)
   if(ts)cs.forEach((c,i)=>{const t=ts[i];if(t===undefined)return;const y=c.Y.includes(p.id);if(t>=0&&!y)c.Y=[...c.Y,p.id];else if(t<0&&y)c.Y=c.Y.filter(x=>x!=p.id)})}
- cs=cs.filter(c=>!c.far||c.fame>=10||c.Y?.includes(p?.id));
+ // two slips or more only reach the better known (5+ Wikipedias; 10+ and the same first letter if it's two slips in a short name):
+ // "Hitler" isn't Killua (nickname Killer), "Qbert" isn't the Hulk, however well they'd fit the question
+ cs=cs.filter(c=>{const o=sd.get(c.id);if(!o||o[0]<2)return true;return c.far?c.fame>=10&&o[1]:(c.fame||0)>=5});
  {const nb=Math.max(0,...cs.filter(c=>!c.far&&!c.ft).map(c=>c.fame||0));cs=cs.filter(c=>!c.far||c.Y?.includes(p?.id)||nb<Math.max(10,c.fame/2))} // one slip to someone well known beats two ("Cirby": Kirby, not Circe)
  // the one actually called that counts triple against one who's also known by it: "Jupiter" is Jupiter, not Zeus,
  // but "Frankenstein" is still Mary Shelley's monster, not a minor comics character called just Frankenstein
  {const f1=c=>{if(ns!=.88)return 1;const ns_=[c.name,...c.alias].filter(Boolean),b=ns_.reduce((b,n)=>sim(text,n)>sim(text,b)?n:b,ns_[0]);return norm(b)[0]==k[0]?1:.6}, // a typo: slips in the first letter are rarer ("Narto" is Naruto, not Barto)
   // and with a typo, the question says who they meant: someone it fits beats someone it doesn't
-  fq=c=>ns==.88&&c.Y?.includes(p?.id)?3:1,
+  fq=c=>{const o=sd.get(c.id);return ns==.88&&o&&o[0]<2&&o[1]&&c.Y?.includes(p?.id)?3:1}, // (one slip, not in the first letter: "Narto" is Naruto, not Bart Simpson)
   w=c=>((c.fame||0)+(ns==.88?1:0))*(norm(c.name)==k?3:c.tk||c.ft?.8:c.far?.7:1)*f1(c)*fq(c)+(norm(c.name)==k?.5:0);cs.sort((a,b)=>w(b)-w(a)||(b.R?.st||0)-(a.R?.st||0))} // a tie (duplicates share fame): the fuller record, not a stage-musical stub
  // A well-known character typed by name isn't any other wiki's page of that name (a cameo on the Angry Birds wiki,
  // Garfield in Dexter), nor a far lesser one who only shares a word or alias of it ("Batman": Tim Drake, The Batman Who Laughs)
@@ -1458,6 +1462,19 @@ async function storeFind(text,hint,p){
   // (not the umbrella wikis that hold their own page - Disney, Villains, Heroes - nor holders of a shared title: "Hawkgirl")
   const own=c=>/^FD:(disney|villains|hero|heroes|pixar|dreamworks):/.test(c.id)||titles(c).some(t=>tt.includes(t)),mantle=/\b(name|title|mantle|codename)s? (of|used by|held by|shared by) (several|multiple|various|many)\b/i.test(T.desc);
   cs=cs.filter(c=>c==T||(norm(c.name)==k?own(c)||!/^(FD|AL)/.test(c.id)&&!(T.fame>=20&&(c.fame||0)*10<T.fame):mantle||!(T.fame>=20&&(c.fame||0)*3<T.fame)))}} // (an obscure namesake of a household name: "Batman" in One Piece)
+ // A famous real person's name (real/<2 letters>.json, tools/real-people.mjs) never autocorrects to some other character
+ // ("Abraham Lincoln" isn't the Disney wiki's Abraslam Lincoln, "Hitler" isn't Killua, nickname Killer). A fictional
+ // version called exactly that (Family Guy's Barack Obama) counts as Too smart (0); nothing else left: "isn't fictional".
+ {let R=await Promise.race([realName(text),sleep(2500).then(()=>null)]);if(R&&!/\s/.test(k)&&R[2]<100)R=null; // (a one-word name: only the very famous - "Dante" is a footballer too)
+ if(R){const sur=!!R[3],rn=norm(R[0]),called_=c=>[c.name,...c.alias].some(n=>norm(n)==k||norm(n)==rn),
+   vers=c=>new RegExp(`\\b(${rn.split(' ').at(-1)}|fictional version|fictionali[sz]ed|parody|caricature|portrayal|depiction|as depicted|based on)\\b`).test(norm(c.desc||''));
+  if(ns==.88)cs=sur?cs.filter(c=>[c.name,...c.alias].some(n=>norm(n).split(' ').includes(k))):[]; // a real name never autocorrects to a fictional lookalike ("Lincoln" can still be Lincoln Loud)
+  else if(!sur)cs=cs.filter(c=>called_(c)||c.tk);
+  const wiki=c=>/^(FD|AL)/.test(c.id)&&!/^FD:manual:/.test(c.id); // a fan-wiki or AniList page, not one added by hand
+  if(!sur)cs.forEach(c=>{if(called_(c)&&!c.tk&&(norm(c.name)!=k&&norm(c.name)!=rn||wiki(c)||(c.fame||0)<10||vers(c)))c.smart=R[0]});
+  else cs.forEach(c=>{const n=norm(c.name);if(n==rn||n==k&&wiki(c)&&(c.fame||0)<5)c.smart=R[0]}); // "Hitler": Family Guy's; not Caesar the ape, Animal Farm's Napoleon
+  cs.sort((a,b)=>(norm(b.name)==k)-(norm(a.name)==k)); // (Family Guy's "Barack Obama" before AniList's Barack Ozma)
+  if(!cs.length){const o=[];o.real={name:R[0],desc:R[1]};return o}}}
  if(hint){cs.forEach(c=>c.hf=hintFit(c,hint));cs=cs.filter(c=>c.hf>0).sort((a,b)=>b.hf-a.hf||b.fame-a.fame);if(!cs.length)return[]}
  for(const c of cs){called(text,c);if(c.v>=0)PV[c.id]=c.v}
  // a bare name that many characters share scores Skilled at most (as in identify())

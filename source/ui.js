@@ -60,14 +60,12 @@ const $=s=>document.querySelector(s),
  tag=a=>`<em class="tg ${(RK[a.tier]||RK.Rookie)[0]}">${a.tier||'Rookie'}</em>`,
  chip=(good,t)=>`<span class="${good?'g':'b'}">${t}</span>`,
  langs=r=>Math.round(Math.expm1((1-r.fame)*Math.log1p(120))),
- why=r=>r.smart?chip(0,`That’s really ${esc(r.smart)}, a real person. Fictional versions of famous real people score 0`):[r.links!=null?chip(r.fame>.5,`Only on fan wikis (${r.links>=1e3?'1000+':r.links} pages mention them)`):chip(r.fame>.5,r.fame>.99?'No Wikipedia article anywhere':`Wikipedia in ${langs(r)} language${langs(r)==1?'':'s'}`),
-  r.lead!=null&&chip(!r.lead&&r.role>.5,r.lead?'Main character':r.role>.5?'Side character':'Well-known supporting role'),
-  'home' in r&&chip(r.work>.4,r.home?`From ${esc(r.home)}${r.work<.4?' (very famous)':r.work<.7?' (well known)':' (niche)'}`:'Barely documented'),
+ why=r=>r.smart?chip(0,`That’s really ${esc(r.smart)}, a real person. Fictional versions of famous real people score 0`):[r.links!=null?chip(r.fame>.5,`Only on fan wikis (${r.links>=1e3?'1000+':r.links} pages mention them)`):chip(r.fame>.5,r.fame>.99?'No Wikipedia article of their own':`Wikipedia in ${langs(r)} language${langs(r)==1?'':'s'}`),
+  // (no role or "From <work>" lines: the stored data often has a cameo as their work and the wrong role - Sonic "From Wreck-It Ralph")
   r.icon&&chip(0,'The face of this question'),
-  r.theme!=null&&!r.famous&&!r.icon&&chip(r.theme,r.theme?'Unexpected for this prompt':'Obvious for this prompt'),
   r.star&&!r.famous&&chip(0,`Star of ${r.home?esc(r.home):'a very famous work'}`),
   r.amb&&chip(0,`${r.amb}+ characters share that name: add their series in brackets to score higher`),
-  r.famous&&chip(0,`Household name (${r.views>=1e3?Math.round(r.views/1e3)+'k':r.views} readers a month)`)].filter(Boolean).join(''),
+  r.famous&&chip(0,r.views>0?`Household name (${r.views>=1e3?Math.round(r.views/1e3)+'k':r.views} readers a month)`:'Household name')].filter(Boolean).join(''),
  link=()=>/^https?:/.test(location.href)?'\n'+location.href.split(/[?#]/)[0]:'';
 let G=null,tick=null,left=TIME,paused=0,attract=null,alts=[],typeT=null,warmT=null;
 
