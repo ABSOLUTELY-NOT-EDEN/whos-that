@@ -21,3 +21,5 @@ lala@lolo
 lolo@adventures
 elohim
 baba@baba_is_you
+toad@mario|nintendo
+captain_toad@mario|nintendo

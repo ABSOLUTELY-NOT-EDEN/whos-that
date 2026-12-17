@@ -1529,6 +1529,267 @@
     "greekmyth",
     "war"
    ]
+  },
+  {
+   "n": "Hagar the Horrible",
+   "a": [
+    "Hagar"
+   ],
+   "d": "Viking warrior in Dik Browne's comic strip Hagar the Horrible",
+   "w": [
+    "Hagar the Horrible"
+   ],
+   "f": 8,
+   "Y": [
+    "strip",
+    "comics",
+    "comedy",
+    "spouse",
+    "parent",
+    "haschild",
+    "military",
+    "sailor",
+    "elsewhere",
+    "y1950",
+    "y1970",
+    "y1980",
+    "e3079",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e8009",
+    "e9019",
+    "e20c",
+    "e2000on",
+    "e2010on",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Fred Basset",
+   "a": [
+    "Fred"
+   ],
+   "d": "basset hound in Alex Graham's British comic strip Fred Basset",
+   "w": [
+    "Fred Basset"
+   ],
+   "f": 5,
+   "Y": [
+    "strip",
+    "comics",
+    "comedy",
+    "animal",
+    "dog",
+    "nonhuman",
+    "uk",
+    "fromQ145",
+    "y1950",
+    "y1960",
+    "y1970",
+    "y1980",
+    "e3079",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e8009",
+    "e9019",
+    "e20c",
+    "e2000on",
+    "e2010on",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Li'l Abner",
+   "a": [
+    "Abner Yokum",
+    "Lil Abner"
+   ],
+   "d": "hillbilly hero of Al Capp's comic strip Li'l Abner",
+   "w": [
+    "Li'l Abner"
+   ],
+   "f": 8,
+   "Y": [
+    "strip",
+    "comics",
+    "comedy",
+    "musical",
+    "film",
+    "spouse",
+    "elsewhere",
+    "y1930",
+    "y1940",
+    "y1950",
+    "y1960",
+    "y1970",
+    "e3079",
+    "e1949",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e20c",
+    "old",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Brenda Starr",
+   "a": [
+    "Brenda Starr, Reporter"
+   ],
+   "d": "glamorous newspaper reporter in Dale Messick's comic strip Brenda Starr, Reporter",
+   "w": [
+    "Brenda Starr, Reporter"
+   ],
+   "f": 5,
+   "Y": [
+    "strip",
+    "comics",
+    "reporter",
+    "female",
+    "film",
+    "romance",
+    "elsewhere",
+    "y1940",
+    "y1950",
+    "y1960",
+    "y1970",
+    "y1980",
+    "e3079",
+    "e1949",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e8009",
+    "e9019",
+    "e20c",
+    "e2000on",
+    "e2010on",
+    "old",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Q*bert",
+   "a": [
+    "Qbert",
+    "Q bert",
+    "Q-bert"
+   ],
+   "d": "orange hopping creature from the 1982 arcade puzzle game Q*bert",
+   "w": [
+    "Q*bert",
+    "Wreck-It Ralph",
+    "Pixels"
+   ],
+   "f": 10,
+   "Y": [
+    "game",
+    "puzzlegame",
+    "nonhuman",
+    "mascot",
+    "cartoon",
+    "film",
+    "animfilm",
+    "comedy",
+    "elsewhere",
+    "y1980",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e8009",
+    "e9019",
+    "e20c",
+    "e2000on",
+    "e2010on",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Caesar",
+   "a": [
+    "Caesar (Planet of the Apes)"
+   ],
+   "d": "chimpanzee leader of the apes in the Planet of the Apes films",
+   "w": [
+    "Planet of the Apes",
+    "Rise of the Planet of the Apes",
+    "Dawn of the Planet of the Apes",
+    "War for the Planet of the Apes",
+    "Conquest of the Planet of the Apes"
+   ],
+   "f": 12,
+   "Y": [
+    "film",
+    "monkey",
+    "animal",
+    "nonhuman",
+    "scifi",
+    "postapoc",
+    "war",
+    "parent",
+    "haschild",
+    "spouse",
+    "adopted",
+    "prisoner",
+    "dies",
+    "elsewhere",
+    "y1950",
+    "y1970",
+    "y1980",
+    "e3079",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e8009",
+    "e9019",
+    "e20c",
+    "e2000on",
+    "e2010on",
+    "epre80",
+    "epre2k"
+   ]
+  },
+  {
+   "n": "Andy Capp",
+   "a": [
+    "Andy"
+   ],
+   "d": "work-shy, beer-loving Hartlepool man in Reg Smythe's British comic strip Andy Capp",
+   "w": [
+    "Andy Capp"
+   ],
+   "f": 8,
+   "Y": [
+    "strip",
+    "comics",
+    "comedy",
+    "spouse",
+    "gambler",
+    "uk",
+    "fromQ145",
+    "y1950",
+    "y1960",
+    "y1970",
+    "y1980",
+    "e3079",
+    "e5099",
+    "e6089",
+    "e7099",
+    "e8009",
+    "e9019",
+    "e20c",
+    "e2000on",
+    "e2010on",
+    "epre80",
+    "epre2k"
+   ]
   }
  ]
 }

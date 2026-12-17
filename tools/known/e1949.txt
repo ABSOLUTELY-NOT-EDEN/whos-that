@@ -1,0 +1,5 @@
+sherlock_holmes@conan_doyle|sherlock
+john_watson@conan_doyle|sherlock
+dr._watson@conan_doyle|sherlock
+professor_moriarty@conan_doyle|sherlock
+james_moriarty@conan_doyle|sherlock

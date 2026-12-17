@@ -842,8 +842,8 @@ let QI = null; try { QI = (await buildQIndex({ recs, E, src: SRC, dir: new URL('
 mkdirSync(`${OUT}/n`, { recursive: true }); mkdirSync(`${OUT}/c`, { recursive: true });
 const shard = k => { const s = k.slice(0, 2).replace(/[^a-z0-9]/g, '_'); return s.length == 2 ? s : s + '_'; };
 const N = Object.create(null); // shard -> { key: [ids] } (no prototype: a character called "constructor" broke a build)  ("~key" = one word of a longer name, e.g. "luffy")
-// a real person's name stays off the fast path, unless a well-known character is called that too (Cinderella, Lincoln Loud)
-const add = (k, id, fame, tok) => { if (!k || k.length < 2 || REAL.has(k) && (tok || !(fame >= 15))) return; const s = shard(k), K = (tok ? '~' : '') + k; const m = N[s] ||= Object.create(null); (m[K] ||= []).push([id, fame]); };
+// real people's names are indexed too: the game's real-person check (real/, tools/real-people.mjs) sorts them out
+const add = (k, id, fame, tok) => { if (!k || k.length < 2) return; const s = shard(k), K = (tok ? '~' : '') + k; const m = N[s] ||= Object.create(null); (m[K] ||= []).push([id, fame]); };
 for (const r of recs) {
   const full = new Set([r.n, ...r.a].map(norm).filter(Boolean));
   for (const k of full) add(k, r.id, r.f);
@@ -876,7 +876,7 @@ for (let s = 0; s < SHARDS; s++) writeFileSync(`${OUT}/c/${s}.json`, JSON.string
 { const F = Object.create(null);
   for (const r of recs) if ((r.f || 0) >= 5) {
     const full = [r.n, ...r.a].map(norm).filter(Boolean), ws = r.f >= 15 ? full.flatMap(k => k.split(' ')).filter(w => w.length >= 4) : []; // "Narto": Naruto Uzumaki
-    for (const k of new Set(full)) if (k.length >= 4 && (!REAL.has(k) || r.f >= 15)) (F[k] ||= []).push([r.id, r.f]);
+    for (const k of new Set(full)) if (k.length >= 4) (F[k] ||= []).push([r.id, r.f]);
     for (const w of new Set(ws)) if (!full.includes(w)) (F['~' + w] ||= []).push([r.id, r.f]); // one word of the name: a weaker match
   }
   for (const k of Object.keys(F)) F[k] = F[k].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
