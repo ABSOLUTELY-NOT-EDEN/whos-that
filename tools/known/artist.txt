@@ -87,3 +87,125 @@ shakespeare@doctor_who
 william shakespeare@doctor_who|shakespeare_in_love
 charles dickens@doctor_who
 agatha christie@doctor_who
+Howard Roark
+Amy March
+Laurie@little_women
+Seymour Glass
+Howard W. Campbell Jr.
+Karen van der Beek
+Ray Barone
+Rob Petrie
+Frank Fontana
+Mark Twain@fictional
+Edgar Allan Poe@fictional
+Shakespeare@fictional
+William Shakespeare@fictional
+Lord Byron@fictional
+Mary Shelley@fictional
+Vincent van Gogh@fictional
+Leonardo da Vinci@fictional
+Michelangelo@fictional
+Rembrandt@fictional
+Sen no Rikyu@fictional
+Murasaki Shikibu@fictional
+Sei Shonagon@fictional
+Ono no Komachi@fictional
+Takuro Nakai
+Kyomoto@look_back
+Yotasuke Takahashi
+Maru Mori
+Masako Saeki
+Takumi Mayama
+Hitori Gotoh
+Ryo Yamada@bocchi
+Tsumugi Kotobuki
+Masami Iwasawa
+Muramasa Senju
+Misaki Kamiigusa
+Jin Mitaka
+Rita Ainsworth
+Daedalus
+Arachne
+Calliope
+Bragi
+Väinämöinen
+Benzaiten
+Seshat
+Thoth
+Saraswati
+Ma Liang
+Cyrano de Bergerac
+Walther von Stolzing
+Wolfram von Eschenbach@opera
+Vladimir Lensky
+Daniel d'Arthez
+Ignatius J. Reilly
+Robert Cohn
+Walter Hartright
+Maurice Bendrix
+Dawson Leery
+Brooke Davis
+Haley James Scott
+Chris Keller
+Quinn James
+Alan Wake
+Max Caulfield
+Mark Jefferson
+Sean Diaz
+Lotta Hart
+Gracie@animal
+Burgh@pok
+Naminé
+Prompto Argentum
+Peter Parker
+Ben Urich
+Cat Grant
+Kara Danvers
+Alicia Masters
+Puppet Master@marvel
+Kyle Rayner
+Colossus@marvel
+Piotr Rasputin
+Daria Morgendorffer
+Greg Universe
+Vidalia@steven
+Marceline
+Raine Whispers
+Marge Simpson
+Tina Belcher
+Anton Ego
+Miguel Rivera
+Ernesto de la Cruz
+Héctor Rivera
+Joe Gardner
+Dorothea Williams
+Miles Morales
+Hobie Brown
+Nana Osaki
+Ren Honjo
+Takumi Ichinose
+Shinichi Okazaki
+Johannes Krauser II
+Mafuyu Sato
+Ritsuka Uenoyama
+Carole Stanley
+Tuesday Simmons
+Basara Nekki
+Shinichi Chiaki
+Megumi Noda
+Seiji Amasawa
+Violet Evergarden
+Cattleya Baudelaire
+Iris Cannary
+Erica Brown
+GOA@oshi
+Midori Imai
+Sae@hidamari
+Midori Asakusa
+Reedus Jonah
+Ayame Sohma
+Napstablook@undertale
+Adeleine@kirby
+Drawcia@kirby
+Varrick@korra
+Kanjuro@one_piece

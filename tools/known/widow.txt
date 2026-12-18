@@ -90,3 +90,176 @@ dido@carthage|aeneid|queen
 ruth@bible
 naomi@bible
 bathsheba
+Aaron Burr
+Aase@peer
+Abigail Marston
+Abraham Simpson
+Agnes Brown
+Albert Steptoe
+Alec Ryder
+Alicent Hightower
+Alm-Uncle
+Ambika
+Andrei Bolkonsky
+Anna Leonowens
+Archibald Craven
+Arwen
+Baker@into_the_woods
+Banshee@marvel|x-men
+Barret Wallace
+Barty Crouch Sr.
+Becky Sharp
+Ben Cartwright
+Bernarda Alba
+Betty Brant
+Blanche DuBois
+Bob Ewell
+Braska@final
+Bruce Banner
+Carol Peletier
+Catherine Parr
+Charles zi Britannia
+Charlotte Haze
+Chi-Chi
+Clara Copperfield
+Connie Corleone
+Cyclops
+Dalinar Kholin
+Denethor
+Dominic Santiago
+Dot Cotton
+Edgar Linton
+Elizabeth Proctor
+Elizabeth Woodville
+Elongated Man
+Ena Sharples
+Erina Pendleton
+Ethel Skinner
+Evadne
+Finwë
+Florida Evans
+Fury Caraway
+Fyodor Pavlovich Karamazov
+George Stacy
+George Wilson@gatsby
+Gina@porco
+Grandad Trotter
+Greil@fire_emblem
+Grisha Yeager
+Hana@wolf_children
+Hank Pym
+Hanna Glawari
+Helga@vinland
+Hiashi Hyuga
+Hilda Ogden
+Hindley Earnshaw
+Hitoha Miyamizu
+Horace Vandergelder
+Hoster Tully
+Humbert Humbert
+Iris West
+Isshin Kurosaki
+J. Jonah Jameson
+Jack's Mother
+James Gordon
+Jeralt Eisner
+Jiro Horikoshi
+Jocasta
+Julie Jordan
+Kaikeyi
+Ken Barlow
+Kenny@walking_dead
+Kie Kamado
+King Rhoam
+Kiritsugu Emiya
+Kozuki Toki
+Kriemhild@nibelung
+Kunti
+Kyoko Honda
+Kōhei Inuzuka
+Lady Jessica
+Laodamia
+Lazar Wolf
+Leonard Shelby
+Linda Loman
+Lisa Lisa
+Livia Soprano
+Liz Allan
+Madame Giry
+Magneto
+Mame Dennis
+Mandodari
+Margaery Tyrell
+Mary Crawley
+Maurya@riders
+Maxwell Sheffield
+Melian
+Michael Corleone
+Mr. Weston
+Mrs. Corney
+Mrs. Gamp
+Mrs. Heep
+Mrs. Hudson
+Mrs. Malaprop
+Mrs. Paroo
+Mrs. Reed
+Mrs. Slocombe
+Mrs._Norris@mansfield|austen
+Nana Shimura
+Naoyuki Okazaki
+Nate Fisher
+Nettie Fowler
+Nora Batty
+Norman Osborn
+Otose@gintama
+Ove@man_called
+Ox-King
+Pauline Fowler
+Peggy Mitchell
+Pepper Potts
+Pierre Bezukhov
+Ralph Dibny
+Ramonda
+Rati@kama|hindu
+Regis Lucis Caelum
+Richard Webber
+Rip Van Winkle
+Rita Sullivan
+Roose Bolton
+Ruth Fisher
+Ryotaro Dojima
+Ryuken Ishida
+Sadie Adler
+Sam Fisher
+Samuel Parris
+Samwise Gamgee
+Sansa Stark
+Scarlet Witch
+Scott Summers
+Serafina Delle Rose
+Sultan@aladdin
+T'Chaka
+Tam al'Thor
+Tamayo@demon
+Thane Krios
+Theoden
+Thunderbolt Ross
+Tom Branson
+Tomoya Okazaki
+Toshiki Miyamizu
+Uncle Albert
+Uttarā
+Vinsmoke Judge
+Violet Crawley
+Violet Venable
+Viserys I Targaryen
+Volumnia@coriolanus|shakespeare
+Walder Frey
+Wanda Maximoff
+Widow of Zarephath
+William Wallace
+Wolverine
+Yente@fiddler
+Yoriichi Tsugikuni
+Zachary Hale Comstock
+Zira@lion
